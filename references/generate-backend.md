@@ -33,7 +33,7 @@ python slidemuse.py generate --help
 
 ## 逐页任务、分派与登记
 
-正式制作先按[风格预览](style-options.md)登记选中的独立风格卡，或总览中实测的一块风格区域，并实际完成一张高清代表页与选中图的对照。`prepare --page-spec` 与主 `produce` 共用参考解析：所有正式 job 都带同一选型基线，记录源图和派生图哈希；明确锁定的独立单页不会被丢弃。子代理仅接收当前页独立提示、锁定视觉规范和实际需要附上的单页图，不把完整六宫格或其他方案作为输入，也不能仅凭文字重述风格。实际独立分派才能记录 worker；无法隔离时不要声称已使用子代理。同类失败连续两次更换真实方式或阻塞，主流程可用 `produce failure` 执行门禁。
+按[风格预览](style-options.md)从选中六宫格实测裁出一张代表缩略页，登记为参考。`prepare --page-spec` 与主 `produce` 共用此基准，保留源图、派生图及哈希。每次独立调用只提供当前页、锁定视觉规范和实际附上的单页参考，明确锁定的独立页面直接沿用。先核对一张正式代表页。实际独立分派后才记录 worker，同类失败连续两次时切换已授权且可用的方式，或登记阻塞。
 
 用户已明确授权并配置兼容 API 后，可通过现有图像客户端发送独立单张请求（不隐式切换服务；`--offline` 禁止）：
 
@@ -42,11 +42,11 @@ python slidemuse.py generate image generate --prompt-file "<request_snapshot 的
 python slidemuse.py generate image edit --prompt-file "<request_snapshot 的实际路径>" --image "<request_reference 的实际路径>" --n 1 --no-augment --size 2560x1440 --out "<raw-page.png>"
 ```
 
-真正没有视觉参考的任务才用 generate；选型任务或明确参考图的任务使用支持图片输入的 edit，并实际附上对应图片。不要同时运行两条命令。结构化 job 的 `input_images` 或主流程请求中的 `style_reference` 不能当作纯文本吞掉：generate 会拒绝此类带图请求，edit 会核对实际附图。仅把图片路径或含路径的 JSON 写入提示不等于上传图片。实际尺寸和模型依所选后端支持设置；服务不支持参考图时说明限制，使用已授权的可用方式，不静默降级。命令只生成文件，仍须逐页实际看图、登记结果。
+有视觉参考时使用 `edit` 并实际附图，纯文本任务用 `generate`。`input_images` 和 `style_reference` 指向要上传的图片。按后端能力设定尺寸和模型。服务无法接收参考图时，使用已授权且支持附图的方式，或报告限制。生成后逐页看图并登记结果。
 
 风格绑定任务的 `review` 还要求 `style_consistency`，对照正确参考的配色、字体层级、材质、图形语言和版式节奏，并绑定参考身份。缺失、失败、错误参考或参考字节变化都不能通过审阅/组装。工具检查记录与文件的关联，不自动证明审美一致。
 
-- 主流程和完整后端均执行 SKILL.md 的禁止静默降级规则。生图失败时登记阻塞，不得用程序化整页排版补缺；局部精确图表、文字修正和证据合成仅可在真实生图原件基础上执行。保留调用证据与原件，登记来源不能代替真实模型调用。
+- 主流程和完整后端均用授权的图像模型生成正式页的完整构图。程序处理用于局部精确图表、文字修正和证据合成。保留实际调用证据和原件，失败时登记阻塞。
 
 ```sh
 python slidemuse.py generate prepare --spec "<work>/deck_spec.json" --out-dir "<work>"
@@ -59,9 +59,9 @@ python slidemuse.py generate assemble "<base_dir>" "<deck>.pptx"
 
 - 每张成品图必须由**已确认的生图后端**产出，并写入 `sample_generation_method` 让子代理沿用同一路径；`result` 会拒绝把 Pillow、SVG、HTML/CSS、python-pptx 或手工拼图登记为成品图。
 - 只有真实 worker 才能 `dispatch`；`status` 的 `dispatchable_slides` 与 `dispatch_slots_available` 决定还能分派几页，慢不代表失联。
-- 每页围绕批准内容（普通内容页默认 3–5 条支撑，例外见 content-density.md）写提示，标题、要点和结论必须出现在图片本身，不得只留在提示词里。
+- 每页围绕批准内容写提示。标题、要点及结论直接呈现在页面上，普通内容页默认有 3–5 条支撑，例外见 [密度规则](content-density.md)。
 - 需要严格输入素材时，在 `required_images` 标记角色与保真要求，并在 S1 内容门禁处让用户核对素材图→页映射。
-- 状态以脚本记录为准：`slide_jobs.json` 中仍有 `pending`、`dispatched` 或 `blocked` 的页面时不得组装。
+- 按 `slide_jobs.json` 记录检查每页状态，全部验收后组装。
 
 新任务的 `result --generation-record` 使用与 [produce](page-production.md) 相同的七字段记录：`version`、`slide_id`、`request_sha256`、`source_sha256`、`backend`、`model`、`result_ref`。此处 `slide_id` 使用后端任务 ID（如 `slide_03`），请求哈希为实际 `prompts/slide_03.json` 的文件 SHA-256，后端名称与 `--backend-used` 一致。记录保存实际调用信息；`model` 未暴露时为 `null`。`review` 和 `assemble` 会重新核验记录及图片，不能靠手改完成状态跳过。`sample_approved` 仅用于明确带 `image_origin` 来源和图片哈希的既有导入样张，新生成样张同样登记真实调用。
 

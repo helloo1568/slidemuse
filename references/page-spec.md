@@ -8,17 +8,17 @@
 
 `page-spec.json` 在内容大纲已确认、视觉方向已锁定后创建。它保存已经知道的准确内容和语义结构，避免 Step 3 从整页图片重新 OCR 或猜测图表数据。
 
-它不是 PPTX 导出场景：位置只允许写 `bbox_hint`，不要求像 Scene 一样精确；最终坐标、原生样式与素材路径仍写入 `scene.json`。
+Page Spec 中的 `bbox_hint` 保存位置提示。最终坐标、原生样式与素材路径写入 `scene.json`。
 
 ## 生命周期
 
-正式逐页生成使用 `produce request` 单页包；完整选型总览留作授权与对照，先用 `style-reference` 登记所选独立风格卡或总览中的一个实测连续区域，正式请求实际附上参考图。每页都绑定同一选型基线，不能在首次生成或后续已批准页面中悄悄换风格。明确锁定的独立单页图片直接保留。详见[风格参考登记](style-options.md)。
+完整的六宫格总览留作选型和对照。用 `style-reference --box` 从选中总览实测裁出一张代表缩略页，或沿用用户明确锁定的独立页面。每次执行 `produce request` 后，在实际生图调用中附上同一参考。详见[风格参考登记](style-options.md)。
 
 1. Step 1 内容确认后，把页序、标题、核心结论、准确文字/数据和来源写入 `deck-spec.md`。
-2. 风格锁定后进入 S5，将已确认内容与 `style` 一起写入 Page Spec，再运行验证器；不得提前写入虚假的风格授权。
+2. 风格锁定后进入 S5，把已确认内容与实际风格授权写入 Page Spec，再运行验证器。
 3. Step 2 每完成一页，记录最终 `image_file`、`image_status`、实际提示词和更新后的布局提示。
 4. 交付图片版前使用 `--require-images` 再验证一次，确保所有页面图片存在、状态为 `approved`，且新材料的调用记录、审阅和实际图片哈希一致。
-5. Step 3 以 Page Spec 为语义事实源、页面图片为视觉事实源。按[变更与恢复规则](workflow-updates.md)区分已授权修改与未知冲突；仅对未知冲突请求确认，不得静默用 OCR 覆盖已确认内容。
+5. Step 3 以 Page Spec 为语义来源、页面图片为视觉基准。按[变更与恢复规则](workflow-updates.md)应用获授权的修改，核验未知冲突。
 
 直接还原现有页面时，将 `style.decision` 设为 `locked-reference`，`visual_spec` 写明保持原页，`authorization` 记录用户要求还原原图的指令；低置信度内容按元素标记为 `unresolved`。
 
@@ -35,12 +35,12 @@
 - 1.1 的逐字清单由页标题、文字元素与 `required_visible_values` 组成。语义字段保留给生成和人工核对，`source_refs` 与元素的 `source_ref` 保留作追溯。明确需要上屏的引文或来源署名写成文字元素。
 - 图表或图片上必须直接读出的数字、日期、单位可加入该页 `required_visible_values`；不要求把未打印在图上的底层图表数据当作可见文字。
 - 页面包含总页数（如 `1/10`）、目录总量或依赖整套页数的构图时，设置 `depends_on_slide_count: true`。页数变化会使这些页面重新生成；未设置或为 `false` 时，计划按本页内容、页序和图片是否变化判断是否复用。所有实际可见的页码和总页数也应写入文字元素或 `required_visible_values`，不能只留在提示词里。
-- `confirmation_status` 区分用户确认、来源可验证和未解决内容；直接还原中的低置信度文字必须标为 `unresolved` 并记录 `confidence`，不能伪装成已确认。
+- `confirmation_status` 区分用户确认、来源可验证和未解决内容。直接还原时，低置信度文字记为 `unresolved`，并记录 `confidence`。
 - `native_intent` 表示 Step 3 期望的输出：`native`、`raster` 或 `either`。
-- `bbox_hint` 是 `[x, y, w, h]` 的整页画布坐标提示；它可以在图片页验收后更新，但不能冒充最终 Scene 坐标。
+- `bbox_hint` 是 `[x, y, w, h]` 的整页画布坐标提示，图片验收后可更新。最终坐标写入 Scene。
 - `separate_asset: true` 表示该视觉对象在可编辑版中需要独立移动或替换。
 - `slides[].speaker_notes` 保存已确定的可选讲稿，允许明确空字符串，新材料 1.1 缺失或空字符串均按空备注验收；旧规格缺失仍表示未声明。只有用户要求讲稿或授权保留既有讲稿才填入非空值；`notes` 工作记录不会自动导出。讲稿不参与图片提示/必现文字，但写入图片版 PPTX，重建时沿用到 Scene；见[讲稿保留](speaker-notes.md)。
-- `slides[].image_origin` 仅用于明确导入用户既有图片，包含 `kind: "provided"`、真实输入或授权定位 `source_ref`、图片文件字节的 `sha256`。导入图实际核对后仍需 `image_status: "approved"`；替换字节会使旧哈希失效。新生成页使用 [produce 调用记录](page-production.md)，不能改标导入图来绕过已有生成历史的审阅。
+- 可用 `slides[].image_origin` 导入用户既有图片，记录 `kind: "provided"`、实际输入或授权定位 `source_ref` 以及文件字节 `sha256`。核对导入图后设为 `approved`，字节变化时重新检查。新生成页使用 [produce 调用记录](page-production.md)。
 
 ## 验证
 

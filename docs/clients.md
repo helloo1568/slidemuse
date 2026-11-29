@@ -44,7 +44,7 @@ Trae / Qoder 国内版与国际版的目录区分也可参照 [Skills CLI 的客
 
 ## WorkBuddy 预览与样式排查
 
-如果选型时只看到 PNG 附件卡片，按[风格预览](../references/style-options.md)生成一份 2×2 HTML 对比预览，将 HTML 路径作为 `present_files` 的第一项，并查看返回的 `previewed`。
+按[风格预览](../references/style-options.md)生成四套六宫格总览的 2×2 HTML 对比图。在同一次 `present_files` 调用中依次传 HTML 和配套 PNG，并查看返回的 `previewed`。
 
 先让 WorkBuddy 报告本任务实际读取的 `SKILL.md` 绝对路径，再对同一目录运行 `python "<实际技能目录>/slidemuse.py" --version`；不要用下载文件名推断实际加载版本。`doctor --json` 的 `skill_root` 和 `skill_version` 也可用于核对。标准安装目标是 `~/.workbuddy/skills/slidemuse/`，其他导入方式以实际读取位置为准。
 

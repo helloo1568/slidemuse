@@ -7,7 +7,7 @@
 Create visually consistent image decks from PDFs, papers, reports, and notes, with editable PPTX reconstruction when needed.<br>
 For work updates, teaching, research, competition pitches and defenses, product pitches, and creative presentations.
 
-[![Version](https://img.shields.io/badge/version-2.31.0-79e9d1?labelColor=14243c)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-2.32.0-79e9d1?labelColor=14243c)](CHANGELOG.md)
 [![CI](https://github.com/helloo1568/slidemuse/actions/workflows/ci.yml/badge.svg)](https://github.com/helloo1568/slidemuse/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-f2c98a?labelColor=14243c)](LICENSE)
 
@@ -148,7 +148,7 @@ Then attach your material and ask (Codex also accepts `$slidemuse`):
 
 ```text
 Use the slidemuse skill to turn this report into a 10-slide project update for my team.
-Show a slide-by-slide content plan, then four style overviews for me to choose from.
+Show a slide-by-slide content plan, then four 3×2 style overviews for me to choose from.
 After I choose a style, create the image deck and reconstruct an editable PPTX.
 ```
 
@@ -157,7 +157,7 @@ After I choose a style, create the image deck and reconstruct an editable PPTX.
 ```text
 Use the slidemuse skill to create an 8-minute competition presentation from this proposal and competition brief.
 Focus on the problem, technical solution, innovation, and validation results, with a speaking outline for each slide.
-Show a slide-by-slide content plan, then four style overviews for me to choose from.
+Show a slide-by-slide content plan, then show the same representative slides in four 3×2 style overviews so I can choose.
 After I choose a style, create the image deck and reconstruct an editable PPTX.
 ```
 
@@ -192,7 +192,7 @@ The host agent provides document reading, vision, image generation, and local fi
 
 | Content & style | Image deck | Editable reconstruction (optional) |
 | :--- | :--- | :--- |
-| Draft each slide and compare four visual directions | Generate, review, and assemble an image-based PPTX | Rebuild text, shapes, tables, and independent assets from the images |
+| Draft each slide and compare four visual directions in 3×2 overviews | Generate, review, and assemble an image-based PPTX | Rebuild text, shapes, tables, and independent assets from the images |
 | Set the story and layout | Get complete images and a presentation | Get a PPTX you can keep editing |
 
 Supports speaker notes, task recovery, and local revisions. Existing slide images, scanned PDFs, and image-based PPTX files can enter reconstruction directly.

@@ -44,7 +44,7 @@ To upgrade, first download and extract the intended new version, then run the sa
 
 ## WorkBuddy preview and style troubleshooting
 
-If style selection only shows PNG attachment cards, follow the [style preview instructions](../references/style-options.md) to create a 2×2 HTML comparison. Pass its path first to `present_files` and check `previewed` in the result.
+Follow the [style preview instructions](../references/style-options.md) to create a 2×2 HTML comparison of the four 3×2 overviews. Pass the HTML and matching PNG together to `present_files`, with the HTML path first, and check `previewed` in the result.
 
 Ask WorkBuddy for the absolute path of the `SKILL.md` it actually read for the task, then run `python "<actual-skill-directory>/slidemuse.py" --version` from that installation. The downloaded filename alone does not establish the loaded version. `doctor --json` also reports `skill_root` and `skill_version`. The standard installer uses `~/.workbuddy/skills/slidemuse/`; other imports must be checked at their actual loaded path.
 

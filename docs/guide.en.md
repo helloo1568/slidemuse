@@ -124,10 +124,11 @@ Send the actual slide-by-slide copy, diagrams, and key numbers in the conversati
 
 ### Style and image production
 
-Show four distinct style samples, normally one image per option. The preview compares palette, typography, materials, and graphic language; it need not follow a grid or slide aspect ratio or reproduce the final text.
-Generate each option once. Use `style-overview` to label each card and arrange the four in one 2×2 comparison. WorkBuddy can open the accompanying HTML preview. When the user points to an attachment, match it to its option and save the individual card with its number and name in the Page Spec. See [style previews](../references/style-options.md) (Chinese).
+Generate one 16:9 overview per style, with a 3×2 grid of full-slide thumbnails. Use the same six representative slides in the same order for all four styles. For shorter decks, show every slide in order and leave the remaining cells blank.
 
-Register the chosen standalone visual sample or one measured contiguous region from a larger overview with `style-reference`. Attach the actual reference to every final-page image call, and complete `style_consistency` by comparing against the selected visual baseline. Do not attach the full overview or enlarge a preview crop into a delivered slide. Keeping only a style name or written description is not enough to preserve the chosen design.
+Use `style-overview` to label the four overviews 01–04. Present the four full-size overviews for close inspection and a 2×2 comparison for quick selection. WorkBuddy can open the accompanying HTML preview. Save the selected overview, its number, and its name in the Page Spec. See [style previews](../references/style-options.md).
+
+Use `style-reference --box` to register a measured crop of one representative thumbnail from the selected overview. Attach this image to each final-page generation call, then compare the result with the selected reference and record `style_consistency`.
 
 For content policy 1.1, literal slide checks cover the title, explicit text elements, and required visible values. Keep provenance in the Page Spec and review how the visuals convey the recorded reasoning separately.
 If text is still incorrect after two attempts, generate a text-free page retaining all subjects and graphics, then overlay accurate text. Subject removal belongs to Step 3.
@@ -140,7 +141,7 @@ Follow-up edits to this skill's existing Scene continue in S6. Save the baseline
 ## Commands and contract
 
 - validate_page_spec.py: validate content approval, ordered pages, stable IDs, geometry hints, unresolved items, unique image paths, and approved image delivery/aspect ratios.
-- build_style_overview.py: label style cards, combine four options into a PNG and optional HTML, or arrange a legacy 3×2 overview.
+- build_style_overview.py: arrange a 3×2 preview, label each overview, and combine four options into a PNG and optional HTML.
 - build_editable_ppt.py: validate a scene and compile native objects.
 - audit_editability.py: inspect PPTX and optionally compare it with a scene; --strict fails on warnings.
 - extract_assets.py: crop known regions, apply supplied masks, record coordinates and hashes.

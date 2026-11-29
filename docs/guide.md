@@ -129,10 +129,11 @@ Step 3  Page Spec + 页面图片 → scene.json → 原生可编辑 PPTX → 结
 
 ### 风格与图片制作
 
-四套风格预览默认每套一张独立风格卡，只比较配色、字体、材质和图形语言。不要求固定比例、网格或完整文案。
-每套一次生图，用 `style-overview` 标出固定编号和名称，再排成一张 2×2 对比图。WorkBuddy 可同时生成 HTML 并打开预览面板。用户用图指定时以该图为准，所选独立图随编号和名称记入 Page Spec。见[风格预览](../references/style-options.md)。
+用同一组代表页比较四套风格。每套调用一次生图，生成一张 16:9 的 3 列 × 2 行总览。达到 6 页时选 6 张代表页，少于 6 页时按页序用全稿，空余格留白。
 
-选定后用 `style-reference` 登记所选独立风格卡或从多画面中实测裁出一个风格区域作为视觉输入；正式每页实际附图，并对照选中方案完成 `style_consistency` 审阅。完整六宫格不传给单页生成，单页参考也不能放大当作成品。不能只留下风格名称或纯文字描述再重新设计。
+用 `style-overview` 标出 01–04 和名称。提供各套可单独放大的总览，同时生成 2×2 对比图。WorkBuddy 可打开配套 HTML。将用户选中的独立总览及编号、名称记入 Page Spec。见[风格预览](../references/style-options.md)。
+
+用 `style-reference --box` 从选中总览实测裁出一张缩略页作为视觉基准。正式页单独生图，逐页实际附上参考，并在 `style_consistency` 记录对照结果。
 
 文字连续两次不准确时，生成保留全部人物、产品和图形的无字页面，再叠加准确文字；主体拆分留到 Step 3。
 如果输入本身就是页面图片或扫描版 PDF，且目标是还原可编辑 PPTX，可以直接从 Step 3 开始。已有可编辑 PPTX 的普通修改不使用本技能重做。
@@ -144,7 +145,7 @@ Step 3  Page Spec + 页面图片 → scene.json → 原生可编辑 PPTX → 结
 | 脚本 | 作用 |
 |---|---|
 | scripts/validate_page_spec.py | 验证内容确认、连续页序、稳定 ID、位置提示、图片路径唯一性及交付状态/画幅 |
-| scripts/build_style_overview.py | 标注风格预览、合成四套对比图及 HTML，也可重排旧版 3×2 总览 |
+| scripts/build_style_overview.py | 排 3×2 六宫格、标注风格总览、合成四套对比图及 HTML |
 | scripts/build_editable_ppt.py | 从 scene.json 构建原生对象并原子替换输出 |
 | scripts/audit_editability.py | 复查导出的 PPTX，可选与 scene 比较，导出报告 |
 | scripts/extract_assets.py | 根据已知 bbox 和可选灰度遮罩裁剪素材 |

@@ -20,7 +20,7 @@ The launcher prefers `.venv/Scripts/python.exe` on Windows or `.venv/bin/python`
 | `check task/job.json task-output` | `scripts/run_deck.py --check` | Read-only preflight |
 | `run task/job.json task-output` | `scripts/run_deck.py` | Build, render, evaluate or resume |
 | `render deck.pptx previews` | `scripts/render_deck.py` | Render an actual PPTX |
-| `style-overview --compare 01.png 02.png 03.png 04.png comparison.png --html` | `scripts/build_style_overview.py` | Combine four numbered style cards with an offline HTML preview |
+| `style-overview --compare 01.png 02.png 03.png 04.png comparison.png --html` | `scripts/build_style_overview.py` | Combine four numbered 3×2 style overviews with an offline HTML preview |
 | `workbuddy setup project` / `workbuddy review project` / `workbuddy publish project` | `scripts/workbuddy_delivery.py` | Configure project checks, prepare rendered reviews, and publish the approved PPTX |
 | `validate page-spec.json --strict` | `scripts/validate_page_spec.py` | Validate specifications |
 | `style-reference page-spec.json --box x y w h --output styles/reference.png` | `scripts/style_reference.py` | Register a style reference bound to the selected source |
@@ -87,6 +87,6 @@ The LibreOffice backend requires `soffice`, `pdftoppm` and `pdfinfo`. Full and s
 
 ### Preserve the chosen visual style (2.30.0)
 
-Register a chosen standalone card with `style-reference <page-spec> --style-sample --output <reference-PNG>`. From a multi-panel overview, use the measured `--box <x> <y> <width> <height>` of one representative region; its aspect ratio does not matter. Relative output paths resolve from the Page Spec directory; use `--single-page` for an explicitly locked independent page. This image is only a visual reference, never a final slide. See [style selection](../references/style-options.md).
+Use `style-reference <page-spec> --box <x> <y> <width> <height> --output <reference-PNG>` to register a measured thumbnail crop from the selected 3×2 overview. Attach that reference to final-page requests. Existing standalone cards can use `--style-sample` and locked independent pages can use `--single-page`. Output paths resolve relative to the Page Spec directory. See [style selection](../references/style-options.md).
 
 The `request_reference` returned by `produce request` and the per-page inputs produced by `generate prepare --page-spec` bind to the same selected visual baseline. Attach the actual image to the image model; a path in prompt text is not an attachment. Structured requests requiring images cannot use text-only `generate image generate`; compatible APIs use `generate image edit --image <actual-reference>`. Review `style_consistency` against the correct reference. Changed, missing or mismatched references block new approval and delivery.

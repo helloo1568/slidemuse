@@ -8,13 +8,13 @@
 python slidemuse.py produce request work/page-spec.json --slide s02 --route host
 ```
 
-输出中 `state` 的同目录下，当前页的 `request_snapshot` 是正式单页提示包，包含当前页、锁定视觉规范、准确上屏文字和保护区。选型任务先按[风格预览](style-options.md)用 `style-reference` 登记独立风格卡，或裁出所选总览中一块连续的风格样图区（不限制长宽比），首次和后续请求都绑定这个视觉基线。`request_reference` 是本次实际需要附给图像工具的单页参考绝对路径，不能只把路径写进文字提示。明确锁定的独立单页也会保留，不因内容政策版本而丢弃。
+输出中 `state` 的同目录下，`request_snapshot` 保存当前页、锁定视觉规范、上屏文字和保护区。六宫格选型任务按[风格预览](style-options.md)用 `style-reference --box` 从选中的总览登记一张代表缩略页。已有独立风格卡或明确锁定的单页可直接登记。每次生图实际附上 `request_reference` 指向的单页图。
 
-不可变请求中的 `style_reference` 同时记录参考图与原选型图的哈希和快照。参考图仅用于继承配色、字体层级、背景材质、图形语言、留白和版式家族；当前页文案和内容仍以 Page Spec 为准。选型总览的源快照用于审阅和追溯，不是要附给模型的第二张图。不要传完整六宫格、未选方案、旧生成提示或全套大纲。新增已批准页不会替代这条选型基线；只有真正旧且没有视觉引用的任务保留原有文字/已批准单页兼容路径。
+`style_reference` 保存参考图与选型源图的哈希和快照。独立调用使用单页参考继承配色、字体层级、材质、图形语言、留白及版式。当页文案和内容以 Page Spec 为准。完整选型图留作审阅和追溯。后续页沿用同一视觉基准。缺少视觉引用的历史任务沿用原有兼容路径。
 
 先完成一张代表性正式页，与选中图实际对照，通过后再继续其余页。新风格绑定任务的 `review-init` 提供参考身份，并要求 `checks.style_consistency` 的实际观察；`accept` 拒绝缺失、失败、失配或过期的比较，导出再核验同一绑定。颜色、字体层级、素材/图形语言与版式节奏都要看，不能仅用内容正确或哈希匹配代替风格一致。局部 refine 后仍须重新对照。旧记录可读，不自动声称补做了风格校准。
 
-`--route` 必须是真实方式：`host` 当前宿主，`fresh-host` 真正独立的新宿主会话，`isolated-worker` 独立子代理，`isolated-api` 已授权 API 单张请求。选择方式不代表调用已发生；宿主无法隔离时不得伪称使用了新会话或子代理。按真实工具规则实际附上返回的单页参考；工具不支持图片输入时报告限制，不静默忽略参考。已授权 API 见[生成后端](generate-backend.md)的 `edit --image`。
+`--route` 记录实际方式。`host` 使用当前宿主，`fresh-host` 使用独立新会话，`isolated-worker` 使用独立子代理，`isolated-api` 使用已授权 API 单张请求。在实际调用中上传返回的单页参考。工具无法附图时报告限制，API 接入见[生成后端](generate-backend.md)的 `edit --image`。
 
 每次调用失败后保留原件/错误，登记真实证据：
 
@@ -22,7 +22,7 @@ python slidemuse.py produce request work/page-spec.json --slide s02 --route host
 python slidemuse.py produce failure work/page-spec.json --slide s02 --route host --failure-kind multi-page --evidence "真实工具结果或错误定位"
 ```
 
-失败类型：`multi-page`、`style-drift`、`text`、`chart`、`tool-error`、`other`。同页同方式连续两次同类失败后，该方式不能再 request；切换真正不同且获授权的方式，或报告阻塞。文本/图表按原有局部修正规则处理。失败记录不自动证明调用真实性，不自动批准图片。不得把拼图裁切或程序整页绘制当成品。
+失败类型包括 `multi-page`、`style-drift`、`text`、`chart`、`tool-error`、`other`。同页同方式连续两次同类失败时，切换确实可用且已授权的方式，或报告阻塞。文字和图表可按局部修正规则处理，正式页使用真实生图原件及其修正版。
 
 S5 中已确认的 Page Spec 是页面文字、数据、素材和最终坐标的唯一来源。`produce` 补齐宿主生图与现有 `run` 交付流水线之间的原图登记、证据合成和逐页审阅；它不调用生图，也不填通过记录。
 
