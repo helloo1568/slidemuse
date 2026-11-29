@@ -29,7 +29,7 @@ Page Spec 中的 `bbox_hint` 保存位置提示。最终坐标、原生样式与
 - `workflow.content_mode` 可取 `confirmed`（确认逐页大纲）、`delegated`（明确由 Agent 决定内容并已展示）、`reused`（用户明确沿用既有版本）或 `authorized-revision`（在既有版本上直接应用用户明确指定的局部修改）。沿用或局部修改时，定位可指向历史大纲、锁定页面或已记录的变更对话。
 - `style.decision` 记录 `selected`、`locked-reference`、`skipped` 或 `delegated`，并在 `style.authorization` 写用户对风格阶段的原话。1.1 下，四套方案用户选定或授权代选时，还须写 `style.option`（1–4）、`style.choice`（名称）及 `style.tokens.reference_images`（所选预览放首位）。明确锁定模板或明确要求跳过预览时分别用 `locked-reference` 或 `skipped`。
 - `style.generation_reference` 保存 `version: "1.0"`、`kind`（裁切区域 `preview-crop`、独立风格卡 `style-sample` 或明确锁定的 `single-page`）、`source`、`source_sha256`、`box`、`image` 与 `image_sha256`，由 `style-reference` 工具登记。路径相对 Page Spec，派生图逐像素对应 EXIF 校正后的源区域。新 1.1 选型任务与已有视觉参考的历史选型任务，在新请求前必须准备该基线；旧批准记录可读，不自动补称已通过新风格校准。
-- `slides[].role` 记录页面类型：`cover`、`agenda`、`section-divider`、`concept`、`process`、`comparison`、`timeline`、`data-evidence`、`architecture`、`case-study`、`summary`、`qa`。它描述页面作用，与 `deck-spec.md` 页序表一致；视觉系统仍由风格选择决定。
+- `slides[].role` 记录页面类型：`cover`、`agenda`、`section-divider`、`concept`、`process`、`comparison`、`timeline`、`data-evidence`、`architecture`、`case-study`、`summary`、`qa`。它描述页面作用，与 `deck-spec.md` 页序表一致；视觉系统仍由风格选择决定。新材料默认在封面后保留一页 `agenda`，章节标题与页序取自正文实际结构，总页数少于 5 页或用户明确不要时省略。
 - `slides[].key_points` 保留该页已确认支撑，逐条与内容稿对应；普通页默认 3–5 条，声明 density 例外后按用途接受 1–8 条非空不重复文本（具体范围见 content-density.md）。要点是论证复杂度的下限，不是凑字数的理由；封面、过渡等页按各自必答内容处理，不强行填满。详见[内容大纲](content-outline.md)。
 - `slides[].elements` 使用稳定 ID。准确文字写 `text`，表格/图表原始值写 `data`，来源写 `source_ref`。
 - 1.1 的逐字清单由页标题、文字元素与 `required_visible_values` 组成。语义字段保留给生成和人工核对，`source_refs` 与元素的 `source_ref` 保留作追溯。明确需要上屏的引文或来源署名写成文字元素。
