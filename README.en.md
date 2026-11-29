@@ -161,7 +161,7 @@ Show a slide-by-slide content plan, then show the same representative slides in 
 After I choose a style, create the image deck and reconstruct an editable PPTX.
 ```
 
-The default flow confirms content, then chooses a style. You can request an image-only deck or reconstruction of existing slide images. Delegated choices continue without repeated approval.
+The default flow confirms content, then chooses a style; new decks get an agenda slide after the cover. You can request an image-only deck or reconstruction of existing slide images. Delegated choices continue without repeated approval.
 
 <details>
 <summary>Manual installation and requirements</summary>
