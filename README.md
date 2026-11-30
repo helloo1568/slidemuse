@@ -11,6 +11,8 @@
 [![CI](https://github.com/helloo1568/slidemuse/actions/workflows/ci.yml/badge.svg)](https://github.com/helloo1568/slidemuse/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-f2c98a?labelColor=14243c)](LICENSE)
 
+**已被 [VoltAgent / Awesome Agent Skills](https://github.com/VoltAgent/awesome-agent-skills/pull/1438) 收录。**
+
 **简体中文** · [English](README.en.md)
 
 [作品预览](#showcase) · [可编辑还原](#editable) · [竞赛答辩](#competition) · [快速开始](#quick-start) · [使用指南](docs/guide.md)
