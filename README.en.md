@@ -11,7 +11,7 @@ For work updates, teaching, research, competition pitches and defenses, product 
 [![CI](https://github.com/helloo1568/slidemuse/actions/workflows/ci.yml/badge.svg)](https://github.com/helloo1568/slidemuse/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-f2c98a?labelColor=14243c)](LICENSE)
 
-**Listed in [VoltAgent / Awesome Agent Skills](https://github.com/VoltAgent/awesome-agent-skills/pull/1438).**
+**Listed in [VoltAgent / Awesome Agent Skills](https://github.com/VoltAgent/awesome-agent-skills).**
 
 [简体中文](README.md) · **English**
 
