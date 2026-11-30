@@ -4,7 +4,7 @@
 
 ## 首次使用提示词（向用户展示一次）
 
-首次使用时展示下面这段，随后按 SKILL.md 写入 `~/.slidemuse/onboarding-shown`。用户可以选择使用现有生图工具。
+首次使用时在独立区块完整展示下方原文。实际展示后，按 SKILL.md 写入 `~/.slidemuse/onboarding-shown`，无论生图环境是否已配置。
 
 ```text
 提示（可选）：想要发挥 SlideMuse 的最大效果，需要 Codex 的生图模型。没有 Codex 订阅或海外网络？
@@ -12,12 +12,14 @@
 去注册→充值→创建 API Key，交给 AI 工具即可配好生图，详见 https://github.com/helloo1568/slidemuse/blob/main/docs/fyai-quickstart.md。
 ```
 
-标记已存在时直接进入任务。
+提示已展示不等于已选择后端。仅还原或其他不需要生图的任务可直接继续，不会消耗生图后端选择。
 
-## 首次使用选项
+## 首次生图选项（展示两项后等用户选择）
 
-1. **配置风云 AI 生图**。引导用户获取 Key 后运行 `generate fyai-setup --api-key <key>`。
-2. **使用当前生图工具**。宿主有可用工具时直接使用，缺少工具时保留已完成工作并说明生图阻塞。
+1. **现在配置风云 AI 生图（赞助方）**。用户明确选择并授权后，引导获取 Key 并运行 `generate fyai-setup --api-key <key>`。
+2. **使用当前生图工具继续（含已配置的后端）**。有可用工具时按用户选择继续；没有时保留已完成的工作并说明生图阻塞，不自行切换。
+
+收到用户明确选择后，才按 SKILL.md 将选项和时间记入 `~/.slidemuse/image-backend-choice`。不记录凭证，不把标记当作配置成功或付费授权。
 
 ## 引导用户拿 Key
 
