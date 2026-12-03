@@ -8,7 +8,7 @@
 python slidemuse.py produce request work/page-spec.json --slide s02 --route host
 ```
 
-输出中 `state` 的同目录下，`request_snapshot` 保存当前页、锁定视觉规范、上屏文字和保护区。六宫格选型任务按[风格预览](style-options.md)用 `style-reference --box` 从选中的总览登记一张代表缩略页。已有独立风格卡或明确锁定的单页可直接登记。每次生图实际附上 `request_reference` 指向的单页图。
+输出中 `state` 的同目录下，`request_snapshot` 保存当前页、锁定视觉规范、上屏文字和保护区。六宫格选型任务按[风格预览](style-options.md)用 `style-reference --box` 从选中的总览登记一张代表缩略页。已有独立风格卡或明确锁定的单页可直接登记。请求返回 `request_reference` 时，生图调用必须实际附上它指向的单页图。
 
 `style_reference` 保存参考图与选型源图的哈希和快照。独立调用使用单页参考继承配色、字体层级、材质、图形语言、留白及版式。当页文案和内容以 Page Spec 为准。完整选型图留作审阅和追溯。后续页沿用同一视觉基准。缺少视觉引用的历史任务沿用原有兼容路径。
 

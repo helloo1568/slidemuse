@@ -12,7 +12,7 @@
 
 - 按 [Prompt 1B](prompts.md#prompt-1b四套风格预览)调用已获授权的模型，保存 01–04 的原图、名称和调用记录。四套正常共四次生图，返修沿用原编号，只处理有问题的方案。
 - 给每张总览写入编号和名称。在同一条消息展示四套对比图，并提供 01–04 四张独立总览的查看入口，让用户能放大查看各页缩略图。用户按编号、名称或附件选择。
-- WorkBuddy 用下方命令生成 `styles/compare-4-styles.png` 和同名 HTML。一次调用 `present_files`，在 `files` 中依次传 `html_preview` 的绝对路径和配套 PNG 路径。面板打开时可从 `previewed` 核对回执。面板未打开时使用同一张 PNG，备用图缺失时单独发送 PNG。四张独立总览的查看入口放在消息里。
+- WorkBuddy 用下方命令生成 `styles/compare-4-styles.png` 和同名 HTML。一次调用 `present_files`，在 `files` 中依次传 `html_preview` 的绝对路径和配套 PNG 路径。面板打开时可从 `previewed` 核对回执。面板未打开时，可用同一张 PNG 查看对比。只有备用 PNG 已生成且回执显示本次未附上它时，才单独用 `present_files` 补发该 PNG。四张独立总览的查看入口放在消息里。
 - 把用户选中的独立总览及编号、名称写入 `style.tokens.reference_images` 的首项、`style.option` 和 `style.choice`。风格确定后进入逐页高清制作。
 
 ```sh

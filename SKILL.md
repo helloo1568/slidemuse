@@ -63,7 +63,7 @@ python "<skill-dir>/slidemuse.py" validate "<work>/page-spec.json" --strict
 
 按 [Prompt 2](references/prompts.md)逐页调用生图模型，输出完整的正式页面。选定风格后，用 `style-reference --box` 从该套总览实测裁出一张代表缩略页，登记为单页生成的基准。明确锁定的独立单页参考直接沿用。
 
-每页执行 `produce request <page-spec> --slide <id> --route <实际方式>`，在独立请求中只提供当前页、锁定的视觉规范，并实际附上 `request_reference` 指向的图片。已授权 API 有参考时用 `generate image edit --image`。宿主无法附图时，使用已获授权且支持附图的方式，或说明阻塞。先核对一张正式代表页，再用同一基准生成其余页。
+每页执行 `produce request <page-spec> --slide <id> --route <实际方式>`，在独立请求中只提供当前页和锁定的视觉规范。请求返回 `request_reference` 时，实际附上它指向的图片。有参考图且使用已授权 API 时，用 `generate image edit --image` 传图。需要附图而宿主不支持时，使用已获授权且支持附图的方式，或说明阻塞。当前请求无参考图时，按锁定的视觉规范生图。先核对一张正式代表页，再用同一基准生成其余页。
 
 用 [`produce`](references/page-production.md)归档原图和逐页审阅，在 `style_consistency` 记录与选中参考的实际对照。按 Page Spec 核对图表、数字与几何比例，只返修受影响页。局部改图前确认授权范围，用 `produce refine` 登记保留的原件、修正版和做法，再审阅修正结果。需要完整后端时读[生成后端](references/generate-backend.md)。
 

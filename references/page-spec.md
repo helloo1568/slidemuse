@@ -12,7 +12,7 @@ Page Spec 中的 `bbox_hint` 保存位置提示。最终坐标、原生样式与
 
 ## 生命周期
 
-完整的六宫格总览留作选型和对照。用 `style-reference --box` 从选中总览实测裁出一张代表缩略页，或沿用用户明确锁定的独立页面。每次执行 `produce request` 后，在实际生图调用中附上同一参考。详见[风格参考登记](style-options.md)。
+完整的六宫格总览留作选型和对照。用 `style-reference --box` 从选中总览实测裁出一张代表缩略页，或沿用用户明确锁定的独立页面。`produce request` 返回 `request_reference` 时，在实际生图调用中附上它指向的图片。详见[风格参考登记](style-options.md)。
 
 1. Step 1 内容确认后，把页序、标题、核心结论、准确文字/数据和来源写入 `deck-spec.md`。
 2. 风格锁定后进入 S5，把已确认内容与实际风格授权写入 Page Spec，再运行验证器。
