@@ -342,3 +342,21 @@ installer.main()
     assert Path(installed["target"]).is_dir()
     assert "offline dependency progress" in result.stderr
     assert result.stderr.count("Page Spec valid:") == 2
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows directory junction")
+def test_upgrade_preserves_a_junction_to_an_existing_install(tmp_path):
+    import _winapi
+
+    physical = tmp_path / "physical" / "installed"
+    junction = tmp_path / "profile" / "skills" / "slidemuse"
+    existing_install(physical)
+    junction.parent.mkdir(parents=True)
+    _winapi.CreateJunction(str(physical), str(junction))
+
+    installer.install_skill(ROOT, junction, "codex", "slidemuse", force=False, skip_deps=True)
+
+    assert junction.resolve() == physical.resolve()
+    assert (physical / "SKILL.md").read_bytes() == (ROOT / "SKILL.md").read_bytes()
+    assert not list(junction.parent.glob(".slidemuse-backup-*"))
+    assert not list(physical.parent.glob(".installed-backup-*"))

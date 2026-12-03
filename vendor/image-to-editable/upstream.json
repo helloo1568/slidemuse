@@ -81,20 +81,20 @@
       "reason": "Use the project-recommended gpt-image-2.6 default when recording API reconstruction backends."
     },
     "skills/image-to-editable-ppt/cli/editppt/runtime/image_gen.py": {
-      "sha256": "265e0f0e0e07ed0eba6fe2e79c75df169d25f28426d4e86a99980ba18fde4290",
-      "reason": "Align reconstruction defaults and help with gpt-image-2.6 and the shared GPT Image 2 size envelope while preserving explicit legacy model and quality compatibility. Allow GPT Image 2 sizes when using imported 2.6 Flare/Sunburst models."
+      "sha256": "7cdac0397927f5dc2fc28956573426d2d6925df4495eca137eb90b5b42250ad0",
+      "reason": "Align reconstruction defaults and help with gpt-image-2.6 and the shared GPT Image 2 size envelope while preserving explicit legacy model and quality compatibility. Allow GPT Image 2 sizes when using imported 2.6 Flare/Sunburst models. Use the same selected provider profile as the diagnostic command."
     },
     "skills/image-to-editable-ppt/cli/editppt/runtime/main.py": {
-      "sha256": "af152a6c498075eea76715d105496440fd489e64d062f1cd7fa6dbf2f751b74e",
-      "reason": "Align reconstruction CLI examples with the project-recommended gpt-image-2.6 model."
+      "sha256": "3ee365b82dc99bdbe2d3b24b874228814da21722dd6d4545ca6bb696ceee76b6",
+      "reason": "Align reconstruction CLI examples with the project-recommended gpt-image-2.6 model. Expose provider profile precedence and mutually exclusive endpoint settings."
     },
     "skills/image-to-editable-ppt/cli/editppt/runtime/prepare_deck_run.py": {
       "sha256": "c4dda48dca6faddad61ebc7579325182298095b67696036789fc8902f232238d",
       "reason": "Keep the original PPTX slide dimensions after lightweight picture extraction instead of guessing a new canvas from media dimensions."
     },
     "skills/image-to-editable-ppt/cli/editppt/runtime/runtime_env.py": {
-      "sha256": "56bebfcbc9983a7945af2c0a9cb8855aef3e65103d3b5221647904e79c1180f4",
-      "reason": "Use gpt-image-2.6 as the reconstruction default while preserving explicit user model configuration."
+      "sha256": "ae0564a91df77bcef29e951477838fd371db1b067b32ee977d610bdbe98ac68f",
+      "reason": "Use gpt-image-2.6 as the reconstruction default while preserving explicit user model configuration. Select one image API provider profile and require the matching key when changing its endpoint."
     },
     "skills/image-to-editable-ppt/cli/editppt/runtime/validate_pptx.py": {
       "sha256": "bbcdcdb424bfaf4d5b95baad24417583c3ab246bf89b29253a655e513e2bb539",

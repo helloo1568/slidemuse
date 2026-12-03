@@ -218,6 +218,22 @@ def _check_python_imports(python: Path) -> bool:
     return True
 
 
+def _origin(url: str) -> tuple[str, str | None, int | None]:
+    parsed = urllib.parse.urlsplit(url)
+    port = parsed.port
+    if port is None:
+        port = {"http": 80, "https": 443}.get(parsed.scheme)
+    return parsed.scheme, parsed.hostname, port
+
+
+class ModelCheckRedirectHandler(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        target = urllib.parse.urlsplit(newurl)
+        if target.username is not None or _origin(req.full_url) != _origin(newurl):
+            raise urllib.error.HTTPError(req.full_url, code, "Cross-origin model redirect refused", headers, fp)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
 def _models_request(base_url: str, api_key: str, timeout: int) -> bool:
     endpoint = base_url.rstrip("/") + "/models"
     req = urllib.request.Request(
@@ -226,17 +242,17 @@ def _models_request(base_url: str, api_key: str, timeout: int) -> bool:
         method="GET",
     )
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
+        with urllib.request.build_opener(ModelCheckRedirectHandler()).open(req, timeout=timeout) as resp:
             print(f"models endpoint: HTTP {resp.status}")
             return 200 <= resp.status < 300
     except urllib.error.HTTPError as exc:
-        body = exc.read(800).decode("utf-8", "replace")
         print(f"models endpoint: HTTP {exc.code}")
-        if body:
-            print(body)
+        if exc.code in (301, 302, 303, 307, 308):
+            print("Check the configured API URL. The API check only follows same-origin redirects.")
+        exc.close()
         return False
     except Exception as exc:
-        print(f"models endpoint: {exc.__class__.__name__}: {exc}")
+        print(f"models endpoint: {exc.__class__.__name__}")
         return False
 
 

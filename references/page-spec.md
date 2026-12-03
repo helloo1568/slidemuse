@@ -24,6 +24,7 @@ Page Spec 中的 `bbox_hint` 保存位置提示。最终坐标、原生样式与
 
 ## 关键字段
 
+- 从 Page Spec 生图时，提示词沿用已批准上屏文案的语言，包括双语文案。
 - `content_approved` 固定为 `true`，表示新材料任务的大纲已经确认，或直接还原任务已明确授权保留原页内容；`content_version` 与 `content_authorization` 记录对应版本和用户原话。它不代表每个模糊字符都已确认。
 - 新材料用 `content_policy: "1.1"`。在 `workflow` 里记录 `content_mode`、`approved_content_version` 和 `outline_ref`。版本必须和 `content_version` 一致。定位可用消息链接、消息 ID 或可找回的版本和消息描述。
 - `workflow.content_mode` 可取 `confirmed`（确认逐页大纲）、`delegated`（明确由 Agent 决定内容并已展示）、`reused`（用户明确沿用既有版本）或 `authorized-revision`（在既有版本上直接应用用户明确指定的局部修改）。沿用或局部修改时，定位可指向历史大纲、锁定页面或已记录的变更对话。

@@ -1,6 +1,8 @@
 import json
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from threading import Event
 
 import pytest
 import render_deck
@@ -280,7 +282,7 @@ def test_render_protects_nonimage_inputs_and_path_aliases(tmp_path, monkeypatch,
     assert all(p.read_bytes() == value for p, value in original.items())
 
 
-@pytest.mark.parametrize("failure", ["renderer", "incomplete", "reference-changed", "publication"])
+@pytest.mark.parametrize("failure", ["renderer", "incomplete", "wrong-size", "reference-changed", "publication"])
 @pytest.mark.parametrize("selected", [False, True])
 def test_failed_overwrite_preserves_complete_previous_review(tmp_path, monkeypatch, failure, selected):
     deck = tmp_path / "deck.pptx"
@@ -303,7 +305,8 @@ def test_failed_overwrite_preserves_complete_previous_review(tmp_path, monkeypat
         assert target != output
         if failure == "incomplete":
             return
-        Image.new("RGB", (width, height), "blue").save(target / "001.png")
+        dimensions = (width // 2, height) if failure == "wrong-size" else (width, height)
+        Image.new("RGB", dimensions, "blue").save(target / "001.png")
         if failure == "renderer":
             raise RuntimeError("Synthetic renderer failure after writing one page")
         if failure == "reference-changed":
@@ -327,7 +330,7 @@ def test_failed_overwrite_preserves_complete_previous_review(tmp_path, monkeypat
         args.extend(["--slides", "1"])
     monkeypatch.setattr(sys, "argv", args)
     render_error = RuntimeError if selected else SystemExit
-    expected_errors = {"renderer": render_error, "incomplete": render_error,
+    expected_errors = {"renderer": render_error, "incomplete": render_error, "wrong-size": render_error,
                        "reference-changed": ValueError, "publication": OSError}
     with pytest.raises(expected_errors[failure]):
         render_deck.main()
@@ -353,3 +356,34 @@ def test_font_preflight_reports_missing_east_asian_family_per_slide(monkeypatch)
     assert result["status"] == "warning"
     assert result["pages"] == [{"slide": 1, "missing_families": ["宋体"]}]
     assert render_environment.font_preflight(deck, "powerpoint")["status"] == "unverified"
+
+
+def test_concurrent_render_cannot_publish_to_the_same_output(tmp_path, monkeypatch):
+    deck = tmp_path / "deck.pptx"
+    presentation = Presentation()
+    presentation.slides.add_slide(presentation.slide_layouts[6])
+    presentation.save(deck)
+    output = tmp_path / "review"
+    args = [str(deck), str(output), "--backend", "powerpoint", "--overwrite", "--width", "320"]
+    started, resume = Event(), Event()
+    actual_lock = render_deck.locked_log
+
+    def render(_deck, stage, width, height):
+        started.set()
+        assert resume.wait(10)
+        Image.new("RGB", (width, height), "blue").save(stage / "001.png")
+
+    monkeypatch.setattr(render_deck, "render_powerpoint", render)
+    monkeypatch.setattr(render_deck, "locked_log", lambda path, **_: actual_lock(path, wait_seconds=0.1))
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        first = pool.submit(render_deck.main, args)
+        try:
+            assert started.wait(10)
+            with pytest.raises(TimeoutError, match="workspace is busy"):
+                render_deck.main(args)
+        finally:
+            resume.set()
+        first.result(timeout=10)
+    render_deck.main(args)
+    report = json.loads((output / "render-report.json").read_text(encoding="utf-8"))
+    assert report["slides"][0]["rendered_sha256"] == render_deck.sha256(output / "001.png")

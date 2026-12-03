@@ -54,8 +54,8 @@
       "reason": "SlideMuse: default/recommended model 2.6 with existing legacy option checks; preflight all output paths before API calls and fully decode complete image responses before writing. Original upstream hash retained in files. v2.29.0: Validate explicit requested dimensions against decoded image pixels before changing output files. v2.30.0: Reject image-bearing structured jobs sent as text-only requests and verify actual edit attachments against required reference hashes. The attachment guard also covers inline structured JSON and legacy hashed style anchors. Use the FengYun-specific default and validate 2.6 Flare/Sunburst sizes. Use the same provider selection as doctor and clear inherited fields from another provider."
     },
     "skills/codex-ppt/scripts/codex_ppt_runtime.py": {
-      "sha256": "0f08795d36e6750693206a140d10210fcd9fecdfa5f1e11cc936c041c9cf766e",
-      "reason": "SlideMuse: default model gpt-image-2.6 to match image_gen. Resolve the quality model by default for FengYun only. Select provider credentials, endpoint and model as one saved configuration; require a matching key when switching endpoints."
+      "sha256": "43029bbfb2406764caec91946af6c3f28dfdd2b50f94385be5a87fa34453ecea",
+      "reason": "SlideMuse: default model gpt-image-2.6 to match image_gen. Resolve the quality model by default for FengYun only. Select provider credentials, endpoint and model as one saved configuration; require a matching key when switching endpoints. Check the API using same-origin redirects only, with minimal error output."
     },
     "tests/test_image_gen_models.py": {
       "sha256": "db834fb24099af8bc0610ef866403751367a31c858791e20cbb30548c6927fe5",

@@ -206,3 +206,20 @@ def test_style_review_requires_actual_observations_and_correct_reference_identit
             review(deck, deck / REVIEW)
     else:
         assert review(deck, deck / REVIEW)["status"] == "incomplete_or_failed"
+
+
+def test_page_spec_generation_follows_approved_english_copy(tmp_path):
+    spec = read(ROOT / "examples/page-spec.example.json")
+    spec["title"] = "Service briefing"
+    slide = spec["slides"][0]
+    slide.update(title="Service briefing", core_message="Train farm advisers.")
+    slide["elements"][0]["text"] = "Service briefing"
+    slide["elements"][1]["text"] = "Train farm advisers."
+    path = tmp_path / "english.json"
+    deck = tmp_path / "deck"
+    write(path, spec)
+    result = invoke("--offline", "prepare", "--page-spec", path, "--out-dir", deck)
+    assert result.returncode == 0, result.stdout + result.stderr
+    prompt = read(deck / "prompts/slide_01.json")["prompt"]
+    assert '"language": "Follow the language of the approved on-slide copy."' in prompt
+    assert "Train farm advisers." in prompt

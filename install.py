@@ -5,6 +5,7 @@ import json
 import os
 import re
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
@@ -101,6 +102,27 @@ def venv_python(venv_dir: Path) -> Path:
     if os.name == "nt":
         return venv_dir / "Scripts" / "python.exe"
     return venv_dir / "bin" / "python"
+
+
+def install_destination(target: Path) -> Path:
+    try:
+        reparse_tag = getattr(target.lstat(), "st_reparse_tag", None)
+    except FileNotFoundError:
+        return target
+    if reparse_tag != getattr(stat, "IO_REPARSE_TAG_MOUNT_POINT", -1):
+        return target
+    # Replace the existing install behind the junction, leaving its registration in place.
+    destination = target.resolve(strict=True)
+    marker = destination / ".skill-install.json"
+    if destination == target.absolute() or destination in target.absolute().parents or not marker.is_file():
+        raise RuntimeError(f"{target} does not point to an existing SlideMuse installation.")
+    try:
+        registration = json.loads(marker.read_text(encoding="utf-8-sig"))
+    except (UnicodeError, ValueError) as error:
+        raise RuntimeError(f"Invalid SlideMuse installation marker: {marker}") from error
+    if not isinstance(registration, dict) or registration.get("installer") != "slidemuse":
+        raise RuntimeError(f"{target} does not point to an existing SlideMuse installation.")
+    return destination
 
 
 def check_target(target: Path, force: bool) -> None:
@@ -200,6 +222,7 @@ def install_skill(
     root: Path, target: Path, client: str, skill_name: str, force: bool, skip_deps: bool,
     with_editable: bool = False, with_generate: bool = False,
 ) -> Path:
+    target = install_destination(target)
     check_target(target, force)
     target.parent.mkdir(parents=True, exist_ok=True)
     staging = Path(tempfile.mkdtemp(prefix=f".{target.name}-stage-", dir=target.parent))

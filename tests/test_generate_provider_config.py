@@ -3,9 +3,12 @@ import base64
 import io
 import json
 import os
+import runpy
 import subprocess
 import sys
 import textwrap
+import urllib.error
+import urllib.request
 import venv
 from pathlib import Path
 
@@ -41,7 +44,7 @@ def offline_api(tmp_path, monkeypatch):
             def __enter__(self): return self
             def __exit__(self, *args): pass
 
-        def offline_urlopen(request, *args, **kwargs):
+        def offline_urlopen(self, request, *args, **kwargs):
             authorization = request.get_header("Authorization")
             assert authorization.startswith("Bearer fixture-"), "Only synthetic keys are allowed"
             with open(os.environ["SLIDEMUSE_TEST_CAPTURE"], "a", encoding="utf-8") as stream:
@@ -49,7 +52,7 @@ def offline_api(tmp_path, monkeypatch):
                                          "authorization": authorization}) + "\\n")
             return Response()
 
-        urllib.request.urlopen = offline_urlopen
+        urllib.request.OpenerDirector.open = offline_urlopen
     """), encoding="utf-8")
     (hooks / "openai.py").write_text(textwrap.dedent("""
         import json
@@ -230,3 +233,67 @@ def test_saved_endpoint_without_key_never_borrows_host_credentials(offline_api, 
     assert generated.returncode != 0
     assert records() == []
     assert not (tmp_path / "page.png").exists()
+
+
+@pytest.mark.parametrize(("target", "allowed"), [
+    (PROVIDER_A + "/models/", True),
+    ("https://provider-a.invalid:443/models", True),
+    (PROVIDER_B + "/models", False),
+    ("http://provider-a.invalid/v1/models", False),
+    ("https://provider-a.invalid:8443/v1/models", False),
+])
+def test_diagnostic_follows_only_same_origin_redirects(target, allowed):
+    handler = runpy.run_path(str(RUNTIME))["ModelCheckRedirectHandler"]()
+    request = urllib.request.Request(PROVIDER_A + "/models", headers={"Authorization": "Bearer fixture-key"})
+    if allowed:
+        redirected = handler.redirect_request(request, None, 302, "Found", {}, target)
+        assert redirected.get_header("Authorization") == "Bearer fixture-key"
+    else:
+        with pytest.raises(urllib.error.HTTPError, match="Cross-origin model redirect refused"):
+            handler.redirect_request(request, None, 302, "Found", {}, target)
+
+
+def test_diagnostic_does_not_echo_an_error_response(monkeypatch, capsys):
+    def refused(_self, request, **_options):
+        raise urllib.error.HTTPError(request.full_url, 403, "Forbidden", {}, io.BytesIO(b"fixture-secret"))
+    monkeypatch.setattr(urllib.request.OpenerDirector, "open", refused)
+    check = runpy.run_path(str(RUNTIME))["_models_request"]
+    assert check(PROVIDER_A, "fixture-secret", 1) is False
+    output = capsys.readouterr().out
+    assert "HTTP 403" in output
+    assert "fixture-secret" not in output
+
+
+@pytest.mark.parametrize("saved", [True, False])
+def test_rebuild_image_and_doctor_use_one_provider(offline_api, tmp_path, monkeypatch, saved):
+    _, _, records, real_run = offline_api
+    config = tmp_path / "editppt"
+    monkeypatch.setenv("EDITPPT_CONFIG_HOME", str(config))
+    monkeypatch.setenv("CODEX_AUTH_FILE", str(tmp_path / "no-auth.json"))
+
+    def rebuild(*arguments):
+        return real_run([sys.executable, str(ROOT / "slidemuse.py"), "rebuild", *map(str, arguments)],
+                        capture_output=True, text=True, encoding="utf-8", check=False)
+
+    if saved:
+        configured = rebuild("config", "--api-key", "fixture-selected-B", "--base-url", PROVIDER_B)
+        assert configured.returncode == 0, configured.stderr
+        before = (config / "config.yaml").read_bytes()
+        rejected = rebuild("config", "--base-url", PROVIDER_A)
+        assert rejected.returncode != 0 and "requires --api-key" in rejected.stderr
+        assert (config / "config.yaml").read_bytes() == before
+        expected_key, expected_url = "fixture-selected-B", PROVIDER_B
+    else:
+        monkeypatch.setenv("OPENAI_API_KEY", "fixture-host-A")
+        expected_key, expected_url = "fixture-host-A", PROVIDER_A
+    monkeypatch.setenv("OPENAI_BASE_URL", PROVIDER_A)
+
+    diagnosed = rebuild("doctor", "--check-api", "--json")
+    assert diagnosed.returncode == 0, diagnosed.stderr
+    assert json.loads(diagnosed.stdout)["api_fallback"]["OPENAI_BASE_URL"] == expected_url
+    generated = rebuild("image", "generate", "--prompt", "synthetic page",
+                        "--out", tmp_path / "rebuild-image.png")
+    assert generated.returncode == 0, generated.stdout + generated.stderr
+    assert records() == [{
+        "kind": "image", "api_key": expected_key, "base_url": expected_url, "model": "gpt-image-2.6",
+    }]

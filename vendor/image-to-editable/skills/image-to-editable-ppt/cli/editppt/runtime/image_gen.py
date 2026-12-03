@@ -22,6 +22,11 @@ import time
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 from urllib import error, request
 
+if __package__:
+    from .runtime_env import IMAGE_FIELDS, config_path, image_config, read_config_file
+else:
+    from runtime_env import IMAGE_FIELDS, config_path, image_config, read_config_file
+
 DEFAULT_MODEL = "gpt-image-2.6"
 DEFAULT_SIZE = "auto"
 DEFAULT_QUALITY = "auto"
@@ -45,7 +50,6 @@ MAX_IMAGE_BYTES = 50 * 1024 * 1024
 DEFAULT_CONFIG_HOME = "~/.editppt"
 DEFAULT_CODEX_AUTH_FILE = "~/.codex/auth.json"
 DEFAULT_CODEX_IMAGES_BASE_URL = "https://chatgpt.com/backend-api/codex"
-ENV_FIELDS = ("OPENAI_API_KEY", "OPENAI_BASE_URL", "IMAGE_TO_EDITABLE_PPT_IMAGE_MODEL")
 MAX_CODEX_RESPONSE_BYTES = 64 * 1024 * 1024
 MAX_CODEX_BASE64_CHARS = 64 * 1024 * 1024
 CHATGPT_AUTH_CLAIM = "https://api.openai.com/auth"
@@ -141,28 +145,13 @@ def _runtime_home() -> Path:
     return Path(os.getenv("EDITPPT_CONFIG_HOME", DEFAULT_CONFIG_HOME)).expanduser()
 
 
-def _runtime_env_path() -> Path:
-    return _runtime_home() / "config.yaml"
-
-
 def _load_runtime_env() -> None:
-    path = _runtime_env_path()
-    if not path.exists():
-        return
-    try:
-        import yaml
-    except ImportError as exc:
-        _die(
-            "PyYAML is required to read ~/.editppt/config.yaml. "
-            "Reinstall editppt with pipx so package dependencies are installed."
-        )
-    data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
-    if not isinstance(data, dict):
-        _die(f"Invalid config file: {path}")
-    for key, value in data.items():
-        if key not in ENV_FIELDS or os.getenv(key):
-            continue
-        os.environ[key] = str(value)
+    values = image_config(read_config_file(config_path()))
+    for key in IMAGE_FIELDS:
+        if key in values:
+            os.environ[key] = str(values[key])
+        else:
+            os.environ.pop(key, None)
 
 
 def _default_model() -> str:

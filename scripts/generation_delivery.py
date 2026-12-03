@@ -96,7 +96,8 @@ def from_page_spec(path):
     for slide in spec["slides"]:
         if any("preserve_asset" in e for e in slide["elements"]):
             raise ValueError("Protected evidence requires the Page Spec production pipeline: use slidemuse.py produce prepare; do not regenerate its pixels through generate")
-    result = {"deck_name": spec["title"], "language": "Chinese", "goal": spec["title"],
+    result = {"deck_name": spec["title"], "goal": spec["title"],
+              "language": "Follow the language of the approved on-slide copy.",
             "canvas": dict(spec["canvas"]),
             "selected_image_backend": "built-in image tool", "style": spec["style"],
             "content_version": spec["content_version"], "content_authorization": spec["content_authorization"],

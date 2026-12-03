@@ -15,6 +15,7 @@ from pathlib import Path
 from json_io import read_json
 from PIL import Image, ImageChops, ImageDraw, ImageOps, ImageStat
 from pptx import Presentation
+from record_work import locked_log
 from render_process import OPTIONS, execute, rendering_options
 
 
@@ -85,6 +86,23 @@ def render_libreoffice(deck: Path, output: Path, width: int, height: int, count:
                 ImageOps.pad(image.convert("RGB"), (width, height), method=Image.Resampling.LANCZOS, color="white").save(output / f"{index:03d}.png")
 
 
+def verify_pages(output: Path, numbers: list[int], width: int, height: int) -> None:
+    for number in numbers:
+        with Image.open(output / f"{number:03d}.png") as page:
+            if page.format != "PNG":
+                raise ValueError(f"Renderer did not produce a PNG for slide {number}")
+            if page.size != (width, height):
+                raise ValueError(f"Renderer produced incorrect dimensions for slide {number}: "
+                                 f"{page.width}x{page.height}, expected {width}x{height}")
+            page.verify()
+
+
+def clear_rendered_pages(output: Path, numbers: list[int]) -> None:
+    for number in numbers:
+        for suffix in ("png", "layout.json"):
+            (output / f"{number:03d}.{suffix}").unlink(missing_ok=True)
+
+
 def render_selected(deck: Path, output: Path, width: int, backend: str,
                     slides: list[int]) -> str:
     """Render selected current-deck indices into a fresh directory, preserving indices."""
@@ -107,17 +125,11 @@ def render_selected(deck: Path, output: Path, width: int, backend: str,
                 render_powerpoint(deck, output, width, height, slides)
             else:
                 render_libreoffice(deck, output, width, height, count, slides)
-            for n in slides:
-                with Image.open(output / f"{n:03d}.png") as page:
-                    if page.size != (width, height):
-                        raise ValueError("Selected renderer produced incorrect dimensions")
-                    page.verify()
+            verify_pages(output, slides, width, height)
             return candidate
         except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError) as error:
             errors.append(f"{candidate}: {error}")
-            for n in slides:
-                (output / f"{n:03d}.png").unlink(missing_ok=True)
-                (output / f"{n:03d}.layout.json").unlink(missing_ok=True)
+            clear_rendered_pages(output, slides)
     raise RuntimeError("No presentation renderer succeeded: " + "; ".join(errors))
 
 
@@ -228,7 +240,7 @@ def publish_review(staged: Path, output: Path, names: set[str]) -> None:
         shutil.rmtree(backup)
 
 
-def main() -> None:
+def main(argv=None) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("deck", type=Path)
     parser.add_argument("output", type=Path)
@@ -240,7 +252,7 @@ def main() -> None:
     parser.add_argument("--timeout", type=float, default=120)
     parser.add_argument("--retries", type=int, default=1)
     parser.add_argument("--measure-text", action="store_true", help="Collect actual PowerPoint text bounds")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     deck = args.deck.resolve()
     output = args.output.resolve()
     if not deck.is_file() or args.width < 320:
@@ -255,21 +267,22 @@ def main() -> None:
     spec = args.page_spec.resolve() if args.page_spec else None
     references = reference_files(spec, count) if spec else None
     height = round(args.width * presentation.slide_height / presentation.slide_width)
-    if output.exists() and not output.is_dir():
-        parser.error("output must be a directory")
-    if output.exists() and any(output.iterdir()) and not args.overwrite:
-        parser.error("output directory is not empty; pass --overwrite to replace its review files")
-    names = review_names(output, numbers)
-    inputs = list(dict.fromkeys([deck, *([spec] if spec else []), *(references or [])]))
-    try:
-        check_review_targets(output, names, inputs)
-    except ValueError as error:
-        parser.error(str(error))
-    input_hashes = {path: sha256(path) for path in inputs}
-    output.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix=f".{output.name}-render-", dir=output.parent) as temporary:
-        render_cli(args, presentation, deck, spec, references, numbers, height, count,
-                   Path(temporary), output, names, input_hashes)
+    with locked_log(output.parent / f".{output.name}-render", wait_seconds=15):
+        if output.exists() and not output.is_dir():
+            parser.error("output must be a directory")
+        if output.exists() and any(output.iterdir()) and not args.overwrite:
+            parser.error("output directory is not empty; pass --overwrite to replace its review files")
+        names = review_names(output, numbers)
+        inputs = list(dict.fromkeys([deck, *([spec] if spec else []), *(references or [])]))
+        try:
+            check_review_targets(output, names, inputs)
+        except ValueError as error:
+            parser.error(str(error))
+        input_hashes = {path: sha256(path) for path in inputs}
+        output.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(prefix=f".{output.name}-render-", dir=output.parent) as temporary:
+            render_cli(args, presentation, deck, spec, references, numbers, height, count,
+                       Path(temporary), output, names, input_hashes)
 
 
 def render_cli(args, presentation, deck, spec, references, numbers, height, count,
@@ -279,10 +292,8 @@ def render_cli(args, presentation, deck, spec, references, numbers, height, coun
         if args.slides:
             backend = render_selected(deck, staging, args.width, args.backend, numbers)
         else:
-            backend = _render_cli(backends, deck, staging, args, height, count, [])
+            backend = _render_cli(backends, deck, staging, args, height, count)
     images = [staging / f"{index:03d}.png" for index in numbers]
-    if any(not path.is_file() for path in images):
-        raise SystemExit("Renderer output is incomplete")
     slides = build_review(images, staging, references, numbers)
     for slide, image in zip(slides, images):
         slide["rendered"] = str(output / image.name)
@@ -304,25 +315,21 @@ def render_cli(args, presentation, deck, spec, references, numbers, height, coun
     print(json.dumps({"backend": backend, "slides": len(slides), "review": str(output / "review.png"), "font_preflight": fonts}, ensure_ascii=False))
 
 
-def _render_cli(backends, deck, output, args, height, count, errors):
-    backend = None
+def _render_cli(backends, deck, output, args, height, count):
+    numbers = list(range(1, count + 1))
+    errors = []
     for candidate in backends:
         try:
             if candidate == "powerpoint":
                 render_powerpoint(deck, output, args.width, height)
             else:
                 render_libreoffice(deck, output, args.width, height, count)
-            backend = candidate
-            break
-        except (OSError, RuntimeError, subprocess.CalledProcessError) as error:
+            verify_pages(output, numbers, args.width, height)
+            return candidate
+        except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError) as error:
             errors.append(f"{candidate}: {error}")
-            for path in output.glob("[0-9][0-9][0-9].png"):
-                path.unlink()
-            for path in output.glob("[0-9][0-9][0-9].layout.json"):
-                path.unlink()
-    if backend is None:
-        raise SystemExit("No presentation renderer succeeded: " + "; ".join(errors))
-    return backend
+            clear_rendered_pages(output, numbers)
+    raise SystemExit("No presentation renderer succeeded: " + "; ".join(errors))
 
 
 if __name__ == "__main__":

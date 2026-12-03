@@ -12,7 +12,11 @@ DEFAULT_CONFIG_HOME = "~/.editppt"
 DEFAULT_CODEX_AUTH_FILE = "~/.codex/auth.json"
 CODEX_PPT_RUNTIME_HOME = "~/.codex-ppt-skill"
 DEFAULT_IMAGE_MODEL = "gpt-image-2.6"
-ENV_FIELDS = ("OPENAI_API_KEY", "OPENAI_BASE_URL", "IMAGE_TO_EDITABLE_PPT_IMAGE_MODEL", "PADDLE_OCR_TOKEN")
+DEFAULT_BASE_URL = "https://api.openai.com/v1"
+PROVIDER_FIELDS = ("OPENAI_API_KEY", "OPENAI_BASE_URL")
+MODEL_FIELD = "IMAGE_TO_EDITABLE_PPT_IMAGE_MODEL"
+IMAGE_FIELDS = (*PROVIDER_FIELDS, MODEL_FIELD)
+ENV_FIELDS = (*IMAGE_FIELDS, "PADDLE_OCR_TOKEN")
 PADDLE_TOKEN_APPLY_URL = "https://aistudio.baidu.com/account/accessToken"
 CODEX_PPT_ENV_MAP = {
     "OPENAI_API_KEY": "OPENAI_API_KEY",
@@ -73,7 +77,8 @@ def write_config_file(path, values):
         raise SystemExit(
             f"PyYAML is required to write editppt config. Reinstall with {cli_reinstall_hint()}."
         ) from exc
-    data = {key: values[key] for key in ENV_FIELDS if values.get(key)}
+    data = {key: values[key] for key in ENV_FIELDS
+            if values.get(key) or (key == "OPENAI_BASE_URL" and key in values)}
     try:
         fd = os.open(str(path), os.O_WRONLY | os.O_CREAT | os.O_TRUNC, stat.S_IRUSR | stat.S_IWUSR)
         with os.fdopen(fd, "w", encoding="utf-8") as handle:
@@ -111,15 +116,27 @@ def codex_oauth_ready():
     return isinstance(tokens, dict) and bool(str(tokens.get("access_token") or "").strip())
 
 
+def has_provider(values):
+    return any(key in values for key in PROVIDER_FIELDS)
+
+
+def image_config(saved):
+    """Choose one provider before selecting its credentials and model."""
+    if has_provider(saved):
+        return {key: saved[key] for key in IMAGE_FIELDS if saved.get(key)}
+    values = {key: os.environ[key] for key in IMAGE_FIELDS if os.getenv(key)}
+    if saved.get(MODEL_FIELD):
+        values[MODEL_FIELD] = saved[MODEL_FIELD]
+    return values
+
+
 def import_codex_ppt_values(values):
     codex_ppt_env = Path(os.getenv("CODEX_PPT_HOME", CODEX_PPT_RUNTIME_HOME)).expanduser() / ".env"
     source = parse_env_file(codex_ppt_env)
-    changed = False
-    for source_key, target_key in CODEX_PPT_ENV_MAP.items():
-        if not values.get(target_key) and source.get(source_key):
-            values[target_key] = source[source_key]
-            changed = True
-    return changed, codex_ppt_env
+    if has_provider(values) or not has_provider(source):
+        return False, codex_ppt_env
+    values.update({target: source[key] for key, target in CODEX_PPT_ENV_MAP.items() if key in source})
+    return True, codex_ppt_env
 
 
 def config(args):
@@ -130,12 +147,20 @@ def config(args):
     import_path = None
     if args.import_codex_ppt:
         imported, import_path = import_codex_ppt_values(values)
-    if args.api_key:
-        values["OPENAI_API_KEY"] = args.api_key
+    if args.api_key is not None and not args.api_key.strip():
+        raise SystemExit("API key must not be empty.")
+    current_url = values.get("OPENAI_BASE_URL") or DEFAULT_BASE_URL
+    next_url = args.base_url.strip() if args.base_url is not None else current_url
+    if args.clear_base_url or not next_url:
+        next_url = DEFAULT_BASE_URL
+    if next_url.rstrip("/") != current_url.rstrip("/") and values.get("OPENAI_API_KEY") and args.api_key is None:
+        raise SystemExit("Changing the API endpoint requires --api-key for that endpoint.")
+    if args.api_key is not None:
+        values["OPENAI_API_KEY"] = args.api_key.strip()
     if args.base_url is not None:
         values["OPENAI_BASE_URL"] = args.base_url.strip()
     if args.clear_base_url:
-        values.pop("OPENAI_BASE_URL", None)
+        values["OPENAI_BASE_URL"] = ""
     if args.model is not None:
         values["IMAGE_TO_EDITABLE_PPT_IMAGE_MODEL"] = args.model.strip()
     if getattr(args, "paddle_ocr_token", None):
@@ -167,14 +192,11 @@ def current_python_has_module(module):
 
 def collect_status(check_api=False):
     home = runtime_home()
-    values = read_config_file(config_path(home))
-    config_values = dict(values)
-    for key in ENV_FIELDS:
-        if os.getenv(key):
-            values[key] = os.environ[key]
-    imported_codex_ppt = False
-    if not values.get("OPENAI_API_KEY"):
-        imported_codex_ppt, _ = import_codex_ppt_values(values)
+    config_values = read_config_file(config_path(home))
+    values = image_config(config_values)
+    paddle_token = os.getenv("PADDLE_OCR_TOKEN") or config_values.get("PADDLE_OCR_TOKEN")
+    if paddle_token:
+        values["PADDLE_OCR_TOKEN"] = paddle_token
 
     dependencies = {
         module: current_python_has_module(module)
@@ -196,12 +218,12 @@ def collect_status(check_api=False):
         "api_fallback": {
             "ready": api_ready,
             "OPENAI_API_KEY": "set" if api_key else "unset",
-            "OPENAI_BASE_URL": values.get("OPENAI_BASE_URL", "https://api.openai.com/v1"),
+            "OPENAI_BASE_URL": values.get("OPENAI_BASE_URL", DEFAULT_BASE_URL),
             "IMAGE_TO_EDITABLE_PPT_IMAGE_MODEL": values.get(
                 "IMAGE_TO_EDITABLE_PPT_IMAGE_MODEL",
                 DEFAULT_IMAGE_MODEL,
             ),
-            "imported_codex_ppt": imported_codex_ppt,
+            "imported_codex_ppt": False,
         },
         "codex_oauth": {
             "ready": codex_ready,
@@ -260,7 +282,7 @@ def doctor(args):
     print(f"config home: {status['config_home']}")
     print(f"cli python: {status['cli_python']}")
     print(f"config file: {status['config_file']} ({'exists' if status['config_exists'] else 'missing'})")
-    print(f"OPENAI_API_KEY={'set (' + mask_secret(os.getenv('OPENAI_API_KEY', '')) + ')' if os.getenv('OPENAI_API_KEY') else api['OPENAI_API_KEY']}")
+    print(f"OPENAI_API_KEY={api['OPENAI_API_KEY']}")
     print(f"OPENAI_BASE_URL={api['OPENAI_BASE_URL']}")
     print(f"IMAGE_TO_EDITABLE_PPT_IMAGE_MODEL={api['IMAGE_TO_EDITABLE_PPT_IMAGE_MODEL']}")
     print(f"Codex OAuth={'ready' if codex['ready'] else 'missing'} ({codex['auth_file']})")
@@ -318,8 +340,9 @@ def main():
     doc.set_defaults(func=doctor)
     cfg = sub.add_parser("config", help="Write or update ~/.editppt/config.yaml")
     cfg.add_argument("--api-key", help="OpenAI or OpenAI-compatible API key to store.")
-    cfg.add_argument("--base-url", help="OpenAI-compatible base URL, for example https://api.openai.com/v1.")
-    cfg.add_argument("--clear-base-url", action="store_true", help="Remove OPENAI_BASE_URL from the config file.")
+    endpoint = cfg.add_mutually_exclusive_group()
+    endpoint.add_argument("--base-url", help="OpenAI-compatible base URL.")
+    endpoint.add_argument("--clear-base-url", action="store_true", help="Select the official OpenAI API endpoint.")
     cfg.add_argument("--model", help="Default image model for API fallback.")
     cfg.add_argument("--paddle-ocr-token", help=f"PaddleOCR-VL token for content-aware text hints. Apply at {PADDLE_TOKEN_APPLY_URL}.")
     cfg.add_argument("--import-codex-ppt", action="store_true", help="Import compatible values from ~/.codex-ppt-skill/.env when present.")

@@ -458,8 +458,9 @@ Agent-only image_gen.imagegen tool and does not perform a network API probe.
         help="Write or update ~/.editppt/config.yaml.",
         description="""Configure API fallback values used by editppt image commands.
 
-Values are written to ~/.editppt/config.yaml. Environment variables still win at
-runtime. API keys are masked in command output.
+Values are written to ~/.editppt/config.yaml. A saved provider takes precedence
+as one configuration. Environment settings are used when no provider is saved.
+API keys are masked in command output.
 """,
         formatter_class=HELP_FORMATTER,
         epilog="""Examples:
@@ -469,8 +470,9 @@ runtime. API keys are masked in command output.
 """,
     )
     config.add_argument("--api-key", help="OpenAI or OpenAI-compatible API key to store.")
-    config.add_argument("--base-url", help="OpenAI-compatible base URL, for example https://api.openai.com/v1.")
-    config.add_argument("--clear-base-url", action="store_true", help="Remove OPENAI_BASE_URL from the config file.")
+    endpoint = config.add_mutually_exclusive_group()
+    endpoint.add_argument("--base-url", help="OpenAI-compatible base URL, for example https://api.openai.com/v1.")
+    endpoint.add_argument("--clear-base-url", action="store_true", help="Select the official OpenAI API endpoint.")
     config.add_argument("--model", help="Default image model for API fallback.")
     config.add_argument("--paddle-ocr-token", metavar="TOKEN", help="PaddleOCR-VL token for content-aware text hints. Apply at https://aistudio.baidu.com/account/accessToken.")
     config.add_argument("--import-codex-ppt", action="store_true", help="Import compatible values from ~/.codex-ppt-skill/.env when present.")

@@ -40,7 +40,7 @@ All clients share the same content planning, style selection, image generation, 
 
 After installation, run the installed `slidemuse.py doctor --json` from a separate working directory and confirm that the client can discover `slidemuse`. Append `--with-editable --with-generate` to the selected install command when you need the complete backend dependencies.
 
-To upgrade, first download and extract the intended new version, then run the same installation command from that source directory. The installer copies its own source tree; it does not fetch a newer GitHub version first. Reinstalling an old download installs the old version again. It prepares and validates a staged version before activation, preserving or restoring the previous install on failure. Other skill directories stay independent.
+To upgrade, first download and extract the intended new version, then run the same installation command from that source directory. The installer copies its own source tree; it does not fetch a newer GitHub version first. Reinstalling an old download installs the old version again. It prepares and validates a staged version before activation, preserving or restoring the previous install on failure. If a Windows junction points to an existing SlideMuse installation, the installer updates the destination and preserves the junction. Other skill directories stay independent.
 
 ## WorkBuddy preview and style troubleshooting
 
