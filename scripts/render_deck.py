@@ -176,6 +176,58 @@ def build_review(images: list[Path], output: Path, references: list[Path] | None
     return report
 
 
+def review_names(output: Path, numbers: list[int]) -> set[str]:
+    names = {"review.png", "render-report.json"}
+    names.update(f"{n:03d}{suffix}" for n in numbers for suffix in (".png", ".layout.json"))
+    if output.is_dir():
+        names.update(path.name for path in output.iterdir()
+                     if re.fullmatch(r"\d{3,}\.(?:png|layout\.json)", path.name))
+    return names
+
+
+def check_review_targets(output: Path, names: set[str], inputs: list[Path]) -> None:
+    """Protect inputs against every write and stale-render deletion, before rendering."""
+    for name in names:
+        target = output / name
+        if any(target.resolve() == source or (target.exists() and target.samefile(source)) for source in inputs):
+            raise ValueError(f"render outputs must not overwrite the deck, Page Spec or reference images: {target}")
+        if target.exists() and not target.is_file():
+            raise ValueError(f"Review output path is not a file: {target}")
+
+
+def publish_review(staged: Path, output: Path, names: set[str]) -> None:
+    """Publish a complete review, rolling back file replacement errors."""
+    output.mkdir(parents=True, exist_ok=True)
+    backup = Path(tempfile.mkdtemp(prefix=f".{output.name}-previous-", dir=output.parent))
+    moved = []
+    published = []
+    try:
+        for name in sorted(names):
+            target = output / name
+            if target.exists() or target.is_symlink():
+                os.replace(target, backup / name)
+                moved.append(name)
+        for name in sorted(names):
+            source = staged / name
+            if source.is_file():
+                os.replace(source, output / name)
+                published.append(name)
+    except BaseException as error:
+        try:
+            for name in reversed(published):
+                (output / name).unlink()
+            for name in reversed(moved):
+                os.replace(backup / name, output / name)
+        except OSError as restore_error:
+            # Keep the backup outside the temporary render directory if even
+            # rollback is blocked (for example by permissions or a full disk).
+            raise RuntimeError(f"Review publication failed; previous files remain in {backup}: {restore_error}") from error
+        shutil.rmtree(backup)
+        raise
+    else:
+        shutil.rmtree(backup)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("deck", type=Path)
@@ -207,29 +259,27 @@ def main() -> None:
         parser.error("output must be a directory")
     if output.exists() and any(output.iterdir()) and not args.overwrite:
         parser.error("output directory is not empty; pass --overwrite to replace its review files")
-    old_pages = [path for path in output.iterdir()
-                 if re.fullmatch(r"[0-9]{3,}\.(?:png|layout\.json)", path.name)] if output.exists() else []
-    outputs = [*old_pages, output / "review.png", output / "render-report.json",
-               *(output / f"{n:03d}.{suffix}" for n in numbers for suffix in ("png", "layout.json"))]
-    inputs = {deck, spec, *(references or [])}
-    if any(path.resolve() in inputs for path in outputs):
-        parser.error("render outputs must not overwrite the deck, Page Spec or reference images")
-    if any(path.is_dir() for path in outputs):
-        parser.error("a render output path is occupied by a directory")
-    output.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix=".render-", dir=output) as temporary:
+    names = review_names(output, numbers)
+    inputs = list(dict.fromkeys([deck, *([spec] if spec else []), *(references or [])]))
+    try:
+        check_review_targets(output, names, inputs)
+    except ValueError as error:
+        parser.error(str(error))
+    input_hashes = {path: sha256(path) for path in inputs}
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix=f".{output.name}-render-", dir=output.parent) as temporary:
         render_cli(args, presentation, deck, spec, references, numbers, height, count,
-                   Path(temporary), output, old_pages)
+                   Path(temporary), output, names, input_hashes)
 
 
-def render_cli(args, presentation, deck, spec, references, numbers, height, count, staging, output, old_pages):
+def render_cli(args, presentation, deck, spec, references, numbers, height, count,
+               staging, output, names, input_hashes):
     backends = [args.backend] if args.backend != "auto" else (["powerpoint", "libreoffice"] if os.name == "nt" else ["libreoffice"])
-    errors = []
     with rendering_options(timeout=args.timeout, retries=args.retries, measure_text=args.measure_text):
         if args.slides:
             backend = render_selected(deck, staging, args.width, args.backend, numbers)
         else:
-            backend = _render_cli(backends, deck, staging, args, height, count, errors)
+            backend = _render_cli(backends, deck, staging, args, height, count, [])
     images = [staging / f"{index:03d}.png" for index in numbers]
     if any(not path.is_file() for path in images):
         raise SystemExit("Renderer output is incomplete")
@@ -239,23 +289,18 @@ def render_cli(args, presentation, deck, spec, references, numbers, height, coun
     from measured_layout import findings
     from render_environment import fingerprint, font_preflight
     fonts = font_preflight(presentation, backend)
-    report = {"deck": str(deck), "deck_sha256": sha256(deck), "backend": backend,
+    report = {"deck": str(deck), "deck_sha256": input_hashes[deck], "backend": backend,
               "environment": fingerprint(), "font_preflight": fonts,
               "measured_layout": [item for n in numbers if (staging / f"{n:03d}.layout.json").is_file()
                                   for item in findings(read_json(staging / f"{n:03d}.layout.json"), f"s{n:02d}")],
-              "page_spec_sha256": sha256(spec) if spec else None,
+              "page_spec_sha256": input_hashes[spec] if spec else None,
               "slides": slides, "deck_slide_count": count, "review_sheet": str(output / "review.png"),
               "note": "Pixel differences are diagnostic only; inspect typography, clipping, content and composition manually."}
-    report_file = staging / "render-report.json"
-    report_file.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
-    names = {"review.png", *(image.name for image in images),
-             *(f"{n:03d}.layout.json" for n in numbers if (staging / f"{n:03d}.layout.json").is_file())}
-    for name in sorted(names):
-        (staging / name).replace(output / name)
-    for path in old_pages:
-        if path.name not in names:
-            path.unlink(missing_ok=True)
-    report_file.replace(output / report_file.name)
+    (staging / "render-report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    if any(sha256(path) != expected for path, expected in input_hashes.items()):
+        raise ValueError("Render input changed during rendering; previous review files were retained")
+    check_review_targets(output, names, list(input_hashes))
+    publish_review(staging, output, names)
     print(json.dumps({"backend": backend, "slides": len(slides), "review": str(output / "review.png"), "font_preflight": fonts}, ensure_ascii=False))
 
 
