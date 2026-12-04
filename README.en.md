@@ -84,11 +84,21 @@ Bring your proposal, paper, research report, and competition brief to SlideMuse 
 <tr>
 <td width="50%" align="center">
 <a href="https://github.com/helloo1568/slidemuse/blob/main/showcase/red-gold-competition-03.png"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/showcase/preview/red-gold-competition-03.webp" alt="Glaze Reborn: solution slide in a red-and-gold competition style" width="100%"></a><br>
-<strong>Glaze Reborn</strong><br><sub>Red and gold</sub>
+<strong>Glaze Reborn · Red and gold</strong><br><sub>Solution</sub>
 </td>
 <td width="50%" align="center">
+<a href="https://github.com/helloo1568/slidemuse/blob/main/showcase/red-gold-competition-04.png"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/showcase/preview/red-gold-competition-04.webp" alt="Glaze Reborn: process technology slide in a red-and-gold competition style" width="100%"></a><br>
+<strong>Process technology</strong>
+</td>
+</tr>
+<tr>
+<td width="50%" align="center">
 <a href="https://github.com/helloo1568/slidemuse/blob/main/showcase/snowline-watch-01.png"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/showcase/preview/snowline-watch-01.webp" alt="Snowline Watch: project cover in a glacier-blue and silver technology style" width="100%"></a><br>
-<strong>Snowline Watch</strong><br><sub>Glacier blue and silver</sub>
+<strong>Snowline Watch · Glacier blue and silver</strong><br><sub>Project cover</sub>
+</td>
+<td width="50%" align="center">
+<a href="https://github.com/helloo1568/slidemuse/blob/main/showcase/snowline-watch-04.png"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/showcase/preview/snowline-watch-04.webp" alt="Snowline Watch: technology comparison slide in a glacier-blue and silver style" width="100%"></a><br>
+<strong>Technology comparison</strong>
 </td>
 </tr>
 </table>

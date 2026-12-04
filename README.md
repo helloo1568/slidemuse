@@ -84,11 +84,21 @@ GPT 调用低至 **0.08 倍率** · 生图 **0.02 元/张**（1K/2K/4K 同价）
 <tr>
 <td width="50%" align="center">
 <a href="https://github.com/helloo1568/slidemuse/blob/main/showcase/red-gold-competition-03.png"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/showcase/preview/red-gold-competition-03.webp" alt="釉光新生：红金竞赛风格的解决方案页" width="100%"></a><br>
-<strong>釉光新生</strong><br><sub>红金竞赛风格</sub>
+<strong>釉光新生 · 红金竞赛风格</strong><br><sub>解决方案</sub>
 </td>
 <td width="50%" align="center">
+<a href="https://github.com/helloo1568/slidemuse/blob/main/showcase/red-gold-competition-04.png"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/showcase/preview/red-gold-competition-04.webp" alt="釉光新生：红金竞赛风格的工艺技术页" width="100%"></a><br>
+<strong>工艺技术</strong>
+</td>
+</tr>
+<tr>
+<td width="50%" align="center">
 <a href="https://github.com/helloo1568/slidemuse/blob/main/showcase/snowline-watch-01.png"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/showcase/preview/snowline-watch-01.webp" alt="雪线守望：冰川蓝银科技风的项目封面" width="100%"></a><br>
-<strong>雪线守望</strong><br><sub>冰川蓝银科技风</sub>
+<strong>雪线守望 · 冰川蓝银科技风</strong><br><sub>项目封面</sub>
+</td>
+<td width="50%" align="center">
+<a href="https://github.com/helloo1568/slidemuse/blob/main/showcase/snowline-watch-04.png"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/showcase/preview/snowline-watch-04.webp" alt="雪线守望：冰川蓝银科技风的技术对比页" width="100%"></a><br>
+<strong>技术对比</strong>
 </td>
 </tr>
 </table>
