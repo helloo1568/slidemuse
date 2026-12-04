@@ -81,15 +81,25 @@ GPT 调用低至 **0.08 倍率** · 生图 **0.02 元/张**（1K/2K/4K 同价）
 <strong>应用落地</strong><br><sub>交代实施与资源安排</sub>
 </td>
 </tr>
+<tr>
+<td width="50%" align="center">
+<a href="https://github.com/helloo1568/slidemuse/blob/main/showcase/red-gold-competition-03.png"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/showcase/preview/red-gold-competition-03.webp" alt="釉光新生：红金竞赛风格的解决方案页" width="100%"></a><br>
+<strong>釉光新生</strong><br><sub>红金竞赛风格</sub>
+</td>
+<td width="50%" align="center">
+<a href="https://github.com/helloo1568/slidemuse/blob/main/showcase/snowline-watch-01.png"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/showcase/preview/snowline-watch-01.webp" alt="雪线守望：冰川蓝银科技风的项目封面" width="100%"></a><br>
+<strong>雪线守望</strong><br><sub>冰川蓝银科技风</sub>
+</td>
+</tr>
 </table>
 
-<sub>节选自三套原创概念作品，共 24 页；以上为图片版展示，业务与技术数据为虚构演示输入。点击任一页面查看大图。</sub>
+<sub>前四张选自三套原创概念作品，共 24 页。展示页均为图片版，业务与技术数据为虚构演示输入。点击任一页面查看大图。</sub>
 
 - **内容组织**：结合赛事要求与现有材料，安排问题、方案、创新与验证的叙事顺序。
 - **图解表达**：用技术路线、系统架构、方案对比和数据结果，支撑项目的核心结论。
 - **现场讲述**：按汇报时长安排逐页内容，按需提供讲解提纲、讲稿与演讲备注。
 
-[浏览 24 页完整竞赛作品](https://github.com/helloo1568/slidemuse/blob/main/docs/competition-portfolio.md) · [查看完整赛事与答辩场景](https://github.com/helloo1568/slidemuse/blob/main/docs/competition-scenarios.md)
+[浏览 24 页完整竞赛作品](https://github.com/helloo1568/slidemuse/blob/main/docs/competition-portfolio.md) · [查看更多红金与蓝色风格样张](docs/style-showcase.md) · [查看完整赛事与答辩场景](https://github.com/helloo1568/slidemuse/blob/main/docs/competition-scenarios.md)
 
 ### 适用赛事与答辩场景
 

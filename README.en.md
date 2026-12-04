@@ -81,15 +81,25 @@ Bring your proposal, paper, research report, and competition brief to SlideMuse 
 <strong>Implementation</strong><br><sub>Explain delivery and resource needs</sub>
 </td>
 </tr>
+<tr>
+<td width="50%" align="center">
+<a href="https://github.com/helloo1568/slidemuse/blob/main/showcase/red-gold-competition-03.png"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/showcase/preview/red-gold-competition-03.webp" alt="Glaze Reborn: solution slide in a red-and-gold competition style" width="100%"></a><br>
+<strong>Glaze Reborn</strong><br><sub>Red and gold</sub>
+</td>
+<td width="50%" align="center">
+<a href="https://github.com/helloo1568/slidemuse/blob/main/showcase/snowline-watch-01.png"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/showcase/preview/snowline-watch-01.webp" alt="Snowline Watch: project cover in a glacier-blue and silver technology style" width="100%"></a><br>
+<strong>Snowline Watch</strong><br><sub>Glacier blue and silver</sub>
+</td>
+</tr>
 </table>
 
-<sub>Selected slides from three original concept decks, 24 slides in total. These are image-based examples with fictional business and technical data. Click any slide to view it at full size. Slide content is in Chinese.</sub>
+<sub>The first four slides come from three original concept decks, 24 slides in total. All previews are image-based and use fictional business and technical data. Click any slide to view it at full size. Slide content is in Chinese.</sub>
 
 - **Content structure**: organize the problem, solution, innovation, and validation around the competition brief and supplied material.
 - **Visual explanation**: support the main conclusions with technical workflows, system architecture, comparisons, and data.
 - **Live presentation**: plan slide content for the allotted time, with speaking outlines, scripts, and speaker notes when requested.
 
-[Browse all 24 competition slides](https://github.com/helloo1568/slidemuse/blob/main/docs/competition-portfolio.md) · [Explore competition scenarios](https://github.com/helloo1568/slidemuse/blob/main/docs/competition-scenarios.en.md)
+[Browse all 24 competition slides](https://github.com/helloo1568/slidemuse/blob/main/docs/competition-portfolio.md) · [See more red-and-gold and blue samples](docs/style-showcase.md) · [Explore competition scenarios](https://github.com/helloo1568/slidemuse/blob/main/docs/competition-scenarios.en.md)
 
 ### Competition and defense scenarios
 
