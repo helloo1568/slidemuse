@@ -1,5 +1,5 @@
-pytest>=8
-ruff>=0.6
-PyYAML>=6
+pytest>=8,<9
+ruff>=0.6,<1
+PyYAML>=6.0.0,<7
 -r requirements-editable.txt
 -r requirements-generate.txt

@@ -37,12 +37,15 @@ def requirement_checks(root: Path):
         line = line.partition("#")[0].strip()
         if not line:
             continue
-        match = re.fullmatch(r"([A-Za-z0-9_.-]+)>=(\d+(?:\.\d+)*)", line)
+        match = re.fullmatch(r"([A-Za-z0-9_.-]+)>=(\d+(?:\.\d+)*)(?:,<(\d+(?:\.\d+)*))?", line)
         if not match or match[1] not in MODULES:
             checks.append({"id": "requirement", "status": "fail", "message": f"Unsupported requirement: {line}",
                            "remedy": "Update the doctor requirement parser for this runtime contract."})
             continue
-        name, minimum = match.groups()
+        # An upper bound is a pip install-time guard against a future breaking
+        # major. Doctor answers "can this environment run now", so it parses the
+        # cap to stay compatible with pinned lines but only enforces the floor.
+        name, minimum, _maximum = match.groups()
         item = {"id": "dependency:" + name, "requirement": line, "status": "pass"}
         try:
             installed = importlib.metadata.version(name)

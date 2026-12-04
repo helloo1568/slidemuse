@@ -219,3 +219,39 @@ def test_chart_report_cannot_overwrite_input_before_rendering(chart_case):
     assert "Report must not overwrite" in result.stderr
     assert not output.exists()
     assert image.read_bytes() == original
+
+
+@pytest.mark.parametrize("payload", ["[]", '"text"', "123", "null"])
+def test_geometry_cli_rejects_non_object_observations(chart_case, payload):
+    """A non-object observation root must exit cleanly, never with a bare traceback."""
+    path, _, observation, _, _ = chart_case
+    observation.write_text(payload, encoding="utf-8")
+    result = subprocess.run([sys.executable, str(Path(__file__).resolve().parents[1] / "scripts/audit_chart_geometry.py"),
+                             str(path), str(observation)], capture_output=True, text=True, check=False)
+    assert result.returncode == 2
+    assert "Traceback" not in result.stderr
+    assert "audit_chart_geometry:" in result.stderr
+
+
+def test_geometry_cli_rejects_non_object_chart_entry(chart_case):
+    path, _, observation, observed, _ = chart_case
+    observed["charts"] = ["not-an-object"]
+    observation.write_text(json.dumps(observed), encoding="utf-8")
+    result = subprocess.run([sys.executable, str(Path(__file__).resolve().parents[1] / "scripts/audit_chart_geometry.py"),
+                             str(path), str(observation)], capture_output=True, text=True, check=False)
+    assert result.returncode == 2
+    assert "Traceback" not in result.stderr
+
+
+@pytest.mark.parametrize("target", ["spec", "observations"])
+def test_geometry_report_cannot_overwrite_inputs(chart_case, target):
+    """--output must refuse to overwrite the Page Spec or the recorded observations."""
+    path, _, observation, _, _ = chart_case
+    victim = {"spec": path, "observations": observation}[target]
+    original = victim.read_bytes()
+    result = subprocess.run([sys.executable, str(Path(__file__).resolve().parents[1] / "scripts/audit_chart_geometry.py"),
+                             str(path), str(observation), "--output", str(victim)],
+                            capture_output=True, text=True, check=False)
+    assert result.returncode == 2
+    assert "must not overwrite" in result.stderr
+    assert victim.read_bytes() == original

@@ -7,8 +7,11 @@ import tempfile
 from pathlib import Path
 
 
-def read_json(path):
-    return json.loads(Path(path).read_text(encoding="utf-8-sig"))
+def read_json(path, *, expect_object=False):
+    value = json.loads(Path(path).read_text(encoding="utf-8-sig"))
+    if expect_object and not isinstance(value, dict):
+        raise TypeError(f"Expected a JSON object in {path}; got {type(value).__name__}")
+    return value
 
 
 def checked_output_path(output, inputs):

@@ -268,3 +268,33 @@ def test_defaults_apply_across_pages(tmp_path):
         colors = image.crop((160, 180, 640, 270)).getcolors(maxcolors=100000)
         reds = [count for count, color in colors if color[0] > 180 and color[1] < 90 and color[2] < 90]
         assert reds, f"expected red text pixels, got {colors[:5]}"
+
+
+@pytest.mark.parametrize("field,value", [
+    ("output", "../escaped.png"),
+    ("output", "../../escaped.png"),
+    ("output", "sub/../../escaped.png"),
+    ("output", "C:/absolute.png"),
+    ("background", "../outside.png"),
+])
+def test_rejects_paths_escaping_the_spec_directory(tmp_path, field, value):
+    """Spec-declared paths must stay inside the spec directory (no traversal, no absolute)."""
+    outside = tmp_path.parent / "overlay-escape-probe.png"
+    page = {"background": "#FFFFFF", "width": 320, "height": 180, "output": "01.png", "texts": []}
+    page[field] = value
+    proc = run_overlay(write_spec(tmp_path, {"pages": [page]}))
+    assert proc.returncode != 0
+    assert "must stay inside" in proc.stderr
+    assert not outside.exists()
+    assert not (tmp_path.parent / "escaped.png").exists()
+    assert not (tmp_path.parent / "absolute.png").exists()
+
+
+def test_confined_accepts_nested_relative_output(tmp_path):
+    """Legitimate nested relative outputs still work after the confinement check."""
+    spec = {"pages": [{"background": "#FFFFFF", "width": 320, "height": 180,
+                       "output": "nested/deep/01.png", "texts": []}]}
+    proc = run_overlay(write_spec(tmp_path, spec))
+    assert proc.returncode == 0, proc.stderr
+    assert (tmp_path / "nested" / "deep" / "01.png").is_file()
+

@@ -423,7 +423,7 @@ def main():
     args = parser.parse_args()
     try:
         report = audit(args.pptx, args.scene, output_path=args.output)
-    except (ValueError, OSError) as error:
+    except (ValueError, OSError, KeyError, TypeError, AttributeError, BadZipFile) as error:
         parser.exit(2, f"audit_editability: {error}\n")
     print(json.dumps(report, ensure_ascii=True, indent=2))
     raise SystemExit(

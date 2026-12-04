@@ -1,0 +1,11 @@
+# Binary assets are tracked directly for now; keep text handling explicit.
+* text=auto eol=lf
+
+# Large binary deliverables: mark as binary so diffs/merges never try to
+# interpret them as text, and keep them out of line-ending normalization.
+*.pptx binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.pdf binary

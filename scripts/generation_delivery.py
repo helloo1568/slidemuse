@@ -340,13 +340,16 @@ def review(deck, record, initialize=False, *, _locked=False):
                         **({"style_consistency": {"status": "pending", "notes": "", "targets": []}}
                            if style_required else {})}} for p, image in zip(contract["pages"], images)]})
         return {"status": "awaiting_review", "record": str(record)}
-    data = read_json(record)
+    data = read_json(record, expect_object=True)
     if data.get("version") != "1.0" or data.get("contract_sha256") != sha(deck / CONTRACT):
         raise ValueError("Stale or unsupported content review")
-    if [r.get("id") for r in data.get("slides", [])] != [p["id"] for p in contract["pages"]]:
+    recorded = data.get("slides")
+    if not isinstance(recorded, list) or any(not isinstance(item, dict) for item in recorded):
+        raise TypeError("Review slides must be a list of JSON objects")
+    if [r.get("id") for r in recorded] != [p["id"] for p in contract["pages"]]:
         raise ValueError("Review must cover every page once, in order")
     findings = []
-    for page, image, item in zip(contract["pages"], images, data["slides"]):
+    for page, image, item in zip(contract["pages"], images, recorded):
         if item.get("image_sha256") != sha(image):
             raise ValueError(f"{page['id']}: stale image review")
         text = item.get("observed_text", "")
@@ -354,6 +357,8 @@ def review(deck, record, initialize=False, *, _locked=False):
             raise TypeError("observed_text must be a transcription string")
         missing = [s for s in page["expected_text"] if not text_present(s, text)]
         checks = item.get("checks", {})
+        if not isinstance(checks, dict):
+            raise TypeError(f"{page['id']}: checks must be a JSON object")
         passed = all(checks.get(c) == "pass" for c in CONTENT_CHECKS)
         if style_required:
             if "style_reference" not in item or item["style_reference"] != reference:
@@ -362,7 +367,10 @@ def review(deck, record, initialize=False, *, _locked=False):
             passed = passed and (isinstance(style_check, dict) and style_check.get("status") == "pass"
                                  and isinstance(style_check.get("notes"), str) and bool(style_check["notes"].strip())
                                  and style_check.get("targets") == ["page"])
-        if missing or not passed or not str(item.get("notes", "")).strip():
+        notes = item.get("notes", "")
+        if not isinstance(notes, str):
+            raise TypeError(f"{page['id']}: notes must be a string")
+        if missing or not passed or not notes.strip():
             findings.append({"id": page["id"], "missing_text": missing, "checks": checks})
     return {"status": "pass" if not findings else "incomplete_or_failed", "findings": findings,
             "style_review": "checked" if style_required else "legacy_not_checked",

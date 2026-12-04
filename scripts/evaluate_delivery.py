@@ -5,8 +5,10 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
+from zipfile import BadZipFile
 
 from audit_chart_geometry import audit as audit_geometry
+from audit_chart_geometry import charts as geometry_charts
 from audit_editability import audit as audit_editability
 from audit_page_content import audit as audit_content
 from audit_page_content import read_observations
@@ -164,13 +166,15 @@ def evaluate(spec_path: Path, render_path: Path, review_path: Path,
     inventory_failed = [item["id"] for item in review["slides"] if item["data_visual_inventory"]["status"] == "fail"]
     inventory_pending = [item["id"] for item in review["slides"] if item["data_visual_inventory"]["status"] == "pending"]
     geometry = audit_geometry(spec_path, chart_observation_path) if chart_observation_path else None
+    geometry_expected = bool(geometry_charts(spec))
+    geometry_missing = geometry_expected and geometry is None
     editability = audit_editability(deck, scene_path) if scene_path else None
     speaker_notes = audit_notes(spec_path, deck, scene_path)
     dependencies = inspect_bindings(data_bindings_path, spec_path, scene_path) if data_bindings_path else None
     edit_errors = editability["errors"] if editability else []
     if content["issues"] or visual_failed or data_failed or edit_errors or inventory_failed or speaker_notes["errors"] or (geometry and geometry["status"] == "fail") or (dependencies and dependencies["status"] == "fail"):
         status = "fail"
-    elif content["incomplete"] or visual_pending or data_pending or inventory_pending or (geometry and geometry["status"] == "incomplete"):
+    elif content["incomplete"] or visual_pending or data_pending or inventory_pending or (geometry and geometry["status"] == "incomplete") or geometry_missing:
         status = "incomplete"
     else:
         status = "pass"
@@ -201,7 +205,7 @@ def evaluate(spec_path: Path, render_path: Path, review_path: Path,
                  "failed": data_failed, "pending": data_pending, "reviews": data_reviews},
         "data_visual_inventory": {"failed": inventory_failed, "pending": inventory_pending,
                                   "reviews": [{"slide_id": item["id"], **item["data_visual_inventory"]} for item in review["slides"]]},
-        "chart_geometry": geometry or {"checked": False},
+        "chart_geometry": geometry or {"checked": False, "expected": geometry_expected},
         "speaker_notes": speaker_notes,
         "data_dependencies": dependencies or {"checked": False},
         "editability": {"checked": bool(editability), "errors": edit_errors,
@@ -248,7 +252,7 @@ def main() -> None:
                           args.chart_observations.resolve() if args.chart_observations else None,
                           args.data_bindings.resolve() if args.data_bindings else None,
                           output_path=args.output)
-    except (ValueError, OSError, KeyError, TypeError) as error:
+    except (ValueError, OSError, KeyError, TypeError, AttributeError, BadZipFile) as error:
         parser.exit(2, f"evaluate_delivery: {error}\n")
     print(json.dumps({"status": result["status"], "slides": result["slides"],
                       "content_issues": result["content"]["issues"],

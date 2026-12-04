@@ -12,6 +12,7 @@ import tempfile
 import time
 from contextlib import contextmanager, nullcontext
 from pathlib import Path
+from zipfile import BadZipFile
 
 from audit_chart_geometry import charts as geometry_charts
 from audit_chart_geometry import template as geometry_template
@@ -60,6 +61,20 @@ def digest(value):
 
 def read(path):
     return read_json(path)
+
+
+def atomic_text(path, text):
+    """Write text through a temporary file so readers never see a partial document."""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    handle, name = tempfile.mkstemp(prefix=".md-", dir=path.parent)
+    temporary = Path(name)
+    try:
+        with os.fdopen(handle, "w", encoding="utf-8", newline="\n") as stream:
+            stream.write(text)
+        os.replace(temporary, path)
+    finally:
+        temporary.unlink(missing_ok=True)
 
 
 def runtime_key():
@@ -382,8 +397,42 @@ def summary(work, result):
         metrics = result["production_metrics"]
         lines += ["## 制作成本", "", f"生图调用：{metrics['generation_calls']}；返修页数：{metrics['revised_page_count']}；记录的审阅用时：{metrics['review_seconds']} 秒。",
                   f"任务实际历时：{metrics['wall_seconds']} 秒；首次交付结果：{metrics['first_delivery_status']}。", "", "仅统计显式记录的事件；未记录部分不推断为零。"]
-    (work / "summary.md").write_text("\n".join(lines), encoding="utf-8")
+    atomic_text(work / "summary.md", "\n".join(lines))
     return result
+
+
+def owned_workspace(work, config_path):
+    """Only a workspace this job already owns may have its evidence invalidated."""
+    owner = Path(work) / "owner.json"
+    try:
+        return owner.is_file() and read(owner) == {"version": "1.0", "config": str(config_path)}
+    except (ValueError, OSError):
+        return False
+
+
+def invalidate_stale_evidence(work, error, config_path):
+    """Mark a rejected run so a previous pass cannot be read as current.
+
+    Only an owned workspace is touched, and nothing is ever deleted: a file at a
+    reserved path may be the caller's own evidence and must survive untouched.
+    """
+    work = Path(work)
+    if not work.is_dir() or not owned_workspace(work, config_path):
+        return None
+    try:
+        result = {"status": "blocked", "status_label": STATUS_LABELS["blocked"], "stages": {"validate": "failed"},
+                  "rendered_slides": [], "reused_slides": [], "timings_seconds": {},
+                  "actions": [error_action(error, Path(config_path))]}
+        write(work / "summary.json", result)
+        atomic_text(work / "summary.md", "\n".join([
+            "# SlideMuse 交付待办", "", "当前状态：" + result["status_label"], "",
+            "本次运行在输入检查阶段即失败；上一次摘要已作废，不作为当前结果。", "",
+            "## 接下来处理", "",
+            *[f"- {item['message']}" for item in result["actions"]],
+            "", "计时仅含工具执行阶段，不含人工审阅和材料准备。", ""]))
+        return result
+    except OSError:
+        return None
 
 
 def run(config_path, work, stop_after=None, refresh_render=False, *, managed=False):
@@ -533,7 +582,7 @@ def run(config_path, work, stop_after=None, refresh_render=False, *, managed=Fal
                 result["status"] = "awaiting_review"
                 return summary(work, result)
             chart_path = inputs["optional"].get("chart_observations")
-            if (chart_path is None and config["mode"] == "image" and inputs["spec"].get("content_policy") == "1.1"
+            if (chart_path is None and config["mode"] == "image"
                     and geometry_charts(inputs["spec"])):
                 chart_path = default_chart_observations(inputs["spec_path"], inputs["spec"], work)
             scorecard = evaluate(inputs["spec_path"], work / "render-report.json", review_path, observations,
@@ -573,7 +622,7 @@ def run(config_path, work, stop_after=None, refresh_render=False, *, managed=Fal
             result["deck"] = str(deck)
             write(work / "scorecard.json", scorecard)
             return summary(work, result)
-        except (ValueError, OSError, RuntimeError, KeyError, TypeError) as error:
+        except (ValueError, OSError, RuntimeError, KeyError, TypeError, AttributeError, BadZipFile) as error:
             result.update(status="failed", failed_stage=current_stage)
             result["stages"][current_stage] = "failed"
             result["actions"].append(error_action(error, config_path))
@@ -606,8 +655,10 @@ def main():
         if (args.status or args.check) and (args.stop_after or args.refresh_render) or args.status and args.check:
             raise ValueError("Read-only diagnostics cannot execute stages or combine --status and --check")
         result = preflight(args.job, args.workspace) if args.check else status(args.job, args.workspace) if args.status else run(args.job, args.workspace, args.stop_after, args.refresh_render)
-    except (ValueError, OSError, RuntimeError, KeyError, TypeError) as error:
+    except (ValueError, OSError, RuntimeError, KeyError, TypeError, AttributeError, BadZipFile) as error:
         result = {"status": "blocked", "status_label": STATUS_LABELS["blocked"], "actions": [error_action(error, args.job.resolve())]}
+        if not (args.status or args.check):
+            invalidate_stale_evidence(args.workspace, error, args.job.resolve())
     print_result(result)
     if result["status"] in ("failed", "blocked"):
         raise SystemExit(1)

@@ -137,7 +137,7 @@ def read_observations(path: Path) -> list[dict]:
         raise ValueError(f"Invalid observation file {path}: {error}") from error
 
 
-def audit(spec_path: Path, slides: list[dict], observations: dict) -> dict:
+def audit(spec_path: Path, slides: list[dict], observations: dict, *, scope: str = "all") -> dict:
     entries = observation_entries(observations)
     policy = read_json(spec_path).get("content_policy") if spec_path.is_file() else None
     by_id = {slide["id"]: slide for slide in slides}
@@ -170,11 +170,13 @@ def audit(spec_path: Path, slides: list[dict], observations: dict) -> dict:
                          if value not in declared]
         for element_id, value in expected:
             if compact(value) and not text_present(value, text):
-                missing_numbers = [number for number in numbers(value) if compact_number(number) not in observed_numbers]
+                expected_numbers = numbers(value)
+                missing_numbers = [number for number in expected_numbers
+                                   if compact_number(number) not in observed_numbers]
                 findings.append({
                     "element_id": element_id,
                     "expected": value,
-                    "kind": "missing_numeric" if missing_numbers else "missing_text",
+                    "kind": "missing_numeric" if expected_numbers else "missing_text",
                     "missing_numbers": missing_numbers,
                     "status": "issue" if status == "complete" else "needs_review",
                 })
@@ -187,7 +189,8 @@ def audit(spec_path: Path, slides: list[dict], observations: dict) -> dict:
     issues = sum(finding["status"] == "issue" for result in results for finding in result["findings"])
     incomplete = len(missing_slides) + sum(result["status"] != "complete" for result in results)
     return {"slides": results, "missing_observations": missing_slides, "issues": issues,
-            "incomplete": incomplete, "pass": issues == 0 and incomplete == 0,
+            "incomplete": incomplete, "scope": scope,
+            "pass": issues == 0 and incomplete == 0,
             "note": "Visual transcription is evidence, not authority. Chart/table data and unrecognized text still require review."}
 
 
@@ -227,11 +230,13 @@ def run_cli(args) -> None:
     entries = read_observations(args.observations)
     if ids:
         entries = [item for item in entries if item["id"] in ids]
-    report = audit(spec_path, slides, {"version": "1.0", "slides": entries})
+    report = audit(spec_path, slides, {"version": "1.0", "slides": entries},
+                   scope="subset" if ids else "all")
     if args.output:
         output = checked_output_path(args.output, [args.observations, *inputs])
         write_json(output, report)
-    print(json.dumps({"issues": report["issues"], "incomplete": report["incomplete"], "pass": report["pass"]}, ensure_ascii=False))
+    print(json.dumps({"issues": report["issues"], "incomplete": report["incomplete"],
+                      "scope": report["scope"], "pass": report["pass"]}, ensure_ascii=False))
     if report["issues"] or (args.require_complete and report["incomplete"]):
         raise SystemExit(1)
 

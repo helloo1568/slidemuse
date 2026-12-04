@@ -14,6 +14,9 @@ jobs:
   validate:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    concurrency:
+      group: slidemuse-release-validate
+      cancel-in-progress: true
     outputs:
       publish: ${{ steps.release-needed.outputs.publish }}
     steps:

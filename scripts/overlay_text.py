@@ -9,6 +9,7 @@ from pathlib import Path
 
 from json_io import read_json
 from PIL import Image, ImageDraw, ImageFont, ImageOps
+from validate_page_spec import _relative_path
 
 DEFAULTS = {
     "font_size": 48,
@@ -84,6 +85,14 @@ def merged_settings(element: dict, defaults: dict) -> dict:
     settings["color_rgb"] = parse_color(settings["color"])
     settings["line_spacing"] = float(settings["line_spacing"])
     return settings
+def confined(spec_dir: Path, value: object, field: str) -> Path:
+    """Keep spec-declared paths inside the spec directory (no absolute paths, no escapes)."""
+    if not isinstance(value, str) or not value:
+        fail(f'"{field}" must be a non-empty relative path; got {value!r}')
+    try:
+        return _relative_path(spec_dir, value)
+    except ValueError as error:
+        fail(str(error))
 def render_page(page: dict, spec_dir: Path, defaults: dict, cli_font: str) -> Path:
     for key in ("background", "output", "texts"):
         if key not in page:
@@ -96,7 +105,7 @@ def render_page(page: dict, spec_dir: Path, defaults: dict, cli_font: str) -> Pa
     else:
         if not isinstance(background, str):
             fail(f'"background" must be a path or #RRGGBB color; got {background!r}')
-        source = spec_dir / background
+        source = confined(spec_dir, background, "background")
         if not source.is_file():
             fail(f"background image not found: {source}")
         with Image.open(source) as opened:
@@ -158,7 +167,7 @@ def render_page(page: dict, spec_dir: Path, defaults: dict, cli_font: str) -> Pa
                 stroke_fill=settings["color_rgb"],
             )
             y += line_height
-    output = spec_dir / page["output"]
+    output = confined(spec_dir, page["output"], "output")
     output.parent.mkdir(parents=True, exist_ok=True)
     if output.suffix.lower() in (".jpg", ".jpeg"):
         image.convert("RGB").save(output, "JPEG", quality=95)

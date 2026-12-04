@@ -272,7 +272,7 @@ def main(argv=None):
         return 1 if result.get("source_integrity", {}).get("mismatches") else 0
     try:
         return run_backend(argv, offline=offline)
-    except (ValueError, TypeError, OSError, KeyError) as error:
+    except (ValueError, TypeError, OSError, KeyError, AttributeError) as error:
         print(f"SlideMuse generation: {error}", file=sys.stderr)
         return 1
 

@@ -6,7 +6,9 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+from zipfile import BadZipFile
 
+from json_io import write_json
 from pptx import Presentation
 from scene import load_scene
 from speaker_notes import check_notes, check_scene_notes
@@ -45,11 +47,10 @@ def main() -> None:
         parser.error("report must not overwrite an input")
     try:
         report = audit(args.page_spec, args.pptx, args.scene)
-    except (ValueError, OSError) as error:
+    except (ValueError, OSError, KeyError, TypeError, AttributeError, BadZipFile) as error:
         parser.exit(2, f"audit_speaker_notes: {error}\n")
     if args.output:
-        args.output.parent.mkdir(parents=True, exist_ok=True)
-        args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        write_json(args.output, report, ensure_ascii=False)
     print(json.dumps(report, ensure_ascii=True))
     raise SystemExit(1 if report["errors"] else 0)
 

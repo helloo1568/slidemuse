@@ -4,6 +4,33 @@
 
 ## [Unreleased]
 
+## [2.33.0] - 2026-12-04
+
+### Added
+
+- `audit_page_content.py` 报告新增 `scope` 字段，区分整套核对与 `--slide` 子集核对；子集结果不再与整套 `pass` 混淆。
+- `json_io.read_json` 新增 `expect_object` 参数，读入时校验 JSON 根为对象，避免非对象内容在后续属性访问时抛出未捕获异常。
+- 新增 `.gitattributes`，把 pptx、png、jpg、jpeg、webp、pdf 标记为二进制，避免文本差异与行尾转换。
+
+### Changed
+
+- 图片版含 bar/column 图表时不再依赖 `content_policy: "1.1"` 才做图表几何核对；缺少 `content_policy` 的旧规格同样生成几何观测模板，未补齐实测时评分卡为 `incomplete` 而不是静默 `pass`。此前通过但未核对图表比例的交付需要补齐实测记录。
+- 运行时依赖增加版本上限并统一重复声明：Pillow、python-pptx、jsonschema、PyYAML、numpy、requests、filelock、openai、PyMuPDF 均限定到已验证的下一个主版本，避免未来破坏性主版本静默失效。
+- `doctor.py` 依赖解析支持 `>=x,<y` 写法；上限由 pip 在安装时约束，`doctor` 仍只判定当前环境是否满足下限。
+- CI 增加并发组，同一分支的重复推送会取消在途作业；发布流程的校验作业同样限流，发布作业保持不可取消。
+- `showcase/competition-portfolio` 三份图片版 PPTX 重新压缩，合计 41.70 MB 降至 12.76 MB；页数、画幅、文件名与下载链接不变。
+
+### Fixed
+
+- `overlay_text.py` 的 `background` 与 `output` 路径现在必须留在规格文件目录内，拒绝绝对路径与 `../` 逃逸。此前规格文件可让脚本在任意位置写出图片并创建中间目录。
+- `audit_chart_geometry.py` 读入非对象观测文件（如 `[]`、字符串、数字）时给出受控错误，不再抛出未捕获的 `AttributeError`；`generation_delivery.py` 的审阅记录同样校验根类型、`slides` 元素和 `checks` 类型。
+- `audit_chart_geometry.py --output` 不再覆盖 Page Spec 或观测证据文件，输入输出重合时直接拒绝。
+- `run_deck.py` 在输入检查阶段失败时改写 `summary.json` 与 `summary.md` 为当前失败状态，上一次的通过摘要不再被当作当前结果；仅改写本任务已拥有的工作区，且不删除任何文件，外来工作区与保留路径上的用户证据保持原样。
+- `run_deck.py`、`evaluate_delivery.py`、`audit_editability.py`、`audit_speaker_notes.py`、`generate_backend.py` 捕获损坏 PPTX 的 `BadZipFile` 与 `AttributeError`，以受控退出码结束而不是裸 traceback。
+- `generation_delivery.py` 的页级 `notes` 改为严格字符串校验；`0.5`、`true` 或列表不再能满足「必须填写核对说明」。
+- `audit_page_content.py` 的 `missing_numbers` 诊断不再把页面别处出现的同值数字当作已满足，缺失金额与百分比能正确定位为 `missing_numeric`。
+- `audit_chart_geometry.py`、`audit_speaker_notes.py`、`run_deck.py` 的报告写入改为临时文件加原子替换，避免并发读者看到半截内容。
+
 ## [2.32.1] - 2026-12-03
 
 ### Added

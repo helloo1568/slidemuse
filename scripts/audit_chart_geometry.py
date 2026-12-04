@@ -7,7 +7,7 @@ import json
 import math
 from pathlib import Path
 
-from json_io import read_json
+from json_io import checked_output_path, read_json, write_json
 from PIL import Image, ImageOps
 from render_deck import sha256
 from validate_page_spec import _relative_path, load_page_spec
@@ -86,7 +86,7 @@ def template(spec_path, spec, slide_id=None):
 def audit(spec_path, observation_path, slide_id=None, tolerance=2.5):
     spec_path = spec_path.resolve()
     spec, _ = load_page_spec(spec_path)
-    observations = read_json(observation_path)
+    observations = read_json(observation_path, expect_object=True)
     if observations.get("version") != "1.0" or observations.get("page_spec_sha256") != sha256(spec_path):
         raise ValueError("Chart geometry observations are stale; recreate after Page Spec changes")
     tolerance = number(tolerance)
@@ -99,6 +99,8 @@ def audit(spec_path, observation_path, slide_id=None, tolerance=2.5):
         raise TypeError("Geometry observations need a charts list")
     seen, findings, pending, results = set(), [], [], []
     for entry in entries:
+        if not isinstance(entry, dict):
+            raise TypeError("Each geometry observation entry must be a JSON object")
         key = (entry["slide_id"], entry["element_id"])
         if key in seen or key not in all_expected:
             raise ValueError(f"Unknown or duplicate chart geometry entry: {key}")
@@ -179,15 +181,17 @@ def main():
             result = template(args.page_spec.resolve(), spec, args.slide)
             target = args.observations
         else:
+            if args.output is not None:
+                checked_output_path(args.output, [args.page_spec, args.observations])
             result = audit(args.page_spec, args.observations, args.slide, args.tolerance)
             target = args.output
         if target:
             target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
+            write_json(target, result, ensure_ascii=False)
         print(json.dumps(result, ensure_ascii=True))
         if not args.init and result["status"] != "pass":
             raise SystemExit(1)
-    except (ValueError, OSError, KeyError, TypeError) as error:
+    except (ValueError, OSError, KeyError, TypeError, AttributeError) as error:
         parser.exit(2, f"audit_chart_geometry: {error}\n")
 
 
