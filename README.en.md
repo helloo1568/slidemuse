@@ -82,23 +82,23 @@ Bring your proposal, paper, research report, and competition brief to SlideMuse 
 </td>
 </tr>
 <tr>
-<td width="50%" align="center">
-<a href="https://github.com/helloo1568/slidemuse/blob/main/showcase/red-gold-competition-03.png"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/showcase/preview/red-gold-competition-03.webp" alt="Glaze Reborn: solution slide in a red-and-gold competition style" width="100%"></a><br>
-<strong>Glaze Reborn · Red and gold</strong><br><sub>Solution</sub>
+<td width="50%" align="center" valign="top">
+<a href="https://github.com/helloo1568/slidemuse/blob/main/showcase/red-gold-competition-02.png"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/showcase/preview/red-gold-competition-02.webp" alt="Glaze Reborn: challenges in ceramic restoration" width="100%"></a><br>
+<strong>Problem</strong><br><sub>Glaze Reborn · Red and gold</sub>
 </td>
-<td width="50%" align="center">
-<a href="https://github.com/helloo1568/slidemuse/blob/main/showcase/red-gold-competition-04.png"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/showcase/preview/red-gold-competition-04.webp" alt="Glaze Reborn: process technology slide in a red-and-gold competition style" width="100%"></a><br>
-<strong>Process technology</strong>
+<td width="50%" align="center" valign="top">
+<a href="https://github.com/helloo1568/slidemuse/blob/main/showcase/red-gold-competition-03.png"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/showcase/preview/red-gold-competition-03.webp" alt="Glaze Reborn: a digital workflow for ceramic restoration" width="100%"></a><br>
+<strong>Solution</strong><br><sub>Glaze Reborn · Red and gold</sub>
 </td>
 </tr>
 <tr>
-<td width="50%" align="center">
-<a href="https://github.com/helloo1568/slidemuse/blob/main/showcase/snowline-watch-01.png"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/showcase/preview/snowline-watch-01.webp" alt="Snowline Watch: project cover in a glacier-blue and silver technology style" width="100%"></a><br>
-<strong>Snowline Watch · Glacier blue and silver</strong><br><sub>Project cover</sub>
+<td width="50%" align="center" valign="top">
+<a href="https://github.com/helloo1568/slidemuse/blob/main/showcase/snowline-watch-02.png"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/showcase/preview/snowline-watch-02.webp" alt="Snowline Watch: gaps in manual patrols, monitoring coverage, and early warning" width="100%"></a><br>
+<strong>Problem</strong><br><sub>Snowline Watch · Glacier blue and silver</sub>
 </td>
-<td width="50%" align="center">
-<a href="https://github.com/helloo1568/slidemuse/blob/main/showcase/snowline-watch-04.png"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/showcase/preview/snowline-watch-04.webp" alt="Snowline Watch: technology comparison slide in a glacier-blue and silver style" width="100%"></a><br>
-<strong>Technology comparison</strong>
+<td width="50%" align="center" valign="top">
+<a href="https://github.com/helloo1568/slidemuse/blob/main/showcase/snowline-watch-03.png"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/showcase/preview/snowline-watch-03.webp" alt="Snowline Watch: drones, edge sensing, and AI forecasting for glacier monitoring" width="100%"></a><br>
+<strong>Solution</strong><br><sub>Snowline Watch · Glacier blue and silver</sub>
 </td>
 </tr>
 </table>

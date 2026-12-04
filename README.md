@@ -82,23 +82,23 @@ GPT 调用低至 **0.08 倍率** · 生图 **0.02 元/张**（1K/2K/4K 同价）
 </td>
 </tr>
 <tr>
-<td width="50%" align="center">
-<a href="https://github.com/helloo1568/slidemuse/blob/main/showcase/red-gold-competition-03.png"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/showcase/preview/red-gold-competition-03.webp" alt="釉光新生：红金竞赛风格的解决方案页" width="100%"></a><br>
-<strong>釉光新生 · 红金竞赛风格</strong><br><sub>解决方案</sub>
+<td width="50%" align="center" valign="top">
+<a href="https://github.com/helloo1568/slidemuse/blob/main/showcase/red-gold-competition-02.png"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/showcase/preview/red-gold-competition-02.webp" alt="釉光新生：陶瓷修复的项目痛点" width="100%"></a><br>
+<strong>项目痛点</strong><br><sub>釉光新生 · 红金竞赛风格</sub>
 </td>
-<td width="50%" align="center">
-<a href="https://github.com/helloo1568/slidemuse/blob/main/showcase/red-gold-competition-04.png"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/showcase/preview/red-gold-competition-04.webp" alt="釉光新生：红金竞赛风格的工艺技术页" width="100%"></a><br>
-<strong>工艺技术</strong>
+<td width="50%" align="center" valign="top">
+<a href="https://github.com/helloo1568/slidemuse/blob/main/showcase/red-gold-competition-03.png"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/showcase/preview/red-gold-competition-03.webp" alt="釉光新生：陶瓷数字化修复方案" width="100%"></a><br>
+<strong>解决方案</strong><br><sub>釉光新生 · 红金竞赛风格</sub>
 </td>
 </tr>
 <tr>
-<td width="50%" align="center">
-<a href="https://github.com/helloo1568/slidemuse/blob/main/showcase/snowline-watch-01.png"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/showcase/preview/snowline-watch-01.webp" alt="雪线守望：冰川蓝银科技风的项目封面" width="100%"></a><br>
-<strong>雪线守望 · 冰川蓝银科技风</strong><br><sub>项目封面</sub>
+<td width="50%" align="center" valign="top">
+<a href="https://github.com/helloo1568/slidemuse/blob/main/showcase/snowline-watch-02.png"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/showcase/preview/snowline-watch-02.webp" alt="雪线守望：人工巡检、监测覆盖和预警的项目痛点" width="100%"></a><br>
+<strong>项目痛点</strong><br><sub>雪线守望 · 冰川蓝银科技风</sub>
 </td>
-<td width="50%" align="center">
-<a href="https://github.com/helloo1568/slidemuse/blob/main/showcase/snowline-watch-04.png"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/showcase/preview/snowline-watch-04.webp" alt="雪线守望：冰川蓝银科技风的技术对比页" width="100%"></a><br>
-<strong>技术对比</strong>
+<td width="50%" align="center" valign="top">
+<a href="https://github.com/helloo1568/slidemuse/blob/main/showcase/snowline-watch-03.png"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/showcase/preview/snowline-watch-03.webp" alt="雪线守望：无人机巡测、边缘感知和 AI 预测方案" width="100%"></a><br>
+<strong>解决方案</strong><br><sub>雪线守望 · 冰川蓝银科技风</sub>
 </td>
 </tr>
 </table>
