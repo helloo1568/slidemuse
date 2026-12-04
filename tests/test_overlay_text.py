@@ -274,11 +274,10 @@ def test_defaults_apply_across_pages(tmp_path):
     ("output", "../escaped.png"),
     ("output", "../../escaped.png"),
     ("output", "sub/../../escaped.png"),
-    ("output", "C:/absolute.png"),
     ("background", "../outside.png"),
 ])
 def test_rejects_paths_escaping_the_spec_directory(tmp_path, field, value):
-    """Spec-declared paths must stay inside the spec directory (no traversal, no absolute)."""
+    """Traversal via .. must not escape the spec directory on any platform."""
     outside = tmp_path.parent / "overlay-escape-probe.png"
     page = {"background": "#FFFFFF", "width": 320, "height": 180, "output": "01.png", "texts": []}
     page[field] = value
@@ -287,7 +286,27 @@ def test_rejects_paths_escaping_the_spec_directory(tmp_path, field, value):
     assert "must stay inside" in proc.stderr
     assert not outside.exists()
     assert not (tmp_path.parent / "escaped.png").exists()
-    assert not (tmp_path.parent / "absolute.png").exists()
+
+
+def test_rejects_absolute_output_path(tmp_path):
+    """An absolute output must be refused wherever it points."""
+    absolute = tmp_path.parent / "absolute.png"
+    page = {"background": "#FFFFFF", "width": 320, "height": 180,
+            "output": str(absolute), "texts": []}
+    proc = run_overlay(write_spec(tmp_path, {"pages": [page]}))
+    assert proc.returncode != 0
+    assert "must stay inside" in proc.stderr
+    assert not absolute.exists()
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="A drive-letter path is only absolute on Windows")
+def test_rejects_windows_drive_path(tmp_path):
+    """C:/... is absolute on Windows; on POSIX it is an ordinary relative name."""
+    page = {"background": "#FFFFFF", "width": 320, "height": 180,
+            "output": "C:/absolute.png", "texts": []}
+    proc = run_overlay(write_spec(tmp_path, {"pages": [page]}))
+    assert proc.returncode != 0
+    assert "must stay inside" in proc.stderr
 
 
 def test_confined_accepts_nested_relative_output(tmp_path):
