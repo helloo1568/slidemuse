@@ -109,7 +109,7 @@ Bring your proposal, paper, research report, and competition brief to SlideMuse 
 - **Visual explanation**: support the main conclusions with technical workflows, system architecture, comparisons, and data.
 - **Live presentation**: plan slide content for the allotted time, with speaking outlines, scripts, and speaker notes when requested.
 
-[Browse all 24 competition slides](https://github.com/helloo1568/slidemuse/blob/main/docs/competition-portfolio.md) · [See more red-and-gold and blue samples](docs/style-showcase.md) · [Explore competition scenarios](https://github.com/helloo1568/slidemuse/blob/main/docs/competition-scenarios.en.md)
+[Browse all 24 competition slides](https://github.com/helloo1568/slidemuse/blob/main/docs/competition-portfolio.md) · [See more red-and-gold and blue samples](https://github.com/helloo1568/slidemuse/blob/main/docs/style-showcase.md) · [Explore competition scenarios](https://github.com/helloo1568/slidemuse/blob/main/docs/competition-scenarios.en.md)
 
 ### Competition and defense scenarios
 

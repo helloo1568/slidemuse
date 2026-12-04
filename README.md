@@ -109,7 +109,7 @@ GPT 调用低至 **0.08 倍率** · 生图 **0.02 元/张**（1K/2K/4K 同价）
 - **图解表达**：用技术路线、系统架构、方案对比和数据结果，支撑项目的核心结论。
 - **现场讲述**：按汇报时长安排逐页内容，按需提供讲解提纲、讲稿与演讲备注。
 
-[浏览 24 页完整竞赛作品](https://github.com/helloo1568/slidemuse/blob/main/docs/competition-portfolio.md) · [查看更多红金与蓝色风格样张](docs/style-showcase.md) · [查看完整赛事与答辩场景](https://github.com/helloo1568/slidemuse/blob/main/docs/competition-scenarios.md)
+[浏览 24 页完整竞赛作品](https://github.com/helloo1568/slidemuse/blob/main/docs/competition-portfolio.md) · [查看更多红金与蓝色风格样张](https://github.com/helloo1568/slidemuse/blob/main/docs/style-showcase.md) · [查看完整赛事与答辩场景](https://github.com/helloo1568/slidemuse/blob/main/docs/competition-scenarios.md)
 
 ### 适用赛事与答辩场景
 
