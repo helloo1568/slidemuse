@@ -211,10 +211,12 @@ files:
   - references/upstream-editable.md
   - examples/merged-table.scene.json
   - scripts/editable_backend.py
+  - scripts/rebuild_visual_review.py
   - requirements-editable.txt
   - references/editable-backend.md
   - tests/test_editable_backend.py
   - tests/test_rebuild_input_integrity.py
+  - tests/test_rebuild_visual_charts.py
   - vendor/image-to-editable/LICENSE
   - vendor/image-to-editable/skills/image-to-editable-ppt/agents/openai.yaml
   - vendor/image-to-editable/skills/image-to-editable-ppt/cli/editppt/__init__.py
@@ -233,6 +235,7 @@ files:
   - vendor/image-to-editable/skills/image-to-editable-ppt/cli/editppt/runtime/image_gen.py
   - vendor/image-to-editable/skills/image-to-editable-ppt/cli/editppt/runtime/main.py
   - vendor/image-to-editable/skills/image-to-editable-ppt/cli/editppt/runtime/make_page_contact_sheet.py
+  - vendor/image-to-editable/skills/image-to-editable-ppt/cli/editppt/runtime/native_charts.py
   - vendor/image-to-editable/skills/image-to-editable-ppt/cli/editppt/runtime/native_tables.py
   - vendor/image-to-editable/skills/image-to-editable-ppt/cli/editppt/runtime/paddle_text_hints.py
   - vendor/image-to-editable/skills/image-to-editable-ppt/cli/editppt/runtime/page_job_status.py

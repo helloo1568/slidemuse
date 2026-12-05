@@ -9,6 +9,7 @@ from pathlib import Path
 from xml.etree import ElementTree as ET
 
 from build_pptx_from_manifest import TEXT_ALIGNMENTS, TEXT_VERTICAL_ALIGNMENTS, normalize_manifest, slide_xml
+from native_charts import Presentation, chart_errors
 from _input_normalization import approved_content_contract, approved_notes_contract, notes_body_text
 from approved_content import check_approved_slide
 from original_assets import preserved_original_error
@@ -548,7 +549,8 @@ def slide_content_violations(manifest, manifest_path, root, z, slide_part, names
 
     def objects(slide):
         tree = slide.find("p:cSld/p:spTree", NS)
-        return [] if tree is None else [child for child in tree if child.tag not in ignored]
+        return [] if tree is None else [child for child in tree if child.tag not in ignored
+                                       and child.find(".//c:chart", NS) is None]
 
     wanted, actual = objects(expected), objects(root)
     violations = []
@@ -622,6 +624,7 @@ def validate_deck(args):
         "deck_manifest": str(deck_path),
         "expected_pages": expected_pages,
         "slides": 0,
+        "native_charts": 0,
         "page_manifests_missing": [],
         "page_validation_missing": [],
         "failed_page_validations": [],
@@ -663,7 +666,7 @@ def validate_deck(args):
                 raw_manifest = read_manifest(manifest_path)
                 normalized_manifest, authoring_violations = normalize_for_validation(raw_manifest)
                 if not authoring_violations:
-                    geometry_manifests.append((page_index, raw_manifest, manifest_path))
+                    geometry_manifests.append((page_index, raw_manifest, normalized_manifest, manifest_path))
                 violations = (
                     authoring_violations
                     + page_contract_violations(normalized_manifest)
@@ -719,13 +722,19 @@ def validate_deck(args):
                         "slide_id": approved_slide.get("id"), **checked})
                     report["approved_content_errors"].extend({"page_index": page_index,
                         "slide_id": approved_slide.get("id"), **error} for error in checked["errors"])
-            for page_index, page_manifest, manifest_path in geometry_manifests:
+            native_deck = None
+            for page_index, page_manifest, normalized, manifest_path in geometry_manifests:
                 if page_index <= len(slide_parts):
                     slide_part = slide_parts[page_index - 1]
                     slide_root = ET.fromstring(z.read(slide_part))
+                    report["native_charts"] += len(slide_root.findall(".//c:chart", NS))
                     violations = (line_geometry_violations(page_manifest, slide_root)
                                   + table_structure_violations(page_manifest, slide_root)
                                   + slide_content_violations(page_manifest, manifest_path, slide_root, z, slide_part, names))
+                    if normalized.get("charts") or slide_root.find(".//c:chart", NS) is not None:
+                        native_deck = native_deck or Presentation(args.pptx)
+                        violations.extend({"field": "charts", "reason": reason}
+                                          for reason in chart_errors(native_deck.slides[page_index - 1], normalized))
                     if violations:
                         report["page_contract_violations"].append({"page_index": page_index, "violations": violations})
             for rels in (name for name in names if name.endswith(".rels")):
@@ -851,6 +860,7 @@ def main():
         "images": 0,
         "editable_text_shapes": 0,
         "native_tables": 0,
+        "native_charts": 0,
         "editable_table_cells": 0,
         "shape_count": 0,
         "all_text": "",
@@ -871,6 +881,7 @@ def main():
         "page_contract_violations": [],
         "line_geometry_violations": [],
         "table_structure_violations": [],
+        "chart_violations": [],
     }
 
     try:
@@ -889,7 +900,7 @@ def main():
             for part in required_parts:
                 if part not in names:
                     report["missing_parts"].append(part)
-            slide_names = sorted(n for n in names if re.match(r"ppt/slides/slide\d+\.xml$", n))
+            slide_names = ordered_slide_parts(z, names)
             report["slides"] = len(slide_names)
             report["images"] = len([n for n in names if n.startswith("ppt/media/")])
             report["media_manifest_mismatch"] = report["images"] != report["manifest_image_count"]
@@ -938,12 +949,17 @@ def main():
                             }
                         )
             texts = []
-            for slide_name in slide_names:
+            native_deck = None
+            for index, slide_name in enumerate(slide_names):
                 xml = z.read(slide_name)
                 root = ET.fromstring(xml)
+                report["native_charts"] += len(root.findall(".//c:chart", NS))
                 if not authoring_violations:
                     report["line_geometry_violations"].extend(line_geometry_violations(manifest, root))
                     report["table_structure_violations"].extend(table_structure_violations(manifest, root))
+                    if args.manifest and (manifest.get("charts") or root.find(".//c:chart", NS) is not None):
+                        native_deck = native_deck or Presentation(args.pptx)
+                        report["chart_violations"].extend(chart_errors(native_deck.slides[index], manifest))
                 tables = root.findall(".//a:tbl", NS)
                 report["native_tables"] += len(tables)
                 report["editable_table_cells"] += sum(
@@ -1022,6 +1038,7 @@ def main():
         and not report["page_contract_violations"]
         and not report["line_geometry_violations"]
         and not report["table_structure_violations"]
+        and not report["chart_violations"]
         and (report["editable_text_shapes"] > 0 or report["editable_table_cells"] > 0 or not required)
     )
 

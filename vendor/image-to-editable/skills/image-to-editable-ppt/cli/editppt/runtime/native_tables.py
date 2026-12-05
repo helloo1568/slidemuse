@@ -1,4 +1,5 @@
 """Rectangular editable table validation and DrawingML emission."""
+import html
 import math
 from copy import deepcopy
 
@@ -137,4 +138,5 @@ def table_xml(idx, table, emu, text_xml, fill_xml, line_xml, valign):
             parts.append(f'<a:tc {" ".join(attrs)}><a:txBody>{body}</a:txBody><a:tcPr {margins} anchor="{valign(origin["valign"])[0]}">{lines}{fill_xml(origin["fill"])}</a:tcPr></a:tc>')
         rows.append(f'<a:tr h="{emu(table["row_heights"][r])}">{"".join(parts)}</a:tr>')
     grid = "".join(f'<a:gridCol w="{emu(width)}"/>' for width in table["column_widths"])
-    return f'''<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id="{idx}" name="Table {idx}"/><p:cNvGraphicFramePr/><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x="{emu(table['left'])}" y="{emu(table['top'])}"/><a:ext cx="{emu(table['width'])}" cy="{emu(table['height'])}"/></p:xfrm><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/table"><a:tbl><a:tblPr/><a:tblGrid>{grid}</a:tblGrid>{''.join(rows)}</a:tbl></a:graphicData></a:graphic></p:graphicFrame>'''
+    name = html.escape(str(table.get("id") or f"Table {idx}"), quote=True)
+    return f'''<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id="{idx}" name="{name}"/><p:cNvGraphicFramePr/><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x="{emu(table['left'])}" y="{emu(table['top'])}"/><a:ext cx="{emu(table['width'])}" cy="{emu(table['height'])}"/></p:xfrm><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/table"><a:tbl><a:tblPr/><a:tblGrid>{grid}</a:tblGrid>{''.join(rows)}</a:tbl></a:graphicData></a:graphic></p:graphicFrame>'''

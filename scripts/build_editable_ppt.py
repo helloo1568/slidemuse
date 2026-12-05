@@ -205,10 +205,11 @@ def add_element(shapes, e, base, sx, sy):
                 text_frame(cell.text_frame, value, style)
                 cell.text_frame.margin_top = cell.text_frame.margin_bottom = pad_y
     elif kind == "chart":
+        number_format = e.get("number_format", "General")
         data = CategoryChartData()
         data.categories = e["categories"]
         for series in e["series"]:
-            data.add_series(series["name"], series["values"])
+            data.add_series(series["name"], series["values"], number_format=number_format)
         shape = shapes.add_chart(CHART_TYPES[e["chart_type"]], *box, data)
         chart = shape.chart
         chart.has_title = False
@@ -230,7 +231,7 @@ def add_element(shapes, e, base, sx, sy):
                 if e["chart_type"] in ("bar", "column")
                 else XL_LABEL_POSITION.ABOVE
             )
-            plot.data_labels.number_format = e.get("number_format", "General")
+            plot.data_labels.number_format = number_format
             plot.data_labels.number_format_is_linked = False
             east_asian_font(plot.data_labels.font, e.get("font", "Arial"))
             if "data_label_color" in e:

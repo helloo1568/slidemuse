@@ -3,6 +3,7 @@ import argparse
 import copy
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -94,14 +95,29 @@ def main():
     out.parent.mkdir(parents=True, exist_ok=True)
     validation = out.parent / "validation.json"
     assembly_path = out.with_name(out.stem + "-assembly.json")
+    visual_review = None
     with tempfile.TemporaryDirectory(prefix=".finalize-", dir=out.parent) as temporary:
         stage = Path(temporary)
         staged_deck, staged_out, staged_validation = stage / "assembly.json", stage / out.name, stage / "validation.json"
         write_json(staged_deck, assembly)
-        run([sys.executable, SCRIPT_DIR / "build_pptx_from_manifest.py", "--deck-manifest", staged_deck, "--out", staged_out])
+        if deck.get("visual_review_required"):
+            skill = next(parent for parent in SCRIPT_DIR.parents if (parent / "slidemuse.py").is_file())
+            sys.path.insert(0, str(skill / "scripts"))
+            from rebuild_visual_review import accepted_candidate, pinned_sources
+            try:
+                candidate, visual_review = accepted_candidate(run_dir, assembly)
+                shutil.copyfile(candidate, staged_out)
+                if sha256_file(staged_out) != read_json(visual_review / "visual-review.json")["candidate_sha256"]:
+                    raise ValueError("the reviewed candidate changed during staging")
+            except (OSError, ValueError) as exc:
+                raise SystemExit(str(exc)) from exc
+        else:
+            run([sys.executable, SCRIPT_DIR / "build_pptx_from_manifest.py", "--deck-manifest", staged_deck, "--out", staged_out])
         run([sys.executable, SCRIPT_DIR / "validate_pptx.py", staged_out, "--deck-manifest", staged_deck, "--report", staged_validation])
         # Inputs must still be the same recorded revision when publishing.
         assert_pages_ready(run_dir, jobs)
+        if visual_review:
+            pinned_sources(run_dir, assembly)
         if load_jobs(run_dir) != jobs or load_deck(run_dir) != deck:
             raise SystemExit("Run changed during finalize; retain the existing output and finalize the current records again")
         report = read_json(staged_validation)
@@ -131,6 +147,8 @@ def main():
         "validation": str(validation),
         "completed_at": now_iso(),
     }
+    if visual_review:
+        summary["visual_review"] = str(visual_review / "visual-review.json")
     write_json(out.parent / "run_summary.json", summary)
     set_run_status(run_dir, "complete", "final deck complete")
     print(json.dumps(summary, ensure_ascii=False, indent=2))

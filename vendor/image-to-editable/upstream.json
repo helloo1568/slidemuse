@@ -61,8 +61,8 @@
       "reason": "Keep the offline fallback diagnostic neutral; do not prompt for external OCR or promise pricing."
     },
     "skills/image-to-editable-ppt/cli/editppt/runtime/build_pptx_from_manifest.py": {
-      "sha256": "00fb19141b7394bdd405f553bcbe571866df2f1709dfd8d64ac95a968f28c2fa",
-      "reason": "Keep cross-platform diagnostic font discovery; preserve empty lines and soft breaks in approved speaker notes and check the independent Page Spec note contract before replacing a deck. Unreleased audit fixes: Build and verify individual PPTX files before replacement; stage and roll back paired page and preview publication."
+      "sha256": "a6d44c1caf567673f2d09c87ea2dc5a793ab72efad2a7915113717c4eac146eb",
+      "reason": "Keep cross-platform diagnostic font discovery; preserve empty lines and soft breaks in approved speaker notes and check the independent Page Spec note contract before replacing a deck. Unreleased audit fixes: Build and verify individual PPTX files before replacement; stage and roll back paired page and preview publication. Compile positioned native data charts and preserve stable shape names for source review."
     },
     "tests/test_slide_layout.py": {
       "sha256": "98cd27d7bf0a1cadc11affc4c199ccb56d68cd40d57506d0c7ede4ec9b84edc4",
@@ -89,16 +89,16 @@
       "reason": "Align reconstruction CLI examples with the project-recommended gpt-image-2.6 model. Expose provider profile precedence and mutually exclusive endpoint settings."
     },
     "skills/image-to-editable-ppt/cli/editppt/runtime/prepare_deck_run.py": {
-      "sha256": "c4dda48dca6faddad61ebc7579325182298095b67696036789fc8902f232238d",
-      "reason": "Keep the original PPTX slide dimensions after lightweight picture extraction instead of guessing a new canvas from media dimensions."
+      "sha256": "0022dccd1d651ad6b03cc57dd02102cab7a2d24f051ac9aeb6cced42a21941a4",
+      "reason": "Keep the original PPTX slide dimensions after lightweight picture extraction instead of guessing a new canvas from media dimensions. Pin original page images for new SlideMuse runs at preparation."
     },
     "skills/image-to-editable-ppt/cli/editppt/runtime/runtime_env.py": {
       "sha256": "ae0564a91df77bcef29e951477838fd371db1b067b32ee977d610bdbe98ac68f",
       "reason": "Use gpt-image-2.6 as the reconstruction default while preserving explicit user model configuration. Select one image API provider profile and require the matching key when changing its endpoint."
     },
     "skills/image-to-editable-ppt/cli/editppt/runtime/validate_pptx.py": {
-      "sha256": "bbcdcdb424bfaf4d5b95baad24417583c3ab246bf89b29253a655e513e2bb539",
-      "reason": "Validate exact note-body text and the independent approved Page Spec note contract; missing, altered, or unreadable evidence must not pass final deck validation. v2.29.0: Verify actual slide order/content, object visibility, image bytes and speaker notes through their real relationships. Unreleased audit fixes: Verify independently registered original image assets and compare final native body, tables and charts with the approved Page Spec."
+      "sha256": "7c1ca8d427d94f7a92232fffba19360c61dfc5829ce3d601dccc8207d9cba0d1",
+      "reason": "Validate exact note-body text and the independent approved Page Spec note contract; missing, altered, or unreadable evidence must not pass final deck validation. v2.29.0: Verify actual slide order/content, object visibility, image bytes and speaker notes through their real relationships. Unreleased audit fixes: Verify independently registered original image assets and compare final native body, tables and charts with the approved Page Spec. Validate the actual native chart type, coordinates, data, styles and embedded workbook."
     },
     "skills/image-to-editable-ppt/references/cli-helper.md": {
       "sha256": "5871a1c400320919c907af097549681b072f0706b244da8994fe902dce58df7c",
@@ -109,12 +109,16 @@
       "reason": "Verify the recommended gpt-image-2.6 default, provider-prefixed and dated size validation, while retaining legacy-model compatibility regressions."
     },
     "skills/image-to-editable-ppt/cli/editppt/runtime/finalize_deck_run.py": {
-      "sha256": "94148ddc3c8bb73a82416a271df542adb7b8b86563b0fe32eba25534f768fa9a",
-      "reason": "v2.29.0: Compile and validate recorded manifests, verify page identities and unchanged inputs, and publish staged outputs with the assembly snapshot."
+      "sha256": "17dd52ffeac1c074befcb567bdb906fc95fd612c72a1023599012655a5f52454",
+      "reason": "v2.29.0: Compile and validate recorded manifests, verify page identities and unchanged inputs, and publish staged outputs with the assembly snapshot. Publish the exact candidate that passed source-image review in new SlideMuse runs."
     },
     "tests/test_multi_agent_backend.py": {
       "sha256": "f32db893b3aff913e98be2da42ed8c53e65c097bffc3f68fe85da67aad8c6cba",
       "reason": "v2.29.0: Use semantic recorded-output keys and validated bindings in finalization fixtures."
+    },
+    "skills/image-to-editable-ppt/cli/editppt/runtime/native_tables.py": {
+      "sha256": "1857f0de231d859555bfa4400c1129e105c0bddaeb31182259e45ee1fa2444c3",
+      "reason": "Use the supplied stable table ID for source review."
     }
   },
   "additions": {
@@ -125,6 +129,10 @@
     "skills/image-to-editable-ppt/cli/editppt/runtime/original_assets.py": {
       "sha256": "30fe60fe7c1e558e9b77a7a8fa5870b59e94bf56ed937de54e449c122ef2e625",
       "reason": "SlideMuse-owned addition: register original input images and verify byte-preserving reuse by hash."
+    },
+    "skills/image-to-editable-ppt/cli/editppt/runtime/native_charts.py": {
+      "sha256": "03c4401d0760092765013b49fcb699aebb33102ffdc7c0bcdaf5a0aa15ee1642",
+      "reason": "SlideMuse-owned addition: write and verify source-grounded native charts and their embedded workbooks."
     }
   }
 }

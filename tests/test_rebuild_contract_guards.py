@@ -27,7 +27,7 @@ def success(result):
     return result
 
 
-def approved_job(directory, text="Revenue: 10 million", *, extra_elements=()):
+def approved_job(directory, text="Revenue: 10 million", *, extra_elements=(), visual_review=False):
     source = directory / "approved.png"
     image = Image.new("RGB", (640, 360), "white")
     ImageDraw.Draw(image).text((30, 30), text, fill="black")
@@ -48,6 +48,14 @@ def approved_job(directory, text="Revenue: 10 million", *, extra_elements=()):
     write_json(path, spec)
     job = directory / "run"
     success(invoke("--offline", "prepare", "--page-spec", path, "--job-dir", job, "--no-text-hints"))
+    if not visual_review:
+        # Exercise the independent structural checks on an existing, pre-review run.
+        deck_path = job / "deck_manifest.json"
+        deck = json.loads(deck_path.read_text(encoding="utf-8"))
+        deck.pop("visual_review_required", None)
+        for page in deck["pages"]:
+            page.pop("source_sha256", None)
+        write_json(deck_path, deck)
     return job
 
 

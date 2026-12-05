@@ -214,7 +214,7 @@ The host agent provides document reading, vision, image generation, and local fi
 
 | Content & style | Image deck | Editable reconstruction (optional) |
 | :--- | :--- | :--- |
-| Draft each slide and compare four visual directions in 3×2 overviews | Generate, review, and assemble an image-based PPTX | Rebuild text, shapes, tables, and independent assets from the images |
+| Draft each slide and compare four visual directions in 3×2 overviews | Generate, review, and assemble an image-based PPTX | Rebuild text, shapes, tables, and native editable charts where the source data is legible. Compare every rendered slide with its source before delivery. |
 | Set the story and layout | Get complete images and a presentation | Get a PPTX you can keep editing |
 
 Supports speaker notes, task recovery, and local revisions. Existing slide images, scanned PDFs, and image-based PPTX files can enter reconstruction directly.
