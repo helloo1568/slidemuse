@@ -15,6 +15,7 @@ from pathlib import Path
 from xml.etree import ElementTree as ET
 
 from native_tables import normalize_table, table_xml, cell_text_box
+from native_charts import add_charts, normalize_charts
 
 from path_geometry import custom_path_geometry_xml, draw_styled_path, preview_path_points, validate_shape
 from _input_normalization import approved_notes_contract
@@ -316,6 +317,7 @@ def normalize_manifest(manifest):
     for key in ("images", "shapes"):
         normalized[key] = [normalize_position_item(normalized, item) for item in normalized.get(key, [])]
     normalized["tables"] = [normalize_table(item, normalized, normalize_position_item, fit_text_item, text_alignment, text_vertical_alignment) for item in normalized.get("tables", [])]
+    normalized["charts"] = normalize_charts(manifest, normalize_position_item)
     return normalized
 
 
@@ -413,7 +415,7 @@ def text_box_xml(idx, item):
         text_body = "".join(paragraph_xml(part) for part in str(item.get("text", "")).split("\n"))
     return f"""
       <p:sp>
-        <p:nvSpPr><p:cNvPr id="{idx}" name="TextBox {idx}"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr>
+        <p:nvSpPr><p:cNvPr id="{idx}" name="{xml_text(item.get('id') or f'TextBox {idx}')}"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr>
         <p:spPr><a:xfrm{rotation_attr}><a:off x="{left}" y="{top}"/><a:ext cx="{width}" cy="{height}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/><a:ln><a:noFill/></a:ln></p:spPr>
         <p:txBody>
           <a:bodyPr wrap="{xml_text(wrap)}" anchor="{anchor}" lIns="0" tIns="0" rIns="0" bIns="0">{autofit_xml}</a:bodyPr><a:lstStyle/>
@@ -775,6 +777,7 @@ def write_pptx(manifest, out_path, manifest_path):
                     src = base / src
                 z.write(src, f"ppt/media/image{media_index}{image_ext(src)}")
                 media_index += 1
+        add_charts(staged, [normalized])
         with zipfile.ZipFile(staged) as z:
             if z.testzip() is not None:
                 raise ValueError("Built page contains a damaged ZIP part")
@@ -825,6 +828,7 @@ def write_deck(deck, page_entries, out_path, notes_entries):
                 else:
                     z.writestr(f"ppt/notesSlides/notesSlide{notes_index}.xml", notes_slide_xml(note.get("text", "")))
                 z.writestr(f"ppt/notesSlides/_rels/notesSlide{notes_index}.xml.rels", notes_rels_xml(slide_index))
+    add_charts(out, manifests)
 
 
 def page_entries_from_deck_manifest(deck_manifest_path):

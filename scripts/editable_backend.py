@@ -28,7 +28,8 @@ FEATURES = ["image-pdf-pptx-normalization", "speaker-notes", "offline-text-geome
             "transparent-and-chroma-asset-sheets", "whole-object-region-splitting",
             "latex-formula-assets", "image-import-and-provenance",
             "optional-oauth-or-api-images", "page-dispatch-leases-and-recovery",
-            "manifest-rebuild-and-finalize", "package-content-and-notes-validation"]
+            "manifest-rebuild-and-finalize", "package-content-and-notes-validation",
+            "native-charts-with-editable-workbooks", "source-bound-rendered-page-review"]
 
 
 def command_prefix(root=ROOT):
@@ -106,7 +107,10 @@ def page_prompt(argv, root=ROOT):
         "chosen provider. Do not recreate protected source evidence through image generation. "
         "Reuse supplied originals through the run owner's preserve-asset registration and its returned "
         "manifest provenance; never relabel page crops as user-provided or modify input registrations. "
-        "The backend preview is diagnostic: render the PPTX in Office before claiming visual acceptance.\n\n"
+        "Record visual_anchors using independently measured positions on source.png. Use native charts for "
+        "verified visible series; match the original plot's metric, units, sign, and orientation. If the visible "
+        "chart uses a column of the adjacent table, bind that exact column. The run owner renders and reviews "
+        "every original-versus-Office comparison before finalizing.\n\n"
     )
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(policy + prompt.strip() + "\n", encoding="utf-8")
@@ -206,6 +210,9 @@ def main(argv=None):
         return 1 if result.get("source_integrity", {}).get("mismatches") else 0
     if argv[:1] == ["page-prompt"]:
         return page_prompt(argv[1:])
+    if argv[:2] == ["run", "review"]:
+        from rebuild_visual_review import main as review
+        return review(argv[2:])
     semantic = None
     job_dir = None
     if argv[:1] == ["prepare"] and any(a.split("=", 1)[0] == "--page-spec" for a in argv):
@@ -231,6 +238,8 @@ def main(argv=None):
         env = os.environ.copy()
         env["PYTHONUTF8"] = "1"
         env["IMAGE_TO_EDITABLE_PPT_CLI_PROG"] = command_prefix()
+        if argv[:1] == ["prepare"]:
+            env["SLIDEMUSE_REBUILD_VISUAL_REVIEW"] = "1"
         if offline:
             if argv[:2] in (["image", "generate"], ["image", "edit"]) and "--dry-run" not in argv:
                 print("SlideMuse: --offline supports image requests only with --dry-run.", file=sys.stderr)

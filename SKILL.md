@@ -80,7 +80,7 @@ python "<skill-dir>/slidemuse.py" render "<work>/output/image-deck.pptx" "<work>
 
 ## 3. 按需还原可编辑版
 
-读取 [Prompt 3](references/prompts.md)、[重建与分层](references/reconstruction.md)和 [Scene 协议](references/scene-format.md)。已有图片或 PDF 直接还原、复杂曲线、表格或公式、文字测量及逐页恢复时，可选[完整重建后端](references/editable-backend.md)，使用该后端的 Manifest。
+读取 [Prompt 3](references/prompts.md)、[重建与分层](references/reconstruction.md)和 [Scene 协议](references/scene-format.md)。已有图片或 PDF 直接还原、复杂曲线、表格或公式、文字测量及逐页恢复时，可选[完整重建后端](references/editable-backend.md)。用 `charts[]` 保留原图可核验的数据图表，按图上的指标和单位选择数据。导出前运行 `rebuild run review`，逐页看原图与实际 Office 渲染，提交本轮通过的对照记录后再 `finalize`。
 
 以 Page Spec 为语义来源、已批准页面为视觉基准。复用已知的文字、数据、来源和稳定 ID，核验未确定项并应用已授权的差异。
 

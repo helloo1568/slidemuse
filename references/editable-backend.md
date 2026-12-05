@@ -16,7 +16,7 @@ python slidemuse.py rebuild --help
 
 额外依赖装入本技能隔离环境。普通安装也保留完整源码；需要扩展运行能力时使用 `--with-editable`，或用技能解释器安装 `requirements-editable.txt`。`capabilities` 只检查可用性和来源，不读取凭证或测试外部服务。
 
-直接图片还原优先使用完整后端；已有 Scene、原生数据图表及数据依赖契约继续使用 Scene。两种方式均属于 S6，不改变 S1–S5 的流程。一项任务按输出格式保持单一事实源：`manifest.json` 不能直接当成 `scene.json`，上游独有属性保存在原格式中，避免转换丢失。
+直接图片还原优先使用完整后端。已有 Scene 和数据联动合同继续使用 Scene。在同一条还原路径内保留对应的 Manifest 或 Scene，原生图表两条路径都支持。
 
 ## 能力覆盖
 
@@ -36,7 +36,8 @@ python slidemuse.py rebuild --help
 | 宿主生图、OAuth/API 接口 | `builtin-imagegen` 或可选 `image generate/edit` | 优先使用宿主工具；外部接口按用户选定后端使用 |
 | 逐页分派、租约与失败恢复 | `run next/dispatch/record/reset` | 真实 worker 才能登记；慢不代表失联 |
 | 最终组装、内容/素材/备注验证 | `run finalize`、`page validate` | 不能替代真实 Office 渲染 |
-| 原生数据图表及联动修改 | 原有 Scene 和数据绑定工具 | 继续保留可编辑工作簿和可靠数据来源 |
+| 原生数据图表 | `charts[]` | 保留可编辑工作簿，核对实际图型、位置、分类、序列、数值和单位 |
+| 原图与最终画面逐页对照 | `run review` | 用真实 Office 渲染并对照原图，检查原始定位与出版候选的实际位置 |
 
 ## 准备输入、提示与执行
 
@@ -60,12 +61,23 @@ python slidemuse.py rebuild page-prompt work/rebuild --page page_001 --out worke
 ```sh
 python slidemuse.py rebuild run dispatch work/rebuild --page page_001 --agent-id main --prompt-file <绝对提示路径> --local
 python slidemuse.py rebuild page build work/rebuild/pages/page_001
-python slidemuse.py rebuild page validate work/rebuild/pages/page_001
+python slidemuse.py rebuild page validate work/rebuild/pages/page_001 --report work/rebuild/pages/page_001/validation.json
 python slidemuse.py rebuild run record work/rebuild --page page_001 --agent-id main
+python slidemuse.py rebuild run review work/rebuild
+python slidemuse.py rebuild run review work/rebuild --observations <已核对的逐页记录.json>
 python slidemuse.py rebuild run finalize work/rebuild
 ```
 
 页面重建后按真实检查填写 `page_result.json`，验证通过才可 record。错误只修相关对象或素材；重试须有实际变化，保留原证据；不能因为耗时长就 reset 活跃租约。
+
+## 原生数据图表
+
+先读原图的轴、单位、类别和标注，再选数据列。表格收入金额和图里的收入同比属于不同指标。两者同时出现时，百分比轴和正负方向对应同比列，金额留在表格。图中的类别、序列、数据和摆放写入 `charts[]`，核对不清的图沿用[重建与分层](reconstruction.md)中的可核验证据规则。
+
+- 每个图表需要 `id`、`box_px`、`chart_type`、`metric`、`unit`、`source_evidence`、`categories` 和 `series`。图型支持 `column`、`bar`、`line`、`pie`、`doughnut`。坐标使用原图像素。
+- 百分比按比例写入工作簿，例如 `+15.4%` 为 `0.154`，`−12.2%` 为 `-0.122`。`number_format` 控制数据标签，`axis_number_format` 可单独控制轴格式。增减对比保留 0 基线、正负符号及原图的柱条方向。
+- 图表来自同页表格时，登记 `source_table`，其中 `id` 是 `tables[]` 的表格 ID，`category_column` 和 `value_columns` 为从 0 开始的列索引。`first_data_row` 默认 `1`。构建会拒绝类别、顺序、数值或单位与该列不符的图表。
+- 继续使用 Scene 图表的样式字段，如 `point_colors`、`data_labels`、`value_axis_min`、`value_axis_max` 和 `value_axis_major_unit`。已批准 Page Spec 中图表指标与原图冲突时，先依据用户授权更新对应图表的内容契约。保留两者的来源记录。
 
 `page build` 先在临时位置完成 PPTX、检查 ZIP/XML，再生成本次示意预览，全部成功后才发布。输入缺失、非法 XML、预览失败或文件发布失败时，保留或恢复上一版 PPTX 与预览；两个输出路径必须是相互独立的文件路径。若文件系统也阻止回滚，错误会指出仍保留旧文件的备份目录，不能把此次构建当成成功。
 
@@ -110,13 +122,11 @@ python slidemuse.py rebuild --offline preserve-asset work/rebuild --page 1 --sou
 
 报告中的 `approved_content_errors` 非空会阻止最终发布，`approved_content_checks` 记录逐页核对范围。明确选择 `raster`/`either` 的内容及受保护图片保持原来的编辑性选择；无法从原生对象验证的内容列入 `visual_review_required`。这个列表表示**仍需完成视觉核查**，不表示机器已经看过图片或批准其内容；即使结构 `passed: true`，也必须在下面的真实渲染中核对这些项。语义概括不会被误当成必须逐字展示的正文，备注继续由独立备注契约检查。
 
-完整后端 `preview.png` 是 Pillow 示意预览，不是 Office 排版。最终 PPTX 仍执行：
+每页 Manifest 的 `visual_anchors` 记录独立从 `source.png` 量出的主要对象位置。元素含 `object`（PPTX 中的对象名，文字、表格或图表可使用其 `id`）和 `source_box_px: [x,y,w,h]`。有对象的页面至少登记一项，优先覆盖标题、主要图表、表格和明显分区。用实测源图框作为证据，重建排版框可适当扩展。
 
-```sh
-python slidemuse.py render <实际最终PPTX路径> work/office-review
-```
+`run review` 用 PowerPoint 或 LibreOffice 渲染同一份出版候选，为每页生成原图、渲染图和差异图，报告显著的对象位置偏差。打开每张 `review.png` 检查版式、文字、素材、图表指标和内容。根据 `observations-template.json` 逐页记录结果，确认通过后用 `--observations` 提交。有问题时只修 संबंधित页、更新 record，再重新生成本轮对照。`finalize` 发布通过审阅的同一份候选，原图、对象清单、渲染或候选变化后需要新审阅。已在此前准备的任务可用同一 `run review` 补做逐页检查。
 
-有 Page Spec 时给 `render` 加 `--page-spec` 生成同页对照。按[重建与分层](reconstruction.md#合成检查)先校准代表页，再逐页核对实际渲染的文字、版式、表格、曲线、素材、页序和备注。交付最终 PPTX、输入/页映射、已有 Page Spec/内容契约、逐页 Manifest、引用素材、任务记录、验证报告和真实渲染预览；原生数据图表仍交付 Scene。说明公式/图像的编辑边界及低置信度项。
+交付最终 PPTX、实际对照、逐页 Manifest、引用素材和验证报告。按实际边界说明低置信度文字、公式及图片的编辑能力。
 
 ## 同一批准内容的传递
 

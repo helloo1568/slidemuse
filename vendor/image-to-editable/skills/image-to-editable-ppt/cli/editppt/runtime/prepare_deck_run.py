@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import argparse
+import os
 from pathlib import Path
 
 from PIL import Image
@@ -163,6 +164,8 @@ def upgrade_deck_manifest(deck_path, max_concurrent_pages):
         }
     )
     deck["slide"] = deck_slide_layout(run_dir, deck)
+    if os.environ.get("SLIDEMUSE_REBUILD_VISUAL_REVIEW") == "1":
+        deck["visual_review_required"] = True
     for index, page in enumerate(deck.get("pages", []), start=1):
         page_id = f"page_{index:03d}"
         page["page_id"] = page_id
@@ -171,6 +174,8 @@ def upgrade_deck_manifest(deck_path, max_concurrent_pages):
         page["dispatch"] = None
         page["result"] = None
         page["accepted"] = False
+        if deck.get("visual_review_required"):
+            page["source_sha256"] = sha256_file((run_dir / page["source_image"]).resolve())
     save_deck(run_dir, deck)
     write_page_jobs(run_dir, deck)
     set_run_status(run_dir, "inputs_prepared", "prepared inputs and page jobs")
