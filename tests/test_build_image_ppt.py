@@ -340,3 +340,19 @@ def test_json_output_reports_settings(tmp_path):
     assert result["max_width"] == 1280
     assert result["jpeg_quality"] == 85
     assert result["images"] == ["01.png"]
+
+
+def test_width_limit_keeps_smaller_jpeg_bytes(tmp_path):
+    slides = make_slides(tmp_path, {"01.jpg": (320, 180), "02.jpg": (640, 360)})
+    output = tmp_path / "mixed.pptx"
+    run_build(slides, output, "--max-width", "320")
+    deck = Presentation(output)
+    assert deck.slides[0].shapes[0].image.blob == (slides / "01.jpg").read_bytes()
+    assert deck.slides[1].shapes[0].image.size == (320, 180)
+
+
+def test_extreme_resize_keeps_one_pixel(tmp_path):
+    slides = make_slides(tmp_path, {"panorama.png": (100, 2)})
+    output = tmp_path / "thin.pptx"
+    run_build(slides, output, "--max-width", "10")
+    assert Presentation(output).slides[0].shapes[0].image.size == (10, 1)

@@ -779,11 +779,12 @@ def validate_deck(args):
         and not report["approved_content_errors"]
         and not report["warnings"]
     )
-    output = json.dumps(report, ensure_ascii=False, indent=2)
     if args.report:
+        output = json.dumps(report, ensure_ascii=False, indent=2)
         Path(args.report).parent.mkdir(parents=True, exist_ok=True)
         Path(args.report).write_text(output + "\n", encoding="utf-8")
-    print(output)
+    # Keep piped JSON readable across Windows code pages.
+    print(json.dumps(report, ensure_ascii=True, indent=2))
     raise SystemExit(0 if report["passed"] else 1)
 
 
@@ -1042,11 +1043,12 @@ def main():
         and (report["editable_text_shapes"] > 0 or report["editable_table_cells"] > 0 or not required)
     )
 
-    output = json.dumps(report, ensure_ascii=False, indent=2)
     if args.report:
+        output = json.dumps(report, ensure_ascii=False, indent=2)
         Path(args.report).parent.mkdir(parents=True, exist_ok=True)
         Path(args.report).write_text(output + "\n", encoding="utf-8")
-    print(output)
+    # Keep piped JSON readable across Windows code pages.
+    print(json.dumps(report, ensure_ascii=True, indent=2))
     raise SystemExit(0 if report["passed"] else 1)
 
 

@@ -2,6 +2,7 @@
 import copy
 import hashlib
 import json
+import os
 import subprocess
 import sys
 
@@ -17,8 +18,9 @@ def write_json(path, data):
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
-def backend_script(name, *args):
+def backend_script(name, *args, output_encoding="utf-8"):
     return subprocess.run([sys.executable, str(RUNTIME / name), *map(str, args)],
+                          env={**os.environ, "PYTHONIOENCODING": output_encoding},
                           capture_output=True, encoding="utf-8", check=False)
 
 
@@ -73,14 +75,15 @@ def prepared_notes_run(tmp_path):
 
 def test_page_spec_notes_survive_rebuild_and_independent_validation(tmp_path):
     job = prepared_notes_run(tmp_path)
-    output = tmp_path / "rebuilt.pptx"
+    output = tmp_path / "还原结果.pptx"
     build_args = ("--deck-manifest", job / "deck_manifest.json", "--out", output)
     result = backend_script("build_pptx_from_manifest.py", *build_args)
     assert result.returncode == 0, result.stdout + result.stderr
     prs = Presentation(output)
     assert prs.slides[0].notes_slide.notes_text_frame.text == "  User notes\n\nSecond paragraph\vSoft break\n"
     assert not prs.slides[1].has_notes_slide
-    result = backend_script("validate_pptx.py", output, "--deck-manifest", job / "deck_manifest.json")
+    result = backend_script("validate_pptx.py", output, "--deck-manifest", job / "deck_manifest.json",
+                            output_encoding="gbk")
     assert result.returncode == 0, result.stdout + result.stderr
     assert json.loads(result.stdout)["passed"]
 

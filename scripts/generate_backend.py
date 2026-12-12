@@ -149,19 +149,24 @@ def fyai_setup(argv, root=ROOT, offline=False):
         return 2
     parser = argparse.ArgumentParser(
         description="Configure the API image backend in one step (defaults to sponsor FengYun AI).")
-    parser.add_argument("--api-key", required=True,
-                        help="Provider API key; stored in the user-level .env, never printed.")
+    key = parser.add_mutually_exclusive_group(required=True)
+    key.add_argument("--prompt-key", action="store_true", help="Enter the key privately in a terminal.")
+    key.add_argument("--api-key",
+                     help="Provider API key; stored in the user-level .env, never printed.")
     parser.add_argument("--base-url", default=FYAI_DEFAULT_BASE_URL,
                         help="OpenAI-compatible base URL ending at /v1.")
     parser.add_argument("--model", help=f"Image model name (FengYun default: {FYAI_DEFAULT_MODEL}).")
     args = parser.parse_args(argv)
+    if args.prompt_key and not sys.stdin.isatty():
+        parser.error("Use --prompt-key in an interactive terminal.")
     runtime = root / VENDOR / SKILL / SCRIPTS["runtime"]
     if not runtime.is_file():
         print("SlideMuse: packaged image-generation backend is missing; reinstall the skill.", file=sys.stderr)
         return 2
     env = os.environ.copy()
     env["PYTHONUTF8"] = "1"
-    config = ["config", "--api-key", args.api_key, "--base-url", args.base_url]
+    key_args = ["--prompt-key"] if args.prompt_key else ["--api-key", args.api_key]
+    config = ["config", *key_args, "--base-url", args.base_url]
     model = args.model
     if model is None:
         is_fyai = args.base_url.strip().rstrip("/").lower() == FYAI_DEFAULT_BASE_URL
@@ -197,7 +202,7 @@ def run_backend(argv, root=ROOT, offline=False):
         print("SlideMuse generate: " + ", ".join([*sorted(SCRIPTS), "review", "retry", "capabilities", "fyai-setup"]))
         print("prepare --spec <deck.json> OR --page-spec <approved.json> --out-dir <deck>; review <deck> [--init]")
         print("retry <deck> --slide ID --reason TEXT: requeue one blocked page and retain its previous attempt.")
-        print("fyai-setup --api-key <key> [--base-url URL] [--model NAME]: one-step API image backend setup.")
+        print("fyai-setup (--prompt-key | --api-key <key>) [--base-url URL] [--model NAME]: one-step API image backend setup.")
         return 0
     if name == "review":
         from generation_delivery import REVIEW, review

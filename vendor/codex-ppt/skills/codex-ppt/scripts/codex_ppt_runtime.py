@@ -9,6 +9,8 @@ environment and one API configuration.
 from __future__ import annotations
 
 import argparse
+import getpass
+import warnings
 import json
 import os
 from pathlib import Path
@@ -164,6 +166,15 @@ def _config(args: argparse.Namespace) -> int:
     env_file = _env_path(home)
     values = _parse_env_file(env_file)
 
+    if args.prompt_key:
+        if not sys.stdin.isatty():
+            _die("Use --prompt-key in an interactive terminal.")
+        with warnings.catch_warnings():
+            warnings.simplefilter("error", getpass.GetPassWarning)
+            try:
+                args.api_key = getpass.getpass("API key: ")
+            except (EOFError, KeyboardInterrupt, getpass.GetPassWarning):
+                _die("Private key input cancelled or unavailable.")
     if args.api_key is not None and not args.api_key.strip():
         _die("API key must not be empty.")
 
@@ -307,7 +318,9 @@ def _build_parser() -> argparse.ArgumentParser:
     bootstrap.set_defaults(func=_bootstrap)
 
     config = subparsers.add_parser("config", help="Write or update shared .env")
-    config.add_argument("--api-key")
+    key = config.add_mutually_exclusive_group()
+    key.add_argument("--api-key")
+    key.add_argument("--prompt-key", action="store_true")
     endpoint = config.add_mutually_exclusive_group()
     endpoint.add_argument("--base-url")
     endpoint.add_argument("--clear-base-url", action="store_true")

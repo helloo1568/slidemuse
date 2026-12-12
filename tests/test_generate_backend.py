@@ -302,3 +302,25 @@ def test_offline_blocks_image_api_and_direct_route_is_single_request(monkeypatch
     monkeypatch.setattr(generate_backend.subprocess, "run", fake_run)
     assert generate_backend.run_backend(["image", "generate", "--prompt-file", "one-page.json", "--n", "1"]) == 0
     assert calls[0][-6:] == ["image_gen.py", "generate", "--prompt-file", "one-page.json", "--n", "1"] or calls[0][-5:] == ["generate", "--prompt-file", "one-page.json", "--n", "1"]
+
+
+def test_prompt_key_rejects_piped_input_before_bootstrap(monkeypatch):
+    monkeypatch.setattr(sys.stdin, "isatty", lambda: False)
+    monkeypatch.setattr(generate_backend.subprocess, "run", lambda *a, **kw: pytest.fail("unexpected bootstrap"))
+    with pytest.raises(SystemExit) as exc:
+        generate_backend.fyai_setup(["--prompt-key"])
+    assert exc.value.code == 2
+
+
+def test_prompt_only_passed_to_config(monkeypatch):
+    monkeypatch.setattr(sys.stdin, "isatty", lambda: True)
+    calls = []
+
+    def run(cmd, **kwargs):
+        calls.append(cmd)
+        return subprocess.CompletedProcess(cmd, 0)
+
+    monkeypatch.setattr(generate_backend.subprocess, "run", run)
+    assert generate_backend.fyai_setup(["--prompt-key"]) == 0
+    assert [cmd[2] for cmd in calls if "--prompt-key" in cmd] == ["config"]
+    assert all("--api-key" not in cmd for cmd in calls)

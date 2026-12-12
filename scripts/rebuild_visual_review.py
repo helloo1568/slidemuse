@@ -94,7 +94,10 @@ def prepare_review(run, assembly, backend):
     output = review_dir(run, assembly)
     output.parent.mkdir(parents=True, exist_ok=True)
     if output.exists():
-        verify_review(run, assembly)
+        _, report, _ = verify_review(run, assembly)
+        if backend != "auto" and report["backend"] != backend:
+            raise ValueError(f"Existing review used {report['backend']}, requested {backend}. "
+                             "Archive the existing review directory before rendering again.")
         return output
     with tempfile.TemporaryDirectory(prefix=".review-", dir=output.parent) as temp:
         stage = Path(temp) / "review"
@@ -151,9 +154,13 @@ def verify_review(run, assembly):
 
 
 def verify_observations(report, observations):
-    if observations.get("candidate_sha256") != report["candidate_sha256"] or len(observations.get("pages", [])) != len(report["pages"]):
+    pages = observations.get("pages") if isinstance(observations, dict) else None
+    if (not isinstance(pages, list) or len(pages) != len(report["pages"])
+            or observations.get("candidate_sha256") != report["candidate_sha256"]):
         raise ValueError("observations must cover every page of this exact candidate")
-    for row, item in zip(report["pages"], observations["pages"]):
+    for row, item in zip(report["pages"], pages):
+        if not isinstance(item, dict) or not item:
+            raise ValueError(f"{row['page_id']}: expected an observation object")
         if row["anchor_issues"]:
             raise ValueError(f"{row['page_id']}: " + "; ".join(row["anchor_issues"]))
         note = item.get("note")

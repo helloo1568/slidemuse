@@ -297,3 +297,17 @@ def test_rebuild_image_and_doctor_use_one_provider(offline_api, tmp_path, monkey
     assert records() == [{
         "kind": "image", "api_key": expected_key, "base_url": expected_url, "model": "gpt-image-2.6",
     }]
+
+
+def test_hidden_key_entry(tmp_path, monkeypatch, capsys):
+    import getpass
+
+    runtime = runpy.run_path(str(RUNTIME))
+    monkeypatch.setenv("CODEX_PPT_HOME", str(tmp_path))
+    monkeypatch.setattr(sys.stdin, "isatty", lambda: True)
+    monkeypatch.setattr(getpass, "getpass", lambda prompt: "test-secret-12345")
+    args = runtime["_build_parser"]().parse_args(["config", "--prompt-key"])
+    assert args.func(args) == 0
+    assert "test-secret-12345" in (tmp_path / ".env").read_text(encoding="utf-8")
+    captured = capsys.readouterr()
+    assert "test-secret-12345" not in captured.out + captured.err

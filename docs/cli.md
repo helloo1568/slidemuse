@@ -16,6 +16,7 @@ python slidemuse.py doctor
 
 | 命令 | 原有工具 | 用途 |
 |---|---|---|
+| `generate fyai-setup --prompt-key` | `scripts/generate_backend.py` | 在交互式终端隐藏输入密钥，配置并验证[风云AI 生图](fyai-quickstart.md) |
 | `init task --mode editable` | `scripts/init_deck.py` | 从已准备的规格生成任务，拒绝覆盖配置 |
 | `check task/job.json task-output` | `scripts/run_deck.py --check` | 只读预检 |
 | `run task/job.json task-output` | `scripts/run_deck.py` | 编译、渲染、评分或接续任务 |

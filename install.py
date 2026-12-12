@@ -302,9 +302,9 @@ IMAGE_BACKEND_TIP = {
     "url": "https://fyai.uk/?utm_source=github&utm_medium=installer&utm_campaign=slidemuse",
     "docs": ["docs/fyai-quickstart.md", "docs/fyai-quickstart.en.md"],
     "zh": [
-        "提示（可选）：想要发挥 SlideMuse 的最大效果，需要 Codex 的生图模型。没有 Codex 订阅或海外网络？",
-        "赞助方风云AI https://fyai.uk/?utm_source=github&utm_medium=installer&utm_campaign=slidemuse 生图仅 0.02 元/张（1K/2K/4K 同价）、GPT 低至 0.08 倍率，支持 Claude、GPT、Grok、Gemini 以及国产模型。全网最低价，0 掺水，高速满血不降智。",
-        "去注册→充值→创建 API Key，交给 AI 工具即可配好生图，详见 https://github.com/helloo1568/slidemuse/blob/main/docs/fyai-quickstart.md。",
+        "需要从文稿生成新幻灯片时，可以用当前生图工具，也可以接入赞助方风云AI。仅还原已有图片或 PDF 可跳过配置。",
+        "风云AI https://fyai.uk/?utm_source=github&utm_medium=installer&utm_campaign=slidemuse 提供按量计费的生图服务，参考价 0.02 元/张，GPT 调用低至 0.08 倍率。实际费用以控制台为准。",
+        "接入指南（在本地终端输入密钥） https://github.com/helloo1568/slidemuse/blob/main/docs/fyai-quickstart.md",
     ],
 }
 

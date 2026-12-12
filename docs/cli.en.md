@@ -16,6 +16,7 @@ The launcher prefers `.venv/Scripts/python.exe` on Windows or `.venv/bin/python`
 
 | Command | Existing tool | Purpose |
 |---|---|---|
+| `generate fyai-setup --prompt-key` | `scripts/generate_backend.py` | Enter the key privately in a terminal to configure and verify [FengYun AI](fyai-quickstart.en.md) |
 | `init task --mode editable` | `scripts/init_deck.py` | Initialize prepared specifications without overwriting a job |
 | `check task/job.json task-output` | `scripts/run_deck.py --check` | Read-only preflight |
 | `run task/job.json task-output` | `scripts/run_deck.py` | Build, render, evaluate or resume |

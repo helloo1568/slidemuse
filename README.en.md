@@ -2,10 +2,10 @@
 
 # SlideMuse
 
-**Turn your content into slides worth presenting.**
+**Turn a report into slides, or rebuild a deck for editing.**
 
-Create visually consistent image decks from PDFs, papers, reports, and notes, with editable PPTX reconstruction when needed.<br>
-For work updates, teaching, research, competition pitches and defenses, product pitches, and creative presentations.
+Start with a PDF, paper, or notes to create a consistent image deck.<br>
+Already have slides? Rebuild text, tables, and charts as editable PowerPoint objects.
 
 [![Version](https://img.shields.io/badge/version-2.33.0-79e9d1?labelColor=14243c)](CHANGELOG.md)
 [![CI](https://github.com/helloo1568/slidemuse/actions/workflows/ci.yml/badge.svg)](https://github.com/helloo1568/slidemuse/actions/workflows/ci.yml)
@@ -23,20 +23,20 @@ For work updates, teaching, research, competition pitches and defenses, product 
 
 <a href="https://fyai.uk/?utm_source=github&utm_medium=readme&utm_campaign=slidemuse"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/sponsor/fengyun-ai.jpg" alt="FengYun AI" width="72"></a>
 
-**Sponsored by [FengYun AI](https://fyai.uk/?utm_source=github&utm_medium=readme&utm_campaign=slidemuse)** · a cost-effective AI API relay<br>
-GPT calls from **0.08× rate** · image generation **¥0.02 per image** (1K/2K/4K same price)<br>
-Supports Claude, GPT, Grok, Gemini, and Chinese models · **The lowest prices online, zero adulteration, and high-speed, full-capability models with no intelligence downgrades.**
-
-No Codex subscription or overseas network access, but want to get the most out of SlideMuse?<br>
-FengYun AI's OpenAI-compatible API plugs into the skill's generation backend — one paste to set up · [Setup guide](docs/fyai-quickstart.en.md)
+**Sponsored by [FengYun AI](https://fyai.uk/?utm_source=github&utm_medium=readme&utm_campaign=slidemuse)** · [Set up image generation](docs/fyai-quickstart.en.md)<br>
+Use your current image tool or connect FengYun AI. Rebuilding existing slides needs no image generation.<br>
+Sample pricing is **¥0.02 per image** with GPT rates from **0.08×**. Check the provider console for current rates.
 
 </div>
 
 <a id="showcase"></a>
 
-<img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/style-coverflow-light.webp?v=2.25.1" alt="SlideMuse showcase: 15 styles with two consecutive slides each, 2 seconds per slide, a sharp enlarged center and blurred sides sliding left" width="100%">
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/helloo1568/slidemuse/main/social-preview.jpg">
+  <img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/style-coverflow-light.webp?v=2.25.1" alt="SlideMuse designs spanning architecture, illustration and geometric art" width="100%">
+</picture>
 
-<p align="center"><sub>15 styles × 2 slides each · 2 seconds per slide · Each pair plays together</sub></p>
+<p align="center"><sub>15 styles · 2 slides per style · <a href="https://raw.githubusercontent.com/helloo1568/slidemuse/main/social-preview.jpg">Static preview</a></sub></p>
 
 <a id="editable"></a>
 

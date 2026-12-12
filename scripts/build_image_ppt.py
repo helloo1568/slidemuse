@@ -50,7 +50,7 @@ def prepare_image(
         oriented = image.getexif().get(0x0112, 1) in range(2, 9)
         image = ImageOps.exif_transpose(image)
         if max_width > 0 and image.width > max_width:
-            new_height = round(image.height * max_width / image.width)
+            new_height = max(1, round(image.height * max_width / image.width))
             image = image.resize((max_width, new_height), Image.Resampling.LANCZOS)
         if jpeg_quality > 0:
             suffix = ".jpg"
@@ -174,7 +174,6 @@ def build_deck(args: argparse.Namespace) -> dict[str, object]:
     slide_width = presentation.slide_width
     slide_height = presentation.slide_height
     blank_layout = presentation.slide_layouts[6]
-    process = args.max_width > 0 or args.jpeg_quality > 0
     with tempfile.TemporaryDirectory() as tmp:
         for index, image_path in enumerate(images):
             source_path = image_path
@@ -185,12 +184,13 @@ def build_deck(args: argparse.Namespace) -> dict[str, object]:
                 source_path = Path(tmp) / f"approved-{index:04d}{image_path.suffix.lower()}"
                 source_path.write_bytes(raw)
             with Image.open(source_path) as image:
+                resize = 0 < args.max_width < image.width
                 oriented = image.getexif().get(0x0112, 1) in range(2, 9)
             embed_path = (
                 prepare_image(
                     source_path, index, Path(tmp), args.max_width, args.jpeg_quality, args.background
                 )
-                if process or oriented
+                if resize or args.jpeg_quality > 0 or oriented
                 else source_path
             )
             slide = presentation.slides.add_slide(blank_layout)

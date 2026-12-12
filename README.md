@@ -2,10 +2,10 @@
 
 # SlideMuse
 
-**把内容变成值得展示的幻灯片。**
+**从文稿生成幻灯片，把已有页面还原成可编辑 PPTX。**
 
-将 PDF、论文、报告与笔记制作成风格统一的图片 PPT，按需还原为可编辑 PPTX。<br>
-用于工作汇报、教学培训、学术分享、竞赛答辩、产品路演与创意展示。
+给一份 PDF、论文或笔记，生成风格统一的图片版 PPT。<br>
+已有幻灯片截图？可将文字、表格和图表还原成能在 PowerPoint 里修改的对象。
 
 [![Version](https://img.shields.io/badge/version-2.33.0-79e9d1?labelColor=14243c)](CHANGELOG.md)
 [![CI](https://github.com/helloo1568/slidemuse/actions/workflows/ci.yml/badge.svg)](https://github.com/helloo1568/slidemuse/actions/workflows/ci.yml)
@@ -23,20 +23,20 @@
 
 <a href="https://fyai.uk/?utm_source=github&utm_medium=readme&utm_campaign=slidemuse"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/sponsor/fengyun-ai.jpg" alt="风云AI" width="72"></a>
 
-**本项目由 [风云AI](https://fyai.uk/?utm_source=github&utm_medium=readme&utm_campaign=slidemuse) 赞助** · 性价比很高的 AI 中转站<br>
-GPT 调用低至 **0.08 倍率** · 生图 **0.02 元/张**（1K/2K/4K 同价）<br>
-支持 Claude、GPT、Grok、Gemini 以及国产模型 · **全网最低价，0 掺水，高速满血不降智。**
-
-没有 Codex 订阅或海外网络环境，也想发挥 SlideMuse 的最大能力？<br>
-风云AI 提供 OpenAI 兼容 API，复制一段话即可接入生图后端 · [接入方法](docs/fyai-quickstart.md)
+**本项目由 [风云AI](https://fyai.uk/?utm_source=github&utm_medium=readme&utm_campaign=slidemuse) 赞助** · [两步接入生图](docs/fyai-quickstart.md)<br>
+制作新页面可沿用现有工具，也可接入风云AI。只还原已有页面，无需配置生图。<br>
+生图参考价 **0.02 元/张** · GPT 调用低至 **0.08 倍率** · 实际费用以控制台为准
 
 </div>
 
 <a id="showcase"></a>
 
-<img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/style-coverflow-light.webp?v=2.25.1" alt="SlideMuse 作品轮播：15种风格，每种两页相邻播放，每张2秒，居中放大、两侧模糊、向左滑动" width="100%">
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/helloo1568/slidemuse/main/social-preview.jpg">
+  <img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/style-coverflow-light.webp?v=2.25.1" alt="SlideMuse 作品示例，涵盖建筑蓝图、幻想插画和几何设计" width="100%">
+</picture>
 
-<p align="center"><sub>15 种风格 × 每种 2 页 · 每张 2 秒 · 同一风格连续展示</sub></p>
+<p align="center"><sub>15 种风格 · 每种展示 2 页 · <a href="https://raw.githubusercontent.com/helloo1568/slidemuse/main/social-preview.jpg">查看静态预览</a></sub></p>
 
 <a id="editable"></a>
 

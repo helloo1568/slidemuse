@@ -73,6 +73,9 @@ def test_finalize_publishes_the_reviewed_native_percentage_chart(tmp_path, monke
     output = review.prepare_review(job, assembly, "auto")
     report = json.loads((output / "visual-review.json").read_text(encoding="utf-8"))
     assert not report["pages"][0]["anchor_issues"]
+    assert review.prepare_review(job, assembly, "powerpoint") == output
+    with pytest.raises(ValueError, match="requested libreoffice"):
+        review.prepare_review(job, assembly, "libreoffice")
     assert "submit observations" in invoke("--offline", "run", "finalize", job).stderr
     observations = json.loads((output / "observations-template.json").read_text(encoding="utf-8"))
     observations["pages"][0].update(status="pass", note="Checked original against the rendered slide")
@@ -99,3 +102,10 @@ def test_source_anchor_detects_shift_even_when_manifest_matches_the_slide(tmp_pa
     candidate = Presentation(job / "pages/page_001/page.pptx")
     errors = review.anchor_issues(candidate.slides[0], manifest)
     assert len(errors) == 1 and errors[0].startswith("title: exported box differs")
+
+
+@pytest.mark.parametrize("pages", [None, 1, {}, [None], ["pass"]])
+def test_malformed_observations_have_actionable_errors(pages):
+    report = {"candidate_sha256": "abc", "pages": [{"page_id": "page_001"}]}
+    with pytest.raises(ValueError, match="cover every page|page_001"):
+        review.verify_observations(report, {"candidate_sha256": "abc", "pages": pages})

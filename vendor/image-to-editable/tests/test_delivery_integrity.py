@@ -35,6 +35,7 @@ def read_json(path):
 
 def command(*args):
     env = os.environ.copy()
+    env["PYTHONUTF8"] = "1"
     env["PYTHONPATH"] = str(CLI) + os.pathsep + env.get("PYTHONPATH", "")
     return subprocess.run([sys.executable, *map(str, args)], env=env, capture_output=True, text=True, encoding="utf-8")
 
