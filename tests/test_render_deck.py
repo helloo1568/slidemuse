@@ -387,3 +387,34 @@ def test_concurrent_render_cannot_publish_to_the_same_output(tmp_path, monkeypat
     render_deck.main(args)
     report = json.loads((output / "render-report.json").read_text(encoding="utf-8"))
     assert report["slides"][0]["rendered_sha256"] == render_deck.sha256(output / "001.png")
+
+
+def test_review_preserves_selection_and_rejects_truncation(tmp_path):
+    images = [tmp_path / "red.png", tmp_path / "blue.png"]
+    for path in images:
+        Image.new("RGB", (160, 90), path.stem).save(path)
+    report = render_deck.build_review(images[::-1], tmp_path, images, [2, 1])
+    assert [row["mean_absolute_difference"] for row in report] == [0, 0]
+    with Image.open(tmp_path / "review.png") as sheet:
+        assert sheet.size == (1920, 776)
+        assert sheet.getpixel((650, 50)) == (0, 0, 255)
+        assert sheet.getpixel((650, 450)) == (255, 0, 0)
+    with pytest.raises(ValueError):
+        render_deck.build_review(images, tmp_path, images, [1])
+
+
+def test_interrupted_sheet_write_preserves_previous_review(tmp_path, monkeypatch):
+    image = tmp_path / "frame.png"
+    Image.new("RGB", (160, 90), "red").save(image)
+    render_deck.build_review([image], tmp_path, None)
+    previous = (tmp_path / "review.png").read_bytes()
+
+    def interrupt(self, path):
+        path.write_bytes(b"incomplete")
+        raise OSError("out of space")
+
+    monkeypatch.setattr(Image.Image, "save", interrupt)
+    with pytest.raises(OSError, match="out of space"):
+        render_deck.build_review([image], tmp_path, None)
+    assert (tmp_path / "review.png").read_bytes() == previous
+    assert not list(tmp_path.glob(".sheet-*"))

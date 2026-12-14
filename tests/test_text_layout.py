@@ -109,3 +109,21 @@ def test_export_audit_and_pipeline_preserve_text_and_flag_current_page(pipeline_
     assert review['slides'][0]['status'] == 'pending'
     stopped = run_deck.run(job, work, stop_after='build')
     assert any(a['kind'] == 'text_overflow' for a in stopped['actions'])
+
+
+def test_actual_cell_padding_controls_estimate():
+    prs, _ = box()
+    shape = prs.slides[0].shapes.add_table(1, 1, 0, 0, Inches(2), Inches(1))
+    cell = shape.table.cell(0, 0)
+    text_frame(cell.text_frame, "正文", {"font_size": 20})
+    cell.margin_top = cell.margin_bottom = Pt(34)
+    assert inspect_shape(shape)[0]["status"] == "risk"
+
+
+def test_office_math_is_not_an_empty_text_box():
+    from pptx.oxml import parse_xml
+    _, shape = box("")
+    shape.text_frame.paragraphs[0]._p.append(parse_xml(
+        '<m:oMath xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math">'
+        '<m:r><m:t>x</m:t></m:r></m:oMath>'))
+    assert inspect_shape(shape)[0]["status"] == "unverified"

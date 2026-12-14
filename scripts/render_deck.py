@@ -153,12 +153,19 @@ def reference_files(spec_path: Path, count: int) -> list[Path]:
 
 def build_review(images: list[Path], output: Path, references: list[Path] | None,
                  slide_numbers: list[int] | None = None) -> list[dict]:
+    numbers = range(1, len(images) + 1) if slide_numbers is None else slide_numbers
+    if not images or len(numbers) != len(images):
+        raise ValueError("Review requires one slide number per rendered image")
+    if any(i < 1 or (references and i > len(references)) for i in numbers):
+        raise ValueError("Review slide number outside the available page range")
     with Image.open(images[0]) as first:
         thumb_w = max(1, min(640, round(960 * first.width / first.height)))
         thumb_h = max(1, min(960, round(thumb_w * first.height / first.width)))
-    rows = []
+    row_height = thumb_h + 28
+    sheet = Image.new("RGB", (thumb_w * (3 if references else 1), row_height * len(images)), "#f3f4f6")
+    draw = ImageDraw.Draw(sheet)
     report = []
-    for index, path in zip(slide_numbers or range(1, len(images) + 1), images):
+    for index, path in zip(numbers, images):
         with Image.open(path) as opened:
             rendered = ImageOps.pad(opened.convert("RGB"), (thumb_w, thumb_h), method=Image.Resampling.LANCZOS, color="white")
             original_size = list(opened.size)
@@ -172,19 +179,16 @@ def build_review(images: list[Path], output: Path, references: list[Path] | None
             item["reference_sha256"] = sha256(references[index - 1])
             item["mean_absolute_difference"] = round(sum(ImageStat.Stat(diff).mean) / 3, 2)
             parts = [source, rendered, diff]
-        row = Image.new("RGB", (thumb_w * len(parts), thumb_h + 28), "#f3f4f6")
-        draw = ImageDraw.Draw(row)
-        draw.text((8, 7), f"Slide {index:03d}" + ("  |  source / render / difference" if references else ""), fill="#172b4d")
+        y = len(report) * row_height
+        draw.text((8, y + 7), f"Slide {index:03d}" + ("  |  source / render / difference" if references else ""), fill="#172b4d")
         for column, part in enumerate(parts):
-            row.paste(part, (column * thumb_w, 28))
-        rows.append(row)
+            sheet.paste(part, (column * thumb_w, y + 28))
         report.append(item)
-    sheet = Image.new("RGB", (rows[0].width, sum(row.height for row in rows)), "white")
-    y = 0
-    for row in rows:
-        sheet.paste(row, (0, y))
-        y += row.height
-    sheet.save(output / "review.png")
+    # Resume jobs may still have a valid review. Publish only a complete PNG.
+    with tempfile.TemporaryDirectory(dir=output, prefix=".sheet-") as staging:
+        target = Path(staging) / "review.png"
+        sheet.save(target)
+        os.replace(target, output / "review.png")
     return report
 
 

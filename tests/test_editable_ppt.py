@@ -656,3 +656,31 @@ def test_dense_table_caps_vertical_padding_without_changing_grid_or_horizontal_p
             assert 0 < cell.margin_top == cell.margin_bottom < Pt(9)
             assert 2 * cell.margin_top + Pt(17 * 1.3) <= row.height
     assert not audit(output, scene_path)["errors"]
+
+
+@pytest.mark.parametrize("change", ["labels", "font", "east_asian", "number_format", "tick_position"])
+def test_chart_visual_drift(scene_file, change):
+    scene, _ = load_scene(scene_file)
+    spec = scene["slides"][0]["elements"][-1]
+    spec.update(data_labels=True, font="Microsoft YaHei", category_axis_visible=True,
+                font_size=14.125, data_label_font_size=11.125)
+    scene_file.write_text(json.dumps(scene), encoding="utf-8")
+    output = scene_file.with_suffix(".pptx")
+    build_deck(scene_file, output)
+    assert not audit(output, scene_file)["errors"]
+    deck = Presentation(output)
+    chart = deck.slides[0].shapes[-1].chart
+    plot = chart.plots[0]
+    if change == "labels":
+        plot.has_data_labels = False
+    elif change == "font":
+        chart.font.name = "Arial"
+    elif change == "east_asian":
+        plot.data_labels.font._rPr.xpath("./a:ea")[0].set("typeface", "SimSun")
+    elif change == "number_format":
+        plot.data_labels.number_format = "0.0%"
+    else:
+        from pptx.enum.chart import XL_TICK_LABEL_POSITION
+        chart.category_axis.tick_label_position = XL_TICK_LABEL_POSITION.NONE
+    deck.save(output)
+    assert any("chart style differs" in error for error in audit(output, scene_file)["errors"])

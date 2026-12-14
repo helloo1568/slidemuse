@@ -115,13 +115,24 @@ def apply_style(chart, spec):
         layout.append(manual)
 
 
+def _check_font(errors, label, font, spec, *, check_size=False):
+    expected = spec.get("font", "Arial")
+    if font.name != expected or font._rPr.xpath("./a:ea/@typeface") != [expected]:
+        errors.append(f"{label} font")
+    # Office stores font sizes in hundredths of a point.
+    if check_size and (font.size is None or font.size.centipoints != Pt(spec.get("font_size", 14)).centipoints):
+        errors.append(f"{label} font size")
+
+
 def style_errors(chart, spec):
     """Read exported objects independently; never reapply styles while auditing."""
     errors = []
+    _check_font(errors, "chart", chart.font, spec, check_size=True)
     expects_legend = spec.get("legend", len(spec["series"]) > 1)
     if chart.has_legend != expects_legend:
         errors.append("legend visibility")
     if chart.has_legend and expects_legend:
+        _check_font(errors, "legend", chart.legend.font, spec, check_size=True)
         if "legend_position" in spec and chart.legend.position != LEGEND_POSITIONS[spec["legend_position"]]:
             errors.append("legend position")
         if expected := legend_color(spec):
@@ -132,20 +143,30 @@ def style_errors(chart, spec):
             if actual != expected.upper():
                 errors.append("legend color")
     plot = chart.plots[0]
-    if spec.get("data_labels"):
+    if plot.has_data_labels != spec.get("data_labels", False):
+        errors.append("data label visibility")
+    elif plot.has_data_labels:
+        _check_font(errors, "data label", plot.data_labels.font, spec)
+        if (plot.data_labels.number_format != spec.get("number_format", "General")
+                or plot.data_labels.number_format_is_linked):
+            errors.append("data label number format")
         if "data_label_position" in spec and plot.data_labels.position != LABEL_POSITIONS[spec["data_label_position"]]:
             errors.append("data label position")
-        if "data_label_font_size" in spec and plot.data_labels.font.size != Pt(spec["data_label_font_size"]):
+        if "data_label_font_size" in spec and (
+            plot.data_labels.font.size is None
+            or plot.data_labels.font.size.centipoints != Pt(spec["data_label_font_size"]).centipoints
+        ):
             errors.append("data label font size")
     if spec["chart_type"] not in ("pie", "doughnut"):
         if "value_axis_major_unit" in spec and chart.value_axis.major_unit != spec["value_axis_major_unit"]:
             errors.append("value axis major unit")
         for name, axis in (("category", chart.category_axis), ("value", chart.value_axis)):
+            _check_font(errors, f"{name} tick", axis.tick_labels.font, spec)
             key = name + "_axis_visible"
-            if key in spec and (axis.visible != spec[key] or (
-                not spec[key] and axis.tick_label_position != XL_TICK_LABEL_POSITION.NONE
-            )):
-                errors.append(key)
+            if key in spec:
+                position = XL_TICK_LABEL_POSITION.NEXT_TO_AXIS if spec[key] else XL_TICK_LABEL_POSITION.NONE
+                if axis.visible != spec[key] or axis.tick_label_position != position:
+                    errors.append(key)
         if "category_reverse_order" in spec and chart.category_axis.reverse_order != spec["category_reverse_order"]:
             errors.append("category reverse order")
     if "gap_width" in spec and plot.gap_width != spec["gap_width"]:
@@ -153,6 +174,11 @@ def style_errors(chart, spec):
     for series, item in zip(chart.series, spec["series"]):
         if "invert_if_negative" in item and series.invert_if_negative != item["invert_if_negative"]:
             errors.append("series negative fill")
+        if "point_colors" in item and len(series.points) != len(item["point_colors"]):
+            errors.append("point color count")
+            continue
+        if "point_colors" not in item and "invert_if_negative" not in item:
+            continue
         for index, point in enumerate(series.points):
             if "point_colors" in item:
                 try:

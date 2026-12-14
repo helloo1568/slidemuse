@@ -28,9 +28,11 @@ def width_units(char):
     return .3
 
 
-def estimate_frame(frame, width, height):
+def estimate_frame(frame, width, height, *, cell=None):
     """Read explicit PPTX styles, including mixed runs and hard/soft breaks."""
     result = {'status': 'unverified', 'reason': '', 'method': 'conservative-character-estimate'}
+    if frame._txBody.find('.//{http://schemas.openxmlformats.org/officeDocument/2006/math}oMath') is not None:
+        return {**result, 'reason': 'Office Math equations require rendered review'}
     if not frame.text.strip():
         return {**result, 'status': 'empty', 'reason': 'No visible text'}
     body = frame._txBody.bodyPr
@@ -41,8 +43,9 @@ def estimate_frame(frame, width, height):
         return {**result, 'reason': 'Auto-fit or inherited auto-fit requires rendered review'}
     if frame.word_wrap is None:
         return {**result, 'reason': 'Inherited wrapping requires rendered review'}
-    width = (width - frame.margin_left - frame.margin_right) / EMU_PER_PT
-    height = (height - frame.margin_top - frame.margin_bottom) / EMU_PER_PT
+    margins = cell if cell is not None else frame
+    width = (width - margins.margin_left - margins.margin_right) / EMU_PER_PT
+    height = (height - margins.margin_top - margins.margin_bottom) / EMU_PER_PT
     result.update(available_width_pt=round(width, 3), available_height_pt=round(height, 3))
     if width <= 0 or height <= 0:
         return {**result, 'status': 'risk', 'reason': 'Text margins consume the available box'}
@@ -123,7 +126,7 @@ def inspect_shape(shape):
                 if cell.is_merge_origin:
                     item = {'status': 'unverified', 'reason': 'Merged cells require rendered review'}
                 else:
-                    item = estimate_frame(cell.text_frame, shape.table.columns[c].width, row.height)
+                    item = estimate_frame(cell.text_frame, shape.table.columns[c].width, row.height, cell=cell)
                 findings.append({'element_id': shape.name.split(' | ', 1)[0], 'cell': [r + 1, c + 1], **item})
     for item in findings:
         if shape.rotation:
