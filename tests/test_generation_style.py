@@ -223,3 +223,117 @@ def test_page_spec_generation_follows_approved_english_copy(tmp_path):
     prompt = read(deck / "prompts/slide_01.json")["prompt"]
     assert '"language": "Follow the language of the approved on-slide copy."' in prompt
     assert "Train farm advisers." in prompt
+
+
+@pytest.mark.parametrize("workers,backend,label", [(1, "builtin", "built-in image tool"), (2, "api", "scripts/image_gen.py")])
+def test_default_worker_modes(tmp_path, workers, backend, label):
+    path = selected_spec(tmp_path, count=2)
+    options = [] if workers == 1 else ["--workers", workers, "--backend", backend]
+    result = invoke("--offline", "start", path, *options)
+    assert result.returncode == 0, result.stderr
+    assert json.loads(result.stdout)["engine"] == "codex-ppt"
+    deck = tmp_path / "image-deck"
+    jobs = read(deck / "slide_jobs.json")
+    assert jobs["max_concurrent_slides"] == workers
+    assert read(deck / jobs["slides"][0]["job"])["expected_backend"] == label
+    dispatch(deck)
+    second = invoke("--offline", "dispatch", deck, "--slide", 2, "--agent-id", "another")
+    assert (second.returncode == 0) == (workers == 2)
+    before = read(deck / "slide_jobs.json")
+    assert invoke("--offline", "start", path).returncode != 0
+    assert read(deck / "slide_jobs.json") == before
+
+
+def specified_spec(tmp_path):
+    path = selected_spec(tmp_path, count=2)
+    spec = read(path)
+    style = spec["style"]
+    style.pop("generation_reference")
+    style.pop("option")
+    style.update(decision="specified", choice=tmp_path.name, authorization=f"Use {tmp_path.name}")
+    style["tokens"].pop("reference_images")
+    write(path, spec)
+    return path
+
+
+def test_specified_style_reaches_all_pages_without_previews(tmp_path):
+    path = specified_spec(tmp_path)
+    result = invoke("--offline", "start", path)
+    assert result.returncode == 0, result.stderr
+    deck = tmp_path / "image-deck"
+    for slide in read(deck / "slide_jobs.json")["slides"]:
+        job = read(deck / slide["job"])
+        assert not job["input_images"] and not job["requires_context_images"]
+        style = read(path)["style"]
+        assert style["choice"] in job["prompt"] and style["visual_spec"] in job["prompt"]
+        assert all(color in job["prompt"] for color in style["tokens"]["palette"].values())
+        assert "user-specified Global Style" in job["prompt"]
+        assert "OLD SIX-PAGE" not in job["prompt"]
+
+
+@pytest.mark.parametrize("problem", ["option", "reference", "tokens", "authorization", "content"])
+def test_specified_style_preserves_workflow_checks(tmp_path, problem):
+    path = specified_spec(tmp_path)
+    spec = read(path)
+    style = spec["style"]
+    if problem == "option":
+        style["option"] = 2
+    elif problem == "reference":
+        style["tokens"]["reference_images"] = ["selected-overview.png"]
+    elif problem == "tokens":
+        style.pop("tokens")
+    elif problem == "authorization":
+        style["authorization"] = " "
+    else:
+        spec["workflow"]["approved_content_version"] = "old"
+    write(path, spec)
+    with pytest.raises(ValueError):
+        from_page_spec(path)
+    assert not (tmp_path / "image-deck").exists()
+
+
+def test_uploaded_template_is_bound_to_every_job(tmp_path):
+    path = selected_spec(tmp_path, count=2)
+    spec = read(path)
+    style = spec["style"]
+    style.pop("generation_reference")
+    style.pop("option")
+    style.update(decision="locked-reference", choice="Uploaded example slide")
+    style["tokens"]["reference_images"] = ["single-page-reference.png"]
+    write(path, spec)
+    result = invoke("--offline", "start", path)
+    assert result.returncode == 0, result.stderr
+    deck = tmp_path / "image-deck"
+    expected = hashlib.sha256((tmp_path / "single-page-reference.png").read_bytes()).hexdigest()
+    for slide in read(deck / "slide_jobs.json")["slides"]:
+        job = read(deck / slide["job"])
+        assert job["style_reference"]["sha256"] == expected
+        assert job["requires_context_images"] and job["input_images"]
+
+
+def test_default_assembly_exports_verified_spec(tmp_path):
+    from validate_page_spec import load_page_spec
+    path = selected_spec(tmp_path)
+    original = path.read_bytes()
+    deck = tmp_path / "image-deck"
+    result = invoke("--offline", "start", path)
+    assert result.returncode == 0, result.stderr
+    dispatch(deck)
+    source = tmp_path / "synthetic-output.png"
+    write_slide_image(source)
+    result = record(deck, source)
+    assert result.returncode == 0, result.stderr
+    fill_review(deck)
+    path.write_bytes(original + b" ")
+    assert invoke("--offline", "assemble", tmp_path, "image-deck.pptx").returncode != 0
+    path.write_bytes(original)
+    result = invoke("--offline", "assemble", tmp_path, "image-deck.pptx")
+    assert result.returncode == 0, result.stderr
+    assert path.read_bytes() == original
+    derived = tmp_path / "image-deck.pages.json"
+    spec, _ = load_page_spec(derived, require_images=True, strict=True, content=True)
+    assert spec["slides"][0]["image_file"] == "image-deck/origin_image/slide_01.png"
+    spec["title"] = "changed"
+    write(derived, spec)
+    with pytest.raises(ValueError, match="differs"):
+        load_page_spec(derived, require_images=True, strict=True, content=True)

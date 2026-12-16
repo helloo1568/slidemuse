@@ -24,7 +24,7 @@ COMMANDS = {
     "audit": ("scripts/audit_editability.py", (), "Audit native PPTX objects"),
     "review": ("scripts/review_panel.py", (), "Export a review panel or import its records"),
     "rebuild": ("scripts/editable_backend.py", (), "Complete image-to-editable backend; see references/editable-backend.md"),
-    "generate": ("scripts/generate_backend.py", (), "Complete image-generation backend; see references/generate-backend.md"),
+    "generate": ("scripts/generate_backend.py", (), "Default slide production: generate start <page-spec>; see references/generate-backend.md"),
 }
 
 

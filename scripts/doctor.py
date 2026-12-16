@@ -16,7 +16,7 @@ sys.dont_write_bytecode = True
 from runtime_environment import renderer_environment
 
 ROOT = Path(__file__).resolve().parents[1]
-MODULES = {"Pillow": "PIL.Image", "python-pptx": "pptx", "jsonschema": "jsonschema"}
+MODULES = {"Pillow": "PIL.Image", "python-pptx": "pptx", "jsonschema": "jsonschema", "filelock": "filelock"}
 
 
 def display_command(arguments) -> str:

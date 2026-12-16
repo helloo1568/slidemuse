@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import contextlib
 import hashlib
 import importlib.util
 import json
@@ -40,7 +41,7 @@ FYAI_DEFAULT_MODEL = "gpt-image-2.6-sunburst"
 COMPATIBLE_API_DEFAULT_MODEL = "gpt-image-2.6"
 
 
-def prepare(argv, script, env):
+def prepare(argv, script, env, *, production=False):
     from generation_delivery import (
         from_page_spec,
         prepare_spec,
@@ -66,6 +67,9 @@ def prepare(argv, script, env):
     if args.out_dir is None:
         raise ValueError("--out-dir is required")
     spec = from_page_spec(args.page_spec.resolve()) if args.page_spec else read_json(args.spec)
+    spec.pop("production_source", None)
+    if production:
+        spec["production_source"] = args.page_spec.name
     spec = prepare_spec(spec)
     source_path = (args.page_spec or args.spec).resolve()
     def resolve_images(value):
@@ -103,6 +107,56 @@ def prepare(argv, script, env):
     return result
 
 
+def start(argv, *, root):
+    """Choose one production workspace from the approved Page Spec, independent of client."""
+    from page_production import execute, workspace
+    from validate_page_spec import load_page_spec
+
+    parser = argparse.ArgumentParser(description="Prepare Codex PPT jobs without contacting an image service.")
+    parser.add_argument("page_spec", type=Path)
+    parser.add_argument("--workers", type=int, default=1, help="Actual available slide workers (default: one host)")
+    parser.add_argument("--backend", choices=("builtin", "api"), default="builtin")
+    parser.add_argument("--local-composition", action="store_true", help="Use Page Spec for authorized pixel corrections")
+    args = parser.parse_args(argv)
+    if args.workers < 1:
+        parser.error("--workers must be positive")
+    path = args.page_spec.resolve()
+    spec, _ = load_page_spec(path, strict=True, content=True)
+    deck = path.parent / "image-deck"
+    if deck.resolve() != deck:
+        raise ValueError("Generation directory must not redirect to another location")
+    if (deck / "slide_jobs.json").exists():
+        raise ValueError(f'Existing deck: resume with generate status "{deck}" --json or use a new workspace')
+    if (path.parent / "image-deck.pages.json").exists():
+        raise ValueError("Existing image-deck.pages.json: use a new workspace for a new deck")
+    reasons = []
+    if (workspace(path) / "state.json").exists():
+        reasons.append("existing-production")
+    if any(s.get("image_origin") or s["image_status"] != "pending" for s in spec["slides"]):
+        reasons.append("existing-images")
+    if any("preserve_asset" in e for s in spec["slides"] for e in s["elements"]):
+        reasons.append("protected-evidence")
+    if args.local_composition:
+        reasons.append("local-composition")
+    if reasons:
+        result = execute(path, "prepare")
+        print(json.dumps({"engine": "produce", "reasons": reasons, "state": result["state"]}))
+        return 0
+    if spec["style"].get("decision") == "locked-reference" and not spec["style"].get("tokens", {}).get("reference_images"):
+        raise ValueError("A locked template needs a single-page image in style.tokens.reference_images")
+    if importlib.util.find_spec("filelock") is None:
+        raise ValueError("Missing filelock: install requirements.txt in the SlideMuse environment")
+    backend = "built-in image tool" if args.backend == "builtin" else "scripts/image_gen.py"
+    with contextlib.redirect_stdout(sys.stderr):
+        code = prepare(["--page-spec", str(path), "--out-dir", str(deck),
+                        "--selected-backend", backend, "--max-concurrent-slides", str(args.workers)],
+                       root / VENDOR / SKILL / SCRIPTS["prepare"], {}, production=True)
+    if not code:
+        print(json.dumps({"engine": "codex-ppt", "deck": str(deck), "backend": backend,
+                          "workers": args.workers, "next": "generate status"}))
+    return code
+
+
 def command_prefix(root=ROOT):
     parts = [sys.executable, str(root / "slidemuse.py"), "generate"]
     if os.name == "nt":
@@ -122,8 +176,9 @@ def capabilities(root=ROOT, verify=False):
                     for name, module in MODULES.items()}
     result = {"backend": "codex-ppt", "upstream": provenance["repository"],
               "commit": provenance["commit"], "license": provenance["license"],
-              "commands": sorted([*SCRIPTS, "review", "retry"]), "features": FEATURES, "dependencies": dependencies,
+              "commands": sorted([*SCRIPTS, "start", "review", "retry"]), "features": FEATURES, "dependencies": dependencies,
               "dependencies_ready": all(dependencies.values()),
+              "core_ready": all(ok for name, ok in dependencies.items() if name != "openai"),
               "scope": "Availability only; the host agent generates slide images and no network provider is exercised."}
     if verify:
         mismatches = []
@@ -199,11 +254,14 @@ def image_runtime_python(env):
 def run_backend(argv, root=ROOT, offline=False):
     name = argv[0] if argv else ""
     if name in ("", "--help", "-h"):
-        print("SlideMuse generate: " + ", ".join([*sorted(SCRIPTS), "review", "retry", "capabilities", "fyai-setup"]))
+        print("SlideMuse generate: " + ", ".join(["start", *sorted(SCRIPTS), "review", "retry", "capabilities", "fyai-setup"]))
+        print("Default: start <page-spec.json> [--workers N] [--backend builtin|api]")
         print("prepare --spec <deck.json> OR --page-spec <approved.json> --out-dir <deck>; review <deck> [--init]")
         print("retry <deck> --slide ID --reason TEXT: requeue one blocked page and retain its previous attempt.")
         print("fyai-setup (--prompt-key | --api-key <key>) [--base-url URL] [--model NAME]: one-step API image backend setup.")
         return 0
+    if name == "start":
+        return start(argv[1:], root=root)
     if name == "review":
         from generation_delivery import REVIEW, review
         parser = argparse.ArgumentParser(description="Create or verify observations of actual generated pages; never auto-approve.")

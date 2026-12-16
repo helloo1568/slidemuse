@@ -25,6 +25,7 @@ python slidemuse.py doctor
 | `workbuddy setup project` / `workbuddy review project` / `workbuddy publish project` | `scripts/workbuddy_delivery.py` | 配置项目检查、生成审阅画面并发布已验收的 PPTX |
 | `validate page-spec.json --strict` | `scripts/validate_page_spec.py` | 验证规格 |
 | `style-reference page-spec.json --box x y w h --output styles/reference.png` | `scripts/style_reference.py` | 从所选图登记风格参考与来源绑定 |
+| `generate start page-spec.json` | `scripts/generate_backend.py` | 默认准备 Codex PPT 任务。单助手可直接运行，多助手按实际数量加 `--workers N`，已授权 API 加 `--backend api` |
 | `produce prepare page-spec.json` | `scripts/page_production.py` | [图片制作与恢复](../references/page-production.md)：宿主原图归档、精确证据合成、逐页审阅和坐标修改 |
 | `audit deck.pptx --scene scene.json` | `scripts/audit_editability.py` | 检查原生对象 |
 | `review task/job.json task-output` | `scripts/review_panel.py` | 生成审阅面板或导入记录 |

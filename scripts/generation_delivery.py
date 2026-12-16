@@ -61,6 +61,14 @@ def prepare_spec(spec):
                 or any(type(value) is not int or value <= 0 for value in canvas.values())):
             raise ValueError("Generation canvas requires positive integer width and height")
     policy = spec.get("content_policy")
+    baseline = (
+        "Follow the user-specified Global Style, including palette, typography, grid, spacing and image treatment. "
+        "Vary composition by slide role without changing the visual identity. "
+        if isinstance(spec.get("style"), dict) and spec["style"].get("decision") == "specified" else
+        "Use the current page and the selected single-page style baseline. Preserve its palette, typography hierarchy, "
+        "background texture, graphic language, whitespace and layout family. Additional calibrated samples cannot "
+        "replace that baseline. "
+    )
     for number, slide in enumerate(spec["slides"], 1):
         if not isinstance(slide, dict):
             raise TypeError("Generation slide must be an object")
@@ -79,9 +87,7 @@ def prepare_spec(spec):
                                   "required_visible_text": visible_text(slide, policy=policy)}
         slide["constraints"] = [*slide.get("constraints", []),
             ("Render ONE independent full-canvas slide, not thumbnails, preview grids or a contact sheet. "
-             "Use the current page and the selected single-page style baseline. Preserve its palette, typography hierarchy, "
-             "background texture, graphic language, whitespace and layout family. Additional calibrated samples cannot "
-             "replace that baseline. Do not copy old wording, data, other style options or multi-page grids. "
+             f"{baseline}Do not copy old wording, data, other style options or multi-page grids. "
              "Render every required_visible_text item exactly; keep evidence, explanation and boundaries visible. "
              "Use approved text and graphics to express semantic fields without adding redundant bullets. "
              "Review semantic coverage separately. Keep recorded sources and speaker_notes off the image. "
@@ -96,12 +102,13 @@ def from_page_spec(path):
     for slide in spec["slides"]:
         if any("preserve_asset" in e for e in slide["elements"]):
             raise ValueError("Protected evidence requires the Page Spec production pipeline: use slidemuse.py produce prepare; do not regenerate its pixels through generate")
+    source_hash = sha(path)
     result = {"deck_name": spec["title"], "goal": spec["title"],
               "language": "Follow the language of the approved on-slide copy.",
             "canvas": dict(spec["canvas"]),
             "selected_image_backend": "built-in image tool", "style": spec["style"],
             "content_version": spec["content_version"], "content_authorization": spec["content_authorization"],
-            "slides": [{**s, "number": s["page_number"], "local_context": {"page_spec_sha256": sha(path)}}
+            "slides": [{**s, "number": s["page_number"], "local_context": {"page_spec_sha256": source_hash}}
                        for s in spec["slides"]]}
     if "content_policy" in spec:
         result["content_policy"] = spec["content_policy"]
@@ -208,6 +215,8 @@ def prepared_contract_files(deck, spec, jobs, prepared_files):
                 **({"canvas": dict(spec["canvas"])} if "canvas" in spec else {}),
                 "speaker_notes_policy": "explicit-only", "generation_evidence_policy": "1.0",
                 "scope": "Declared content; evidence accuracy and readability require actual review."}
+    if "production_source" in spec:
+        contract["production_source"] = spec["production_source"]
     files = {CONTRACT: (json.dumps(contract, ensure_ascii=False, indent=2) + "\n").encode("utf-8")}
     if any("speaker_notes" in slide for slide in spec["slides"]):
         notes = "\n\n".join(f"## Slide {slide['number']}: {slide['title']}\n{slide.get('speaker_notes', '')}"
@@ -377,6 +386,41 @@ def review(deck, record, initialize=False, *, _locked=False):
             "scope": "Checks recorded content observations and any required style observations; does not OCR, authenticate evidence or automatically judge visual similarity."}
 
 
+def reviewed_spec(deck, contract, images):
+    """Project verified outputs into a sibling Page Spec without editing approved input."""
+    from validate_page_spec import validate_page_spec
+
+    source = inside(deck.parent, contract["production_source"])
+    if source.parent != deck.parent or source.name == "image-deck.pages.json":
+        raise ValueError("Invalid production source path")
+    raw = source.read_bytes()
+    spec = json.loads(raw.decode("utf-8-sig"))
+    source_hash = hashlib.sha256(raw).hexdigest()
+    if len(spec["slides"]) != len(images):
+        raise ValueError("Page Spec length changed")
+    for slide, page, image in zip(spec["slides"], contract["pages"], images):
+        content = page["content"]
+        original = content["local_context"]["original_context"]
+        if original["page_spec_sha256"] != source_hash or content["id"] != slide["id"]:
+            raise ValueError("Page Spec changed after generation started")
+        slide.update(image_status="approved", image_file=image.relative_to(deck.parent).as_posix())
+    validate_page_spec(spec, deck.parent, require_images=True, strict=True, content=True)
+    return spec
+
+
+def reviewed_generation_hashes(spec_path, spec):
+    deck = inside(spec_path.parent, "image-deck")
+    with generation_helpers()["preparation_lock"](deck):
+        if review(deck, deck / REVIEW, _locked=True)["status"] != "pass":
+            raise ValueError("Generation review is incomplete")
+        jobs = read_json(deck / "slide_jobs.json")
+        images = checked_images(deck, jobs)
+        if reviewed_spec(deck, read_json(deck / CONTRACT), images) != spec:
+            raise ValueError("Generated Page Spec differs from reviewed content")
+        return {s["id"]: job["result"]["final_image_sha256"]
+                for s, job in zip(spec["slides"], jobs["slides"])}
+
+
 def assemble(argv, vendor_script):
     parser = argparse.ArgumentParser(description="Assemble recorded, unchanged images; retain exact source media.")
     parser.add_argument("base_dir", type=Path)
@@ -429,6 +473,13 @@ def assemble(argv, vendor_script):
                 raise ValueError("Image embedding changed source media")
             if notes.get(i, ""):
                 slide.notes_slide.notes_text_frame.text = notes[i]
+        if "production_source" in contract:
+            projected = reviewed_spec(deck, contract, images)
+            output_spec = deck.parent / "image-deck.pages.json"
+            if output_spec.is_symlink() or (output_spec.exists() and read_json(output_spec) != projected):
+                raise ValueError("Preserve the previous image-deck.pages.json before exporting")
+            if not output_spec.exists():
+                write(output_spec, projected)
         target = deck / name
         fd, temporary = tempfile.mkstemp(dir=deck, suffix=".pptx")
         os.close(fd)

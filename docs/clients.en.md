@@ -4,6 +4,8 @@
 
 SlideMuse uses a standard `SKILL.md` and shared Python tools. The installer copies the complete runtime into the chosen client's skill directory, installs isolated dependencies, and validates it. The client discovers and invokes the skill.
 
+All clients use `generate start`. A single host can work through slides in order. Use `--workers N` for authorized parallel workers. The host supplies image generation or connects to an authorized API. Users can attach a PPTX, PDF or image and select a reference page.
+
 ## Choose a client
 
 Run the matching command from the cloned repository:

@@ -85,6 +85,13 @@ def validate_page_spec(
         _validate_workflow(spec)
 
     style = spec["style"]
+    if style["decision"] == "specified":
+        if not all(style.get(key, "").strip() for key in ("authorization", "choice", "visual_spec")):
+            raise ValueError("Specified style requires the user instruction, style name and visual specification")
+        if "tokens" not in style:
+            raise ValueError("Specified style requires complete visual tokens")
+        if "option" in style or "generation_reference" in style or style["tokens"].get("reference_images"):
+            raise ValueError("Specified text style cannot carry preview options or images; use locked-reference for a template")
     for index, reference in enumerate(style.get("tokens", {}).get("reference_images", [])):
         path = _relative_path(base, reference)
         if not path.is_file():

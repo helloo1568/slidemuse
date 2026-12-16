@@ -8,4 +8,5 @@ config.json
 work/
 output/
 outputs/
+/local-templates/
 dist/

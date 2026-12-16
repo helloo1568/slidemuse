@@ -973,3 +973,13 @@ def test_parallel_requests_wait_for_short_transaction_and_keep_both_pages(produc
     result = execute(path, "status")
     for sid in ("s01", "s02"):
         assert result["pages"][sid]["request_snapshot"]
+
+
+def test_default_keeps_protected_pixels_in_production(production):
+    from test_generate_backend import invoke
+    path, _ = production
+    result = invoke("--offline", "start", path)
+    assert result.returncode == 0, result.stderr
+    assert "protected-evidence" in json.loads(result.stdout)["reasons"]
+    assert (workspace(path) / "state.json").is_file()
+    assert not (path.parent / "image-deck").exists()

@@ -46,7 +46,7 @@
       "required": ["decision", "authorization", "visual_spec"],
       "properties": {
         "decision": {
-          "enum": ["selected", "locked-reference", "skipped", "delegated"]
+          "enum": ["selected", "specified", "locked-reference", "skipped", "delegated"]
         },
         "choice": {"type": "string"},
         "option": {"type": "integer", "minimum": 1, "maximum": 4},

@@ -1,24 +1,32 @@
 # 完整图片生成后端
 
-多页图片版制作需要逐页任务、子代理分派和状态登记时读取。统一入口为 `slidemuse.py generate`，不用另外安装名为 `codex-ppt` 的全局命令。
+新稿默认使用此流程，适用于单助手及多助手。统一入口为 `slidemuse.py generate`，不用另外安装名为 `codex-ppt` 的全局命令。
 
 上游为 `ningzimu/codex-ppt-skill`，完整安装用源码、文档、提示模板、12 套风格参考和测试随技能保留。[upstream.json](../vendor/codex-ppt/upstream.json)记录固定提交、原始文件哈希；[MIT 许可证](../vendor/codex-ppt/LICENSE)随包保留。上游 SKILL 是来源记录，当前任务仍以 SlideMuse 主入口、用户授权和宿主工具规则为准。SlideMuse 适配在 [upstream.json](../vendor/codex-ppt/upstream.json) 的 `patches` 中声明：风云AI默认使用 `gpt-image-2.6-sunburst`，其他兼容 API 不指定模型时仍使用 `gpt-image-2.6`，显式指定的模型优先。2.6 系列沿用 GPT Image 2 尺寸规则（最大边 3840px，支持 2K/4K）；xhigh/max 质量仍限 2.5 系列。原始上游哈希保留在 `files`，补丁哈希与理由记录在 `patches`，`capabilities --verify-source` 按补丁哈希校验。
 
 ## 安装和选择
 
 ```sh
-python install.py --client codex --with-generate
+python install.py --client codex
 python slidemuse.py generate capabilities --verify-source
 python slidemuse.py generate --help
 ```
 
-额外依赖装入本技能隔离环境。普通安装也保留完整源码；需要扩展运行能力时使用 `--with-generate`，或用技能解释器安装 `requirements-generate.txt`。`capabilities` 只检查可用性和来源，不读取凭证或测试外部服务。
+普通安装包含任务调度、审阅与组装依赖。`core_ready` 表示核心依赖就绪，`dependencies_ready` 还检查可选的 OpenAI SDK。需要在技能环境直接调用兼容 API 时使用 `--with-generate`，或用技能解释器安装 `requirements-generate.txt`。`capabilities` 只检查可用性和来源，不读取凭证或测试外部服务。
 
 通过 `fyai-setup` 或 `generate runtime bootstrap` 配置共享 API 环境后，`generate image` 自动使用同一 `CODEX_PPT_HOME/.venv` 解释器；没有共享环境时使用当前已安装生成依赖的解释器。配置诊断与实际调用不会各用一套依赖。
 
 API 配置按服务成组选择：`CODEX_PPT_HOME/.env`（默认 `~/.codex-ppt-skill/.env`）保存了 Key 或服务地址时，诊断和生图优先使用这套配置，不从宿主的 `OPENAI_*` 环境变量补入另一套凭证或地址。未保存服务配置时，仍可只用 `OPENAI_API_KEY`、`OPENAI_BASE_URL` 和 `CODEX_PPT_IMAGE_MODEL` 环境变量；只有模型的配置文件不改变服务选择。保存的 Key 未指定地址表示官方 API，保存的地址缺 Key 则需要补齐后才能调用。`runtime config` 更换已有服务地址（包括 `--clear-base-url` 切回官方 API）时，必须同时传入对应的 `--api-key`；只更新同一服务的 Key 或模型可单独设置。图片命令的显式 `--model` 仍用于本次请求。
 
-**一条任务只用一个事实源。** SlideMuse 主流程用 `page-spec.json` + `slides/NN-*.png` + `build_image_ppt.py`；本后端用已确认大纲 + `prompts/slide_NN.json` + `slide_jobs.json` + `origin_image/slide_NN.png` + `assemble_ppt.py`。任务格式不能互换；`prepare --page-spec` 负责将同一批准内容投影到生成格式，稳定 ID、文字和数据仍保留。S1–S5 的门禁、内容确认和视觉选型两套流程完全相同，本后端不放宽任何门禁，也不替代内容大纲的要点密度要求（见 [content-outline.md](content-outline.md)）。
+## 新稿默认入口
+
+在独立工作目录中保留获批的 `page-spec.json`。先完成内容确认和风格选型。运行 `python slidemuse.py generate start "<work>/page-spec.json"`，输出 JSON 的 `engine` 决定后续命令。准备阶段不发送图片请求。
+
+- `codex-ppt` 使用 `<work>/image-deck` 作为下文的任务目录。提示文件、任务状态和原图均在此目录。已有任务用 `generate status` 恢复，避免重复初始化。
+- 默认 1 个执行者。单助手用 `--agent-id host` 登记自己正在执行的任务，结果和阻塞沿用同一 ID。宿主允许并行且有实际可用的子代理时，启动加 `--workers N` 并登记各自真实 ID。调度命令只登记和限制并发，实际调用由宿主负责。先验收一张代表页，再展开其余页。
+- 默认内置工具，调用记录用 `built-in image tool`。已授权兼容 API 时启动加 `--backend api`，后端标签用 `scripts/image_gen.py`。逐页读取任务 JSON 的 prompt，按 input_images 顺序实际附图。缺少工具或附图能力时报告具体阻塞。
+- `produce` 用于受保护证据、已有图和旧任务。需精确局部合成时加 `--local-composition`。按[图片制作](page-production.md)继续。
+- 默认组装用 `generate assemble "<work>" image-deck.pptx`。输出 `image-deck/image-deck.pptx` 和 `image-deck.pages.json`，后者用于渲染对比和后续重建。保留原稿和整套审阅记录。下文 `prepare --spec` 仅用于已有独立生成规格。
 
 ## 能力覆盖
 
@@ -36,13 +44,13 @@ API 配置按服务成组选择：`CODEX_PPT_HOME/.env`（默认 `~/.codex-ppt-s
 
 ## 逐页任务、分派与登记
 
-按[风格预览](style-options.md)从选中六宫格实测裁出一张代表缩略页，登记为参考。`prepare --page-spec` 与主 `produce` 共用此基准，保留源图、派生图及哈希。每次独立调用只提供当前页和锁定视觉规范。有单页参考时实际附图。明确锁定的独立页面直接沿用。先核对一张正式代表页。实际独立分派后才记录 worker，同类失败连续两次时切换已授权且可用的方式，或登记阻塞。
+按[风格预览](style-options.md)从选中六宫格实测裁出一张代表缩略页，登记为参考。`prepare --page-spec` 与 `produce` 共用此基准，保留源图、派生图及哈希。每次独立调用只提供当前页和锁定视觉规范。有单页参考时实际附图。明确锁定的独立页面直接沿用。先核对一张正式代表页。实际开始执行或分派后才记录 worker，同类失败连续两次时切换已授权且可用的方式，或登记阻塞。
 
 用户已明确授权并配置兼容 API 后，可通过现有图像客户端发送独立单张请求（不隐式切换服务；`--offline` 禁止）：
 
 ```sh
-python slidemuse.py generate image generate --prompt-file "<request_snapshot 的实际路径>" --n 1 --no-augment --size 2560x1440 --out "<raw-page.png>"
-python slidemuse.py generate image edit --prompt-file "<request_snapshot 的实际路径>" --image "<request_reference 的实际路径>" --n 1 --no-augment --size 2560x1440 --out "<raw-page.png>"
+python slidemuse.py generate image generate --prompt-file "<prompts/slide_NN.json 的实际路径>" --n 1 --no-augment --size 2560x1440 --out "<raw-page.png>"
+python slidemuse.py generate image edit --prompt-file "<prompts/slide_NN.json 的实际路径>" --image "<input_images 中的实际路径>" --n 1 --no-augment --size 2560x1440 --out "<raw-page.png>"
 ```
 
 有视觉参考时使用 `edit` 并实际附图，纯文本任务用 `generate`。`input_images` 和 `style_reference` 指向要上传的图片。按后端能力设定尺寸和模型。服务无法接收参考图时，使用已授权且支持附图的方式，或报告限制。生成后逐页看图并登记结果。
@@ -62,8 +70,8 @@ python slidemuse.py generate assemble "<base_dir>" "<deck>.pptx"
 
 临时故障解决后，用 `generate retry "<work>" --slide 3 --reason "<实际恢复原因>"` 将该阻塞页重新排队，再按正常流程分派和登记结果。它不发起生图、不批准图片，也不重置其他页；正在执行或已完成的页不能用此命令重试。先前分派和 blocker 保留在该页的 `attempt_history`，实际提示文件快照保存在 `.generation-history/attempts/`。其他 worker 仍在执行时可重新排队，但后续 dispatch 继续遵守并发限额。
 
-- 每张成品图必须由**已确认的生图后端**产出，并写入 `sample_generation_method` 让子代理沿用同一路径；`result` 会拒绝把 Pillow、SVG、HTML/CSS、python-pptx 或手工拼图登记为成品图。
-- 只有真实 worker 才能 `dispatch`；`status` 的 `dispatchable_slides` 与 `dispatch_slots_available` 决定还能分派几页，慢不代表失联。
+- 每张成品图必须由**已确认的生图后端**产出。默认入口在任务中锁定 `expected_backend`，把代表页实际使用的方法记录在工作日志中并交给后续执行者。独立规格可通过 `sample_generation_method` 额外约束模型；`result` 会拒绝把 Pillow、SVG、HTML/CSS、python-pptx 或手工拼图登记为成品图。
+- 只有实际执行任务的宿主或子代理才能 `dispatch`；`status` 的 `dispatchable_slides` 与 `dispatch_slots_available` 决定还能分派几页，慢不代表失联。
 - 每页围绕批准内容写提示。标题、要点及结论直接呈现在页面上，普通内容页默认有 3–5 条支撑，例外见 [密度规则](content-density.md)。
 - 需要严格输入素材时，在 `required_images` 标记角色与保真要求，并在 S1 内容门禁处让用户核对素材图→页映射。
 - 按 `slide_jobs.json` 记录检查每页状态，全部验收后组装。
@@ -72,7 +80,7 @@ python slidemuse.py generate assemble "<base_dir>" "<deck>.pptx"
 
 样张方法明确指定 `model` 时，登记、审阅及组装均核对实际调用记录中的模型；不匹配或实际模型未暴露时拒绝。模型名只正规化已知的 `openai/gpt-image-*` 提供商前缀及 `/edit`、`/text-to-image` 后缀，不猜测不同版本等价。七字段记录不能证明生成模式、quality 或上下文处理细节；这些字段列入 `unverified_sample_method_fields`，不会仅凭后端名称相同就把整个 `sample_generation_method_matched` 设为 true，仍须按真实调用检查。
 
-`dispatch` 在状态锁内执行 `max_concurrency` 限额，重复登记同一活动任务不额外占位。API 生成在发出请求前检查预期输出文件是否冲突；返回空结果、数量不符、不可解码图片或与显式 `WIDTHxHEIGHT` 请求不一致的实际像素会失败，并保留原输出及其预览。`--size auto` 接受服务端选择的尺寸；需要放大或其他尺寸时应重新生成或明确调整已批准规格，不能把缩略图当作请求分辨率的成功结果。
+`dispatch` 在状态锁内执行 `max_concurrent_slides` 限额，重复登记同一活动任务不额外占位。API 生成在发出请求前检查预期输出文件是否冲突；返回空结果、数量不符、不可解码图片或与显式 `WIDTHxHEIGHT` 请求不一致的实际像素会失败，并保留原输出及其预览。`--size auto` 接受服务端选择的尺寸；需要放大或其他尺寸时应重新生成或明确调整已批准规格，不能把缩略图当作请求分辨率的成功结果。
 
 `--prompt-file` 可以指定任务目录内的自定义 worker 交接文件；分派分别记录实际交接文件和批准任务 JSON 的哈希，结果登记、审阅和组装均校验它们未变。调用记录的 `request_sha256` 始终对应批准的任务 JSON，不误用交接说明文件的哈希。
 

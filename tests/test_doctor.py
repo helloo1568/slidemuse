@@ -105,7 +105,7 @@ def test_doctor_is_read_only_and_runs_without_site_packages(tmp_path):
     assert report["schema_version"] == "1.0"
     assert report["skill_version"] != "unknown"
     failures = [c for c in report["checks"] if c["id"].startswith("dependency:")]
-    assert len(failures) == 3
+    assert {c["id"] for c in failures} == {"dependency:" + name for name in doctor.MODULES}
     assert all(c["status"] == "fail" and c["remedy"] for c in failures)
     assert before == {p.relative_to(skill): p.read_bytes() for p in skill.rglob("*") if p.is_file()}
 

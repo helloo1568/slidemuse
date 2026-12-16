@@ -360,3 +360,24 @@ def test_upgrade_preserves_a_junction_to_an_existing_install(tmp_path):
     assert (physical / "SKILL.md").read_bytes() == (ROOT / "SKILL.md").read_bytes()
     assert not list(junction.parent.glob(".slidemuse-backup-*"))
     assert not list(physical.parent.glob(".installed-backup-*"))
+
+
+@pytest.mark.parametrize("client", sorted(installer.CLIENT_DIRS))
+def test_installed_client_prepares_single_host_jobs(tmp_path, client):
+    import shutil
+
+    home = tmp_path / "home"
+    work = tmp_path / "external workspace"
+    work.mkdir()
+    target = home / installer.CLIENT_DIRS[client] / "slidemuse"
+    installer.install_skill(ROOT, target, client, "slidemuse", False, True)
+    assert not (target / "local-templates").exists()
+    assert "filelock" in (target / "requirements.txt").read_text(encoding="utf-8")
+    shutil.copyfile(target / "examples/page-spec.example.json", work / "page-spec.json")
+    result = subprocess.run([sys.executable, str(target / "slidemuse.py"), "generate", "--offline",
+                             "start", "page-spec.json"], cwd=work, capture_output=True, encoding="utf-8", check=False)
+    assert result.returncode == 0, result.stderr
+    assert json.loads(result.stdout)["engine"] == "codex-ppt"
+    jobs = json.loads((work / "image-deck/slide_jobs.json").read_text(encoding="utf-8"))
+    assert jobs["max_concurrent_slides"] == 1
+    assert jobs["selected_backend"] == "built-in image tool"

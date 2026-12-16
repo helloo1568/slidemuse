@@ -212,6 +212,12 @@ The host agent provides document reading, vision, image generation, and local fi
 
 ## From source to delivery
 
+Name a style to use it directly. SlideMuse keeps prior answers and offers four previews when the direction is open or you request comparisons.
+
+Attach a PPTX, PDF or screenshot and pick a reference slide. For example, “Use slide 3 for colors and layout, and use my new outline for the content.” You can also choose a slide from a preview.
+
+Codex PPT manages slide jobs, retries and assembly across clients. A single host can handle slides in sequence or delegate to available workers when allowed. Images come from the host tool or an authorized API.
+
 | Content & style | Image deck | Editable reconstruction (optional) |
 | :--- | :--- | :--- |
 | Draft each slide and compare four visual directions in 3×2 overviews | Generate, review, and assemble an image-based PPTX | Rebuild text, shapes, tables, and native editable charts where the source data is legible. Compare every rendered slide with its source before delivery. |

@@ -179,7 +179,7 @@ def generation_input(spec, slide):
     return {"instructions": (
         "Generate ONE independent full-canvas slide using the actual authorized image model. "
         "Never output a contact sheet, thumbnails, multiple slides, or a preview grid. "
-        "Use only this page packet and its explicitly selected visual style sample; ignore prior preview instructions. "
+        "Use this page packet and its locked visual rules. Follow a style sample only when attached. Ignore prior preview instructions. "
         "Attach the image in style_reference.reference_snapshot when present, never style_reference.source_snapshot. "
         "Preserve palette, typography hierarchy, materials and graphic language, not the reference composition. "
         "Adapt the design to this page's confirmed content; never copy old reference text or data, or an overview grid. "
@@ -565,6 +565,9 @@ def source_evidence(root, page, slide, raw, record):
 
 def approved_image_hashes(spec_path, spec):
     """Read-only export gate for current production and explicitly provided images."""
+    if spec_path.name == "image-deck.pages.json" and (spec_path.parent / "image-deck/slide_jobs.json").is_file():
+        from generation_delivery import reviewed_generation_hashes
+        return reviewed_generation_hashes(spec_path, spec)
     root = workspace(spec_path)
     managed = (root / "state.json").is_file()
     required = managed or spec.get("content_policy") == WORKFLOW_POLICY
