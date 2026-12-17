@@ -303,3 +303,66 @@ def test_native_art_and_curvature(tmp_path, direction):
     assert arc._element.xpath(".//a:prstTxWarp")[0].get("prst") == "textArch" + direction.title() + "Pour"
     assert side._element.xpath(".//a:camera")[0].get("prst") == "obliqueBottomRight"
     assert int(side._element.xpath(".//a:sp3d")[0].get("extrusionH")) == depth["depth_pt"] * 12700
+
+
+def test_variable_width_brush_requires_isolated_curved_ink():
+    from rebuild_rich import screen_rich
+
+    e = {"text": "BRUSH", "color": "#202020"}
+    pixels = np.full((120, 240, 3), 255, dtype=np.uint8)
+    pixels[15:65, 20:220] = 32
+    current = Image.fromarray(pixels)
+    for curved in (False, True):
+        reference = pixels.copy()
+        for x in range(20, 220):
+            y = 88 + (round(7*np.sin(x/20)) if curved else 0)
+            reference[y:y+5+x//80, x] = (220, 50, 40)
+        job = screen_rich(e, Image.fromarray(reference), current, 1.6, [])
+        strokes = [p["brush_stroke"] for p in (job or {}).get("variants", []) if "brush_stroke" in p]
+        assert bool(strokes) == curved
+    assert strokes[0]["color"] == "#DC3228"
+    assert 3 <= len(strokes[0]["points"]) <= 256
+    reference[:, 0] = (0, 255, 0)
+    assert screen_rich(e, Image.fromarray(reference), current, 1.6, []) is None
+
+
+def test_wave_envelope_and_native_bevel(tmp_path):
+    from build_editable_ppt import build_deck
+    from rebuild_rich import depth_variants, screen_rich
+
+    pixels = np.full((120, 240, 3), 255, dtype=np.uint8)
+    pixels[35:85, 45:195] = 32
+    reference = np.full_like(pixels, 255)
+    for x in range(240):
+        y = 21 + round(20*np.sin(x/38))
+        reference[y:y+78, x] = 32
+    e = {"id": "wave", "type": "text", "text": "RIPPLE", "color": "#202020",
+         "x": 30, "y": 20, "w": 600, "h": 120}
+    job = screen_rich(e, Image.fromarray(reference), Image.fromarray(pixels), 1.6, [])
+    patch = {"text_warp": "wave1", "wave_adjust": 20000}
+    assert patch in job["variants"]
+    ext = np.array([1, 105])
+    old = np.array([0, 100])
+    args = (ext, ext, old, old, np.array([42, 20, 40]), 1.66667)
+    assert all("bevel" not in v["text_depth"] for v in depth_variants(*args, False))
+    relief = list(depth_variants(*args, True))
+    assert len(relief) <= 8 and relief[0]["text_depth"]["bevel"] == "circle"
+    stroke = {"color": "#CC3311", "points": [[.1, .9], [.6, .85], [.95, .96], [.5, .93]]}
+    elements = [dict(e, **patch), dict(e, id="relief", y=160, **relief[0]),
+                dict(e, id="brush", y=300, brush_stroke=stroke)]
+    scene = {"version": "1.0", "canvas": {"width": 800, "height": 450},
+             "slides": [{"id": "cover", "elements": elements}]}
+    path = tmp_path / "scene.json"
+    write_json(path, scene)
+    build_deck(path, tmp_path / "out.pptx")
+    wave, depth, brush, ink = Presentation(tmp_path / "out.pptx").slides[0].shapes
+    assert wave.text == depth.text == brush.text == e["text"]
+    assert wave._element.xpath(".//a:prstTxWarp")[0].get("prst") == "textWave1"
+    assert wave._element.xpath(".//a:gd")[0].get("fmla") == "val 20000"
+    for tag in ("bevelT", "bevelB"):
+        assert depth._element.xpath(f".//a:{tag}")[0].get("prst") == "circle"
+    assert ink._element.xpath(".//a:custGeom/a:pathLst")
+    elements[0].update(text_arc="down")
+    write_json(path, scene)
+    with pytest.raises(ValueError, match="text_arc"):
+        build_deck(path, tmp_path / "invalid.pptx")

@@ -82,10 +82,21 @@ def styled_line(paragraph, line, offset, e):
 
 def word_art(frame, e):
     body = frame._txBody.bodyPr
-    if arc := e.get("text_arc"):
+    if "text_arc" in e or "text_warp" in e:
+        preset = e.get("text_warp") or ("arch" + e["text_arc"].title() + "Pour")
         warp = OxmlElement("a:prstTxWarp")
-        warp.set("prst", "textArch" + arc.title() + "Pour")
-        warp.append(OxmlElement("a:avLst"))
+        warp.set("prst", "text" + preset[0].upper() + preset[1:])
+        guides = OxmlElement("a:avLst")
+        if "wave_adjust" in e:
+            guide = OxmlElement("a:gd")
+            guide.set("name", "adj1")
+            guide.set("fmla", f"val {e['wave_adjust']}")
+            guides.append(guide)
+            phase = OxmlElement("a:gd")
+            phase.set("name", "adj2")
+            phase.set("fmla", "val 0")
+            guides.append(phase)
+        warp.append(guides)
         body.insert(0, warp)
     if depth := e.get("text_depth"):
         scene = OxmlElement("a:scene3d")
@@ -100,6 +111,14 @@ def word_art(frame, e):
         solid = OxmlElement("a:sp3d")
         solid.set("extrusionH", str(Pt(depth["depth_pt"])))
         solid.set("prstMaterial", "flat")
+        if style := depth.get("bevel"):
+            size = str(Pt(depth.get("bevel_pt", 3)))
+            for tag in ("a:bevelT", "a:bevelB"):
+                bevel = OxmlElement(tag)
+                bevel.set("prst", style)
+                bevel.set("w", size)
+                bevel.set("h", size)
+                solid.append(bevel)
         side = OxmlElement("a:extrusionClr")
         color = OxmlElement("a:srgbClr")
         color.set("val", depth["color"][1:])
@@ -119,7 +138,7 @@ def text_frame(frame, text, e):
     }[e.get("valign", "top")]
     for attr in ("margin_left", "margin_right", "margin_top", "margin_bottom"):
         setattr(frame, attr, Pt(e.get("margin", 0)))
-    if "text_arc" in e or "text_depth" in e:
+    if "text_arc" in e or "text_depth" in e or "text_warp" in e:
         word_art(frame, e)
     rich = any(k in e for k in ("spans", "text_outline", "text_gradient", "tracking_pt"))
     offset = 0
@@ -199,6 +218,15 @@ def add_element(shapes, e, base, sx, sy):
     elif kind == "text":
         shape = shapes.add_textbox(*box)
         text_frame(shape.text_frame, e["text"], e)
+        if stroke := e.get("brush_stroke"):
+            x, y, w, h = box
+            points = [(round(u*w), round(v*h)) for u, v in stroke["points"]]
+            path = shapes.build_freeform(*points[0])
+            path.add_line_segments(points[1:], close=True)
+            ink = path.convert_to_shape(x, y)
+            ink.name = e["id"] + " | brush stroke"
+            fill_and_line(ink, {"fill": stroke["color"]})
+            ink._element.spPr.append(OxmlElement("a:effectLst"))
     elif kind == "shape":
         shape = shapes.add_shape(SHAPE_TYPES[e["shape"]], *box)
         fill_and_line(shape, e)

@@ -50,6 +50,64 @@ def gradient(rgb, mask):
             yield {"text_gradient": {"start": hex_color(a), "end": hex_color(b), "angle": angle}}
 
 
+def warp_variants(e, x, y, ox, oy, shape):
+    # Envelope warps stretch the title to the box. Sample seven vertical
+    # sections to distinguish changes in baseline from changes in thickness.
+    h, w = shape
+    if (not 3 <= len(e["text"]) <= 48 or np.ptp(x) < .87*w or np.ptp(y) < .78*h
+            or np.ptp(y) < max(40, 1.25*np.ptp(oy)) or np.ptp(x) < .8*np.ptp(ox)):
+        return
+    bins = np.minimum(6, x*7//w)
+    bands = [y[bins == i] for i in range(7)]
+    if min(map(len, bands)) < 30:
+        return
+    edges = np.array([np.percentile(b, [2, 98]) for b in bands])
+    center = edges.mean(axis=1)
+    thickness = edges[:, 1]-edges[:, 0]
+    if np.ptp(center) > h*.10:
+        for preset in ("wave1", "wave2", "doubleWave1"):
+            yield {"text_warp": preset}
+            # Nonstandard wave height. Limit extra probes to visibly oscillating
+            # titles, leaving simple slants and plain text alone.
+            if np.ptp(center - np.linspace(center[0], center[-1], 7)) > .14*h:
+                for amplitude in (6250, 20000):
+                    yield {"text_warp": preset, "wave_adjust": amplitude}
+        for preset in ("curveUp", "curveDown", "slantUp", "slantDown"):
+            yield {"text_warp": preset}
+    if np.ptp(thickness) > h*.12:
+        for preset in ("inflate", "deflate", "deflateInflate", "fadeLeft", "fadeRight"):
+            yield {"text_warp": preset}
+
+
+def brush_variant(rgb, mask, old, ox, oy):
+    # Only trace a single continuous stroke separated from unchanged lettering.
+    top = oy.max()+3
+    if top >= len(mask) or np.count_nonzero(mask[:top] ^ old[:top]) > .03*len(ox):
+        return
+    ink = mask[top:]
+    cols = np.flatnonzero(ink.any(axis=0))
+    if (len(cols) < max(60, np.ptp(ox)*.45) or np.ptp(cols)+1 != len(cols)
+            or cols[0] < ox.min()-.2*np.ptp(ox) or cols[-1] > ox.max()+.2*np.ptp(ox)):
+        return
+    strand = ink[:, cols]
+    upper = strand.argmax(axis=0)
+    lower = len(ink)-strand[::-1].argmax(axis=0)
+    thickness = lower-upper
+    if (not np.array_equal(thickness, strand.sum(axis=0)) or np.median(thickness) < 2
+            or thickness.max() > .28*np.ptp(oy) or np.ptp(upper+lower) < 7
+            or np.max(np.abs(np.diff(upper+lower))) > 8):
+        return
+    colors = rgb[top:][ink]
+    color = np.median(colors, axis=0)
+    if np.mean(np.max(np.abs(colors-color), axis=1) < 16) < .60:
+        return
+    h, w = mask.shape
+    steps = np.linspace(0, len(cols)-1, min(125, len(cols)//4), dtype=int)
+    points = [[round(float(cols[i]+edge)/w, 6), round(float(top+row[i])/h, 6)]
+              for row, indices, edge in ((upper, steps, 0), (lower, steps[::-1], 1)) for i in indices]
+    return {"brush_stroke": {"color": hex_color(color), "points": points}}
+
+
 def arc_variant(e, x, y, ox, oy):
     # Compare both wings with the centre. A tilted line has opposite signs.
     if not (3 <= len(e["text"]) <= 48 and np.ptp(y) >= max(32, np.ptp(oy)*1.3)):
@@ -67,13 +125,13 @@ def arc_variant(e, x, y, ox, oy):
         yield {"text_arc": "up" if delta[0] > 0 else "down"}
 
 
-def depth_variants(x, y, ox, oy, accent, scale):
+def depth_variants(x, y, ox, oy, accent, scale, shaded):
     # A solid extrusion grows on two adjacent edges, unlike a centred stroke.
     left, right = int(ox.min()-x.min()), int(x.max()-ox.max())
     top, bottom = int(oy.min()-y.min()), int(y.max()-oy.max())
     dx, dy = right-left, bottom-top
     if (min(abs(dx), abs(dy)) < 2 or max(abs(dx), abs(dy)) > min(abs(dx), abs(dy))*2
-            or max(abs(min(left, right)), abs(min(top, bottom))) > 1):
+            or max(abs(min(left, right)), abs(min(top, bottom))) > (3 if shaded else 1)):
         return
     direction = ("Bottom" if dy > 0 else "Top") + ("Right" if dx > 0 else "Left")
     # PowerPoint oblique camera projects about .21 of the depth on each axis.
@@ -81,6 +139,17 @@ def depth_variants(x, y, ox, oy, accent, scale):
     # The flat material is still shaded by the light rig. Try inverse shading
     # and retain the sampled colour as a fallback for different renderers.
     corrected = hex_color(np.minimum(255, accent / .60))
+    if shaded:
+        # Bevels also shift the near edge inward. Bound the search to nearby
+        # combinations of front/back bevel width and extrusion thickness.
+        inset = max(0, -min(left, right), -min(top, bottom))
+        for width in ((1.5, 3) if not inset else (3, 5) if inset == 1 else (5, 7)):
+            depth = max(1, min(40, estimate-round(2*width)))
+            for style in ("circle", "angle", "softRound", "artDeco"):
+                yield {"text_depth": {"color": corrected, "depth_pt": max(1, depth-1), "direction": direction,
+                                      "bevel": style, "bevel_pt": width}}
+        if inset:
+            return
     for depth in (estimate, estimate-1, estimate+1):
         if 1 <= depth <= 40:
             for color in dict.fromkeys((corrected, hex_color(accent))):
@@ -106,7 +175,7 @@ def multiline(e, rgb, current, bg, scale, families, latin):
     for line, a, b in zip(lines, start, stop):
         candidates = []
         if np.count_nonzero(np.abs(rgb[a:b]-current[a:b]).max(axis=2) > 36) >= 60:
-            for patch in variants(dict(e, text=line), rgb[a:b], current[a:b], bg, scale, families, latin):
+            for patch in variants(dict(e, text=line), rgb[a:b], current[a:b], bg, scale, families, latin, title=False):
                 if "spans" in patch:
                     span = patch["spans"][0]
                     candidates.append(dict(span, start=offset+span["start"], end=offset+span["end"]))
@@ -121,7 +190,7 @@ def multiline(e, rgb, current, bg, scale, families, latin):
         return patches, [(a, b) for a, b, _ in choices], cuts
 
 
-def variants(e, rgb, current, bg, scale, families, latin):
+def variants(e, rgb, current, bg, scale, families, latin, *, title=True):
     fill = np.array(ImageColor.getrgb(e.get("color", "#172B4D")))
     mask = np.max(np.abs(rgb - bg), axis=2) > 38
     old = np.max(np.abs(current - bg), axis=2) > 38
@@ -129,7 +198,12 @@ def variants(e, rgb, current, bg, scale, families, latin):
     oy, ox = np.nonzero(old)
     if min(len(x), len(ox)) < 90 or min(np.ptp(x), np.ptp(ox)) < 20:
         return
-    yield from arc_variant(e, x, y, ox, oy)
+    if title:
+        if y.max() > oy.max()+5 and (stroke := brush_variant(rgb, mask, old, ox, oy)):
+            yield stroke
+            return
+        yield from warp_variants(e, x, y, ox, oy, mask.shape)
+        yield from arc_variant(e, x, y, ox, oy)
     width, prev = int(np.ptp(x)), int(np.ptp(ox))
     if (abs(width-prev) > max(8, prev*.04) and abs(int(np.ptp(y))-int(np.ptp(oy))) <= 2
             and abs(len(x)/len(ox)-1) < .14):
@@ -182,7 +256,16 @@ def variants(e, rgb, current, bg, scale, families, latin):
     ax, ay = x[active], y[active]
     if np.ptp(ax) >= width*.82:
         if (np.abs(pixels-fill).max(axis=1) < 10).mean() > .10:
-            yield from depth_variants(x, y, ox, oy, accent, scale)
+            if title:
+                # Interior highlights and midtones beyond flat fill/side colours.
+                inset = old[1:-1, 1:-1] & old[1:-1, :-2] & old[1:-1, 2:] & old[:-2, 1:-1] & old[2:, 1:-1]
+                core = rgb[1:-1, 1:-1][inset]
+                shaded = ((np.abs(core-fill).max(axis=1) > 9) & (np.abs(core-accent).max(axis=1) > 20)
+                          & (np.abs(core-bg).max(axis=1) > 30)).sum() > .08*len(core)
+                depth = list(depth_variants(x, y, ox, oy, accent, scale, shaded))
+                yield from depth
+                if depth and shaded:
+                    return
             for size in (.5, 1, 1.5, 2, 3):
                 yield {"text_outline": {"color": hex_color(accent), "width_pt": size}}
         return
@@ -216,6 +299,22 @@ def screen_rich(e, reference, rendered, scale, families, latin=()):
     rim = np.concatenate((rgb[0], rgb[-1], rgb[:, 0], rgb[:, -1]))
     bg = np.median(rim, axis=0).astype(int)
     if np.count_nonzero(np.abs(rim-bg).max(axis=1) > 12) > .04*len(rim):
+        # A full-box warp touches the edges. Permit only antialiased blends
+        # of the expected ink and a stable background, never textured borders.
+        vector = np.array(ImageColor.getrgb(e.get("color", "#172B4D"))) - bg
+        amount = np.clip((rim-bg) @ vector / max(1, vector @ vector), 0, 1)
+        if ("\n" in e["text"] or np.max(np.abs(rim-bg-amount[:, None]*vector)) > 12
+                or np.mean(amount < .05) < .55):
+            return
+        mask = np.max(np.abs(rgb-bg), axis=2) > 38
+        old = np.max(np.abs(current-bg), axis=2) > 38
+        y, x = np.nonzero(mask)
+        oy, ox = np.nonzero(old)
+        if min(len(x), len(ox)) < 90:
+            return
+        patches = list(warp_variants(e, x, y, ox, oy, mask.shape))
+        if patches:
+            return {"ref": rgb, "background": hex_color(bg), "error": int(diff.sum()), "variants": patches}
         return
     if "\n" in e["text"]:
         result = multiline(e, rgb, current, bg, scale, families, latin)

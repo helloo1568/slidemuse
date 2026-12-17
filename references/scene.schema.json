@@ -201,6 +201,26 @@
                 }
               }
             },
+            "wave_adjust": {"type": "integer", "minimum": 0, "maximum": 20000},
+            "text_warp": {
+              "enum": ["wave1", "wave2", "doubleWave1", "inflate", "deflate", "deflateInflate",
+                       "curveUp", "curveDown", "slantUp", "slantDown", "fadeLeft", "fadeRight"]
+            },
+            "brush_stroke": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["color", "points"],
+              "properties": {
+                "color": {"$ref": "#/$defs/color"},
+                "points": {
+                  "type": "array", "minItems": 3, "maxItems": 256,
+                  "items": {
+                    "type": "array", "minItems": 2, "maxItems": 2,
+                    "items": {"type": "number", "minimum": 0, "maximum": 1}
+                  }
+                }
+              }
+            },
             "text_arc": {
               "enum": ["up", "down"]
             },
@@ -210,6 +230,8 @@
               "required": ["color", "depth_pt", "direction"],
               "properties": {
                 "color": {"$ref": "#/$defs/color"},
+                "bevel": {"enum": ["circle", "angle", "softRound", "artDeco"]},
+                "bevel_pt": {"type": "number", "exclusiveMinimum": 0, "maximum": 20},
                 "depth_pt": {"type": "number", "exclusiveMinimum": 0, "maximum": 40},
                 "direction": {"enum": ["BottomRight", "BottomLeft", "TopRight", "TopLeft"]}
               }

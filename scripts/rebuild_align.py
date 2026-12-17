@@ -15,6 +15,8 @@ from PIL import Image, ImageChops, ImageOps
 from render_deck import build_review, reference_files, render_selected, sha256
 from scene import asset_path, load_scene, walk
 
+ART_EFFECTS = {"text_gradient", "text_outline", "text_arc", "text_warp", "text_depth"}
+
 
 def translation(reference, rendered):
     """Correlate stroke profiles. Ignore flat, weak or ambiguous matches."""
@@ -95,7 +97,7 @@ def proposals(slide, canvas, source, render, jobs=None, fonts=None):
         offset = translation(reference[area], rendered[area])
         if jobs is not None and w == 1600 and (not offset or offset[2] > .25):
             from rebuild_typography import screen, script
-            protected = any(key in e for key in ("spans", "text_arc", "text_depth", "text_outline", "text_gradient", "tracking_pt"))
+            protected = not ART_EFFECTS.isdisjoint(e) or any(k in e for k in ("spans", "brush_stroke", "tracking_pt"))
             families = (fonts or {}).get(script(e["text"]), ())
             job = None
             if not protected and min(end-left, bottom_px-top) >= 12:
@@ -169,7 +171,7 @@ def improves(source, before, after, moves):
         changed[area] = False
     # Office may switch page rasterization when adding WordArt.
     # Outside the edited boxes, allow only pixels restored exactly to the source.
-    if changed.any() and any({"text_gradient", "text_outline", "text_arc", "text_depth"} & m.get("style", {}).keys() for m in moves):
+    if changed.any() and any(not ART_EFFECTS.isdisjoint(m.get("style", {})) for m in moves):
         changed &= new.any(axis=2)
     return (not changed.any() and new.sum() < old.sum()
             and all(a > 0 and b <= .90 * a for a, b in (m["absolute_error"] for m in moves)))

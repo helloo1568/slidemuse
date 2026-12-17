@@ -90,6 +90,10 @@ def validate_scene(scene: dict, base: Path) -> list[str]:
                 raise ValueError(f"Duplicate element id: {label}")
             ids.add(e["id"])
             kind = e["type"]
+            if kind == "text" and "wave_adjust" in e and e.get("text_warp") not in ("wave1", "wave2", "doubleWave1"):
+                raise ValueError(f"{label}: wave_adjust requires a wave preset")
+            if kind == "text" and "text_warp" in e and "text_arc" in e:
+                raise ValueError(f"{label}: choose either text_arc or text_warp")
             if kind == "text" and e.get("spans"):
                 end = 0
                 for span in e["spans"]:
