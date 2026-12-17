@@ -112,7 +112,7 @@ python "<skill-dir>/slidemuse.py" render "<work>/image-deck/image-deck.pptx" "<w
 
 还原时沿用原图的视觉主次。直接还原图片、表格密集或文字框漏检时，若已安装本地识别，按[重建后端](references/editable-backend.md)使用 `rebuild local-hints` 补测需要的页。核对原图和已批准文稿，保留原始措辞、符号、单位与留白。检查实际渲染的差异框及整页。
 
-走 Scene 路径时，按[背景与分层](references/reconstruction.md)优先复用对齐的干净底图。只有一张原图且已安装本地识别时，可用 `rebuild layers --auto` 提取文字和单色图形候选并估算背景。检查去掉前景的背景，再移动对象或改字复查残影和边缘。复杂遮挡、受保护素材和未对齐的底图按各自来源规则处理。
+走 Scene 路径时，按[背景与分层](references/reconstruction.md)优先复用对齐的干净底图。只有一张原图且已安装本地识别时，可用 `rebuild layers --auto` 提取文字和配图候选并估算背景。已配置人像模型时自动按需筛选，核对 `portrait` 候选与原图层后再替换，避免人物重复。检查去掉前景的背景，再移动对象或改字复查残影和边缘。复杂遮挡、受保护素材和未对齐的底图按各自来源规则处理。
 
 文字、简单形状、表格和有可靠数据的图表用原生对象。照片、人物及复杂插画用可独立移动的图片。清除背景上已转为原生对象的文字和已拆主体，保留纯净背景。整页原图用于对照。合并单元格和不等行高见[表格适配](references/upstream-editable.md)。
 

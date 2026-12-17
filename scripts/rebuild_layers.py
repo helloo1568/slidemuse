@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
 import tempfile
 from io import BytesIO
@@ -155,11 +156,14 @@ def main(argv):
     parser.add_argument("spec", type=Path, help="Layer specification, or a single slide image with --auto")
     parser.add_argument("output", type=Path)
     parser.add_argument("--auto", action="store_true", help="Propose layers and repair a single slide locally")
+    parser.add_argument("--portrait-models", type=Path, help="Local YuNet and MODNet directory for --auto")
     args = parser.parse_args(argv)
+    if args.portrait_models and not args.auto:
+        parser.error("--portrait-models requires --auto")
     try:
         if args.auto:
             from auto_layers import auto_layers
-            result = auto_layers(args.spec, args.output)
+            result = auto_layers(args.spec, args.output, args.portrait_models or os.getenv("SLIDEMUSE_PORTRAIT_MODELS"))
         else:
             result = split_layers(args.spec, args.output)
     except ImportError as exc:

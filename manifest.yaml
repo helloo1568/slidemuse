@@ -214,6 +214,7 @@ files:
   - scripts/local_ocr.py
   - scripts/rebuild_layers.py
   - scripts/auto_layers.py
+  - scripts/portrait_layers.py
   - scripts/rebuild_visual_review.py
   - requirements-editable.txt
   - requirements-local-ocr.txt

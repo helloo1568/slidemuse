@@ -72,6 +72,21 @@ python slidemuse.py rebuild --offline layers --auto sources/page.png assets/page
 3. 对照原图检查 `background.png`。`repair-mask.png` 中白色标记尝试补全的位置。按区域记录的 `smooth` 表示拟合平滑背景，`inpaint` 表示邻域补色并检查直线延续，`radial-inpaint` 表示利用可见圆弧补全同心纹理。所有推断区域都要核验。
 4. 对照 `unresolved` 检查未能确认的文字或图形。`inspect-art-overlap` 表示多色配图与识别框或分隔符重叠，已跳过整件提取并阻止单色拆分。另行检查已识别的文本框和底图。它不是漏检清单，仍须看整页。没有把握分离任何对象时不输出背景。未能分离的照片和渐变主体、发丝、异形阴影、复杂遮挡或图文混合区域需另用原件、精确遮罩或经核验的图像工具处理。禁止把未处理的前景遗留在背景层上。
 
+### 可选人像分割
+
+仅在需要单独移动人物时启用。沿用 `--with-local-ocr` 环境。在项目根目录显式安装一次模型，第二条命令可离线运行。
+
+```sh
+python scripts/portrait_layers.py --install ./portrait-models
+python slidemuse.py rebuild --offline layers --auto sources/page.png assets/page-01 --portrait-models ./portrait-models
+```
+
+也可将 `SLIDEMUSE_PORTRAIT_MODELS` 设为模型目录，命令行路径优先。不要提交权重。安装器只下载固定版本的 [YuNet](https://github.com/opencv/opencv_zoo/tree/48b10fa505aeb51fbd127fc60a5c660040e823b7/models/face_detection_yunet) 和 [MODNet ONNX](https://huggingface.co/Xenova/modnet/tree/fa2fa546052fba4c08921230a26cc69a333fca12)，共约 25 MiB，按各自许可使用。安装和读取均核验文件大小与 SHA-256。图片不会上传。转换时缺失或校验失败会记录 `model-unavailable`，保留常规分层结果，不自动安装。
+
+未指定目录时完全跳过。指定后先在缩略图上排除文字并检查纹理。简单页面不读模型。纹理丰富时由 YuNet 筛选人脸，仅发现一个够大、置信度够高的人脸时才运行 MODNet。小头像、背影或低对比照片可能漏检。检查 `layers.json` 中的 `portrait.status`。多人、遮挡文字和可疑遮罩会标记复核，不自动拆分。
+
+当状态为 `candidate` 时，检查 `portrait.png` 的头发、手和随身物品，以及全页灰度透明度图 `portrait-mask.png`。候选的 Scene 定位在 `portrait.element`，不会重复加入 `elements`。原照片位于独立图层时，可在确认去掉照片背景符合需求后用候选替换 `source_layer`。如须保留原场景，先取得或核验人物背后的干净底图，再加入人像。不要把候选叠在仍含原人物的照片上。
+
 ### 有干净底图或明确区域
 
 优先复用已有的干净背景，例如本次生成文字之前保存的底图。对齐的原始底图最可靠。只有一张平面图时，检查每个对象周围的背景。纯色、平滑渐变可以用边缘颜色估算。复杂插画、纹理、网格、阴影或相互遮挡的对象需要单独素材或经过核验的补全底图。需要补全时按宿主图像编辑规则处理，保持原构图和尺寸，记录推断补全的区域。不要为了执行此命令要求用户另交一份底图。

@@ -270,7 +270,7 @@ def estimate(region, ink):
     return backdrop.astype(np.uint8), pixels, alpha, ink.astype(np.uint8), method
 
 
-def decompose(image, lines, stage):
+def decompose(image, lines, stage, portrait_models=None):
     rgb = np.asarray(image)
     h, w = rgb.shape[:2]
     background = rgb.copy()
@@ -353,13 +353,17 @@ def decompose(image, lines, stage):
         elements.clear()
         skipped.append({"reason": "no-confident-layers", "box_px": [0, 0, w, h]})
     Image.fromarray(repaired.astype(np.uint8) * 255).save(stage / "repair-mask.png")
-    return {"review_required": True, "background_method": "single-image-estimate",
+    report = {"review_required": True, "background_method": "single-image-estimate",
             "source_size": [w, h], "elements": elements, "regions": regions,
             "text_candidates": candidates, "table_candidates": grid_candidates(candidates),
             "unresolved": skipped, "repair_mask": "repair-mask.png"}
+    if portrait_models:
+        from portrait_layers import propose
+        report["portrait"] = propose(rgb, lines, report, stage, Path(portrait_models))
+    return report
 
 
-def auto_layers(path: Path, output: Path):
+def auto_layers(path: Path, output: Path, portrait_models=None):
     if output.exists() or output.is_symlink():
         raise ValueError("Choose a new layer output directory")
     source, digest = read_image(path.parent, path.name)
@@ -369,7 +373,7 @@ def auto_layers(path: Path, output: Path):
     with tempfile.TemporaryDirectory(dir=output.parent) as tmp:
         stage = Path(tmp) / "layers"
         stage.mkdir()
-        report = decompose(source, lines, stage)
+        report = decompose(source, lines, stage, portrait_models)
         report["source_sha256"] = digest
         report["sha256"] = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in stage.glob("*.png")}
         write_json(stage / "layers.json", report)

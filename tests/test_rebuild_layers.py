@@ -258,3 +258,60 @@ def test_overlapping_text_flags_composite_and_blocks_flat_fragments(tmp_path):
     assert any(item["reason"] == "inspect-art-overlap" for item in report["unresolved"])
     assert not report["elements"]
     assert not np.asarray(Image.open(tmp_path / "repair-mask.png")).any()
+
+
+def test_portrait_opt_in_simple_and_offline(tmp_path, monkeypatch):
+    import auto_layers
+    import portrait_layers as pl
+
+    monkeypatch.delenv("SLIDEMUSE_PORTRAIT_MODELS", raising=False)
+    monkeypatch.setattr(auto_layers, "load_engine", lambda detail: None)
+    monkeypatch.setattr(auto_layers, "recognize", lambda *args: [])
+    monkeypatch.setattr(pl, "model", lambda *args: pytest.fail("model loaded"))
+    monkeypatch.setattr(pl, "install", lambda *args: pytest.fail("download attempted"))
+    source = tmp_path / "page.png"
+    plain = np.full((360, 640, 3), 238, np.uint8)
+    plain[70:240, 150:330] = [40, 80, 90]
+    Image.fromarray(plain).save(source)
+    args = ["--offline", "layers", "--auto", str(source)]
+    assert main(args + [str(tmp_path / "basic")]) == 0
+    assert "portrait" not in read_json(tmp_path / "basic/layers.json")
+    assert main(args + [str(tmp_path / "opt"), "--portrait-models", str(tmp_path)]) == 0
+    report = read_json(tmp_path / "opt/layers.json")
+    assert report.pop("portrait") == {"status": "skip-simple"}
+    assert report == read_json(tmp_path / "basic/layers.json")
+
+
+def test_portrait_skips_without_face_and_rejects_bad_weights(tmp_path, monkeypatch):
+    import portrait_layers as pl
+
+    rgb = np.random.default_rng(10).integers(70, 160, (256, 256, 3), dtype=np.uint8)
+    monkeypatch.setattr(pl, "matte", lambda *args: pytest.fail("MODNet started"))
+    (tmp_path / "yunet.onnx").write_bytes(b"bad")
+    assert pl.propose(rgb, [], {}, tmp_path, tmp_path)["status"] == "model-unavailable"
+    monkeypatch.setattr(pl, "detect", lambda *args: [])
+    assert pl.propose(rgb, [], {}, tmp_path, tmp_path)["status"] == "skip-no-face"
+    monkeypatch.setattr(pl, "detect", lambda *args: [(40, 30, 50, 50)] * 2)
+    assert pl.propose(rgb, [], {}, tmp_path, tmp_path)["status"] == "review-group"
+
+
+def test_portrait_crop_alignment_and_overlap(tmp_path, monkeypatch):
+    import portrait_layers as pl
+
+    rgb = np.random.default_rng(31).integers(70, 160, (256, 256, 3), dtype=np.uint8)
+    monkeypatch.setattr(pl, "detect", lambda *args: [(100, 90, 50, 50)])
+    mask = np.zeros((150, 140), np.float32)
+    mask[16:135, 25:101] = 1
+    mask[16:135, 24] = .5
+    monkeypatch.setattr(pl, "matte", lambda *args: mask)
+    report = {"elements": [{"role": "asset", "id": "art-2", "x": 60, "y": 55, "w": 140, "h": 150}]}
+    line = {"ocr_box_px": [100, 80, 40, 25]}
+    assert pl.propose(rgb, [line], report, tmp_path, tmp_path)["status"] == "review-text-overlap"
+    assert not list(tmp_path.iterdir())
+    result = pl.propose(rgb, [], report, tmp_path, tmp_path)
+    assert result["source_layer"] == "art-2" and len(report["elements"]) == 1
+    assert [result["element"][k] for k in ("x", "y", "w", "h")] == [84, 71, 77, 119]
+    with Image.open(tmp_path / "portrait.png") as layer:
+        assert layer.getpixel((0, 0))[3] == 128
+    with Image.open(tmp_path / "portrait-mask.png") as full:
+        assert full.size == (256, 256) and full.getpixel((84, 71)) == 128
