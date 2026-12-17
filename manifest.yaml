@@ -212,12 +212,14 @@ files:
   - examples/merged-table.scene.json
   - scripts/editable_backend.py
   - scripts/local_ocr.py
+  - scripts/rebuild_layers.py
   - scripts/rebuild_visual_review.py
   - requirements-editable.txt
   - requirements-local-ocr.txt
   - references/editable-backend.md
   - tests/test_editable_backend.py
   - tests/test_local_ocr.py
+  - tests/test_rebuild_layers.py
   - tests/test_rebuild_input_integrity.py
   - tests/test_rebuild_visual_charts.py
   - vendor/image-to-editable/LICENSE

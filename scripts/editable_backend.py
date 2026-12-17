@@ -23,7 +23,7 @@ MODULES = {"PyMuPDF": "fitz", "Pillow": "PIL", "openai": "openai",
            "PyYAML": "yaml", "numpy": "numpy", "requests": "requests"}
 FEATURES = ["image-pdf-pptx-normalization", "speaker-notes", "offline-text-geometry", "targeted-offline-text-measurements",
             "registered-original-assets", "approved-native-content-validation",
-            "optional-paddle-ocr", "optional-local-rapidocr", "native-table-cell-styles-and-merges",
+            "optional-paddle-ocr", "optional-local-rapidocr", "local-layer-separation", "native-table-cell-styles-and-merges",
             "native-custom-paths-dashes-arrows", "background-strategy-and-clean-base-provenance",
             "transparent-and-chroma-asset-sheets", "whole-object-region-splitting",
             "latex-formula-assets", "image-import-and-provenance",
@@ -112,6 +112,8 @@ def page_prompt(argv, root=ROOT):
         "chosen provider. Do not recreate protected source evidence through image generation. "
         "Reuse supplied originals through the run owner's preserve-asset registration and its returned "
         "manifest provenance; never relabel page crops as user-provided or modify input registrations. "
+        "Inspect the background with foreground objects hidden. Check for duplicated text, halos, "
+        "lost texture and clipped details after moving a subject or shortening a title in a copy. "
         "Record visual_anchors using independently measured positions on source.png. Preserve the source's "
         "visual hierarchy, including the prominence of prose, illustrations and numbers. "
         "When the source contains a chart, use native charts for "
@@ -208,6 +210,9 @@ def main(argv=None):
     if argv[:1] == ["local-hints"]:
         from local_ocr import main as local_hints
         return local_hints(argv[1:])
+    if argv[:1] == ["layers"]:
+        from rebuild_layers import main as layers
+        return layers(argv[1:])
     if argv[:1] == ["preserve-asset"]:
         entry = ROOT / VENDOR / SKILL / "cli/editppt/runtime/original_assets.py"
         return subprocess.run([sys.executable, str(entry), *argv[1:]], check=False).returncode
