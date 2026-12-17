@@ -51,6 +51,56 @@ def graphic_boxes(rgb, reserved):
                 yield [x + u, y + v, bw, bh], color
 
 
+def isolated_art(rgb, protected):
+    """Find a single dense, multicolor cutout surrounded by a predictable surface."""
+    h, w = protected.shape
+    kernel = np.ones((3, 3), np.uint8)
+    edges = cv2.morphologyEx(rgb, cv2.MORPH_GRADIENT, kernel).max(axis=2)
+    contours, _ = cv2.findContours(cv2.morphologyEx((edges > 24).astype(np.uint8), cv2.MORPH_CLOSE, kernel),
+                                   cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    for contour in contours:
+        box = cv2.boundingRect(contour)
+        x, y, bw, bh = box
+        if min(bw, bh) < 24 or not .003 * h * w <= bw * bh <= .55 * h * w:
+            continue
+        if min(x, y, w - x - bw, h - y - bh) < 5 or cv2.contourArea(contour) < .35 * bw * bh:
+            continue
+        area = bounds(box, rgb.shape, pad=5)
+        if protected[area].any():
+            continue
+        crop = rgb[area]
+        rim = np.ones(crop.shape[:2], dtype=bool)
+        rim[3:-3, 3:-3] = False
+        surface = smooth_surface(crop, rim).astype(np.uint8)
+        diff = cv2.absdiff(crop, surface).max(axis=2)
+        if diff[rim].max() > 4:
+            continue
+        mask = diff > 5
+        # Reject groups of disconnected objects and unrelated pixels inside the crop.
+        count, labels, stats, _ = cv2.connectedComponentsWithStats(mask.astype(np.uint8))
+        if count < 2:
+            continue
+        largest = 1 + stats[1:, cv2.CC_STAT_AREA].argmax()
+        size = stats[largest, cv2.CC_STAT_AREA]
+        if size < .35 * bw * bh or size < .995 * mask.sum():
+            continue
+        mask = labels == largest
+        # Single-ink objects benefit from the more precise opacity fit below.
+        colors = crop[mask & (diff > 40)]
+        if len(colors) < .2 * size:
+            continue
+        lo, hi = np.percentile(colors, [10, 90], axis=0)
+        if (hi - lo).max() < 36:
+            continue
+        # A closed rectangular photo may contain highlights matching the slide.
+        # Keep them opaque only when all four sides and nearly all pixels agree.
+        left, top, width, height = stats[largest, :4]
+        inner = mask[top:top + height, left:left + width]
+        if inner.mean() >= .97 and inner[[0, -1]].all() and inner[:, [0, -1]].all():
+            inner[:] = True
+        yield area, surface, mask
+
+
 def gap_marks(rgb, candidates):
     """Keep isolated separators between aligned words, without guessing their meaning."""
     for first in candidates:
@@ -227,6 +277,25 @@ def decompose(image, lines, stage):
     for index, (box, ink) in enumerate(gap_marks(rgb, candidates), 1):
         if not reserved[bounds(box, rgb.shape)].any() and process(f"mark-{index}", box, ink=ink):
             reserved[bounds(box, rgb.shape)] = True
+    protected = reserved.copy()
+    for line in lines:
+        protected[bounds(line["ocr_box_px"], rgb.shape)] = True
+    for index, (area, patch, mask) in enumerate(isolated_art(rgb, protected), 1):
+        if reserved[area].any() or repaired[area].any():
+            continue
+        key = f"art-{index}"
+        x, y, width, height = cv2.boundingRect(mask.astype(np.uint8))
+        rect = [area[1].start + x, area[0].start + y, width, height]
+        layer = Image.fromarray(np.where(mask[..., None], rgb[area], 0))
+        layer.putalpha(Image.fromarray(mask.astype(np.uint8) * 255))
+        name = f"object-{key}.png"
+        layer.crop((x, y, x + width, y + height)).save(stage / name)
+        background[area][mask] = patch[mask]
+        repaired[area] |= mask
+        reserved[bounds(rect, rgb.shape)] = True
+        regions.append({"id": key, "source_box_px": rect, "method": "multicolor-mask", "kind": "object"})
+        elements.append({"id": key, "type": "image", "role": "asset", "path": name,
+                         "x": rect[0], "y": rect[1], "w": width, "h": height})
     for index, (box, ink) in enumerate(graphic_boxes(rgb, reserved), 1):
         key = f"graphic-{index}"
         if reserved[bounds(box, rgb.shape)].any():

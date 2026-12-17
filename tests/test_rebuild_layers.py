@@ -179,3 +179,42 @@ def test_radial_repair_uses_visible_arcs_and_rejects_noise():
     assert np.abs(output[mask] - clean[mask]).mean() < 4
     noise = np.random.default_rng(7).uniform(0, 255, src.shape).astype(np.float32)
     assert not restore_radial(noise, output, mask)
+
+
+@pytest.mark.parametrize("rectangle", [True, False])
+def test_multicolor_asset_round_trip(tmp_path, rectangle):
+    from auto_layers import decompose
+
+    y, x = np.indices((180, 320))
+    clean = np.repeat((210 + x // 10)[..., None], 3, axis=2).astype(np.uint8)
+    src = clean.copy()
+    if rectangle:
+        src[35:145, 140:270] = np.random.default_rng(13).integers(0, 180, (110, 130, 3))
+        src[70:75, 180:190] = clean[70:75, 180:190]
+    else:
+        ring = (x - 205) ** 2 + (y - 90) ** 2
+        src[(ring < 55**2) & (ring > 17**2)] = np.stack([x - 120, y, 180 - y], axis=2)[
+            (ring < 55**2) & (ring > 17**2)]
+    result = decompose(Image.fromarray(src), [], tmp_path)
+    bg, obj = result["elements"]
+    assert result["regions"][0]["method"] == "multicolor-mask"
+    restored = Image.open(tmp_path / bg["path"]).convert("RGBA")
+    assert np.abs(np.asarray(restored)[..., :3].astype(int) - clean).max() <= 1
+    with Image.open(tmp_path / obj["path"]) as asset:
+        probe = (181, 71) if rectangle else (205, 90)
+        assert asset.getpixel((probe[0] - obj["x"], probe[1] - obj["y"]))[3] == (255 if rectangle else 0)
+        restored.alpha_composite(asset, (obj["x"], obj["y"]))
+    assert np.array_equal(np.asarray(restored.convert("RGB")), src)
+
+
+def test_multicolor_rejects_text_and_unpredictable_background():
+    from auto_layers import isolated_art
+
+    src = np.full((150, 300, 3), 255, np.uint8)
+    src[30:120, 90:210] = np.random.default_rng(5).integers(0, 180, (90, 120, 3))
+    protected = np.zeros(src.shape[:2], bool)
+    assert len(list(isolated_art(src, protected))) == 1
+    protected[40:55, 100:140] = True
+    assert not list(isolated_art(src, protected))
+    src[:, ::12] = 40
+    assert not list(isolated_art(src, np.zeros_like(protected)))
