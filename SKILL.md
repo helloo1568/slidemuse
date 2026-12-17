@@ -110,6 +110,8 @@ python "<skill-dir>/slidemuse.py" render "<work>/image-deck/image-deck.pptx" "<w
 
 按[逐页重建与对照检查](references/reconstruction.md)先重建并实渲染一页有卡片、分栏或图表的代表内容页。以原图坐标放置对象，布局对照通过后再继续其余页。每页必须通过版式对照和对象检查，才可作为完成版交付。
 
+还原时沿用原图的视觉主次。直接还原图片、表格密集或文字框漏检时，若已安装本地识别，按[重建后端](references/editable-backend.md)使用 `rebuild local-hints` 补测需要的页。核对原图和已批准文稿，保留原始措辞、符号、单位与留白。检查实际渲染的差异框及整页。
+
 文字、简单形状、表格和有可靠数据的图表用原生对象。照片、人物及复杂插画用可独立移动的图片。清除背景上已转为原生对象的文字和已拆主体，保留纯净背景。整页原图用于对照。合并单元格和不等行高见[表格适配](references/upstream-editable.md)。
 
 配置项目钩子的 WorkBuddy 任务统一走 `workbuddy review`。样页也用单独的审阅任务进行实渲染；用画面总览或审阅面板核对。`workbuddy publish` 通过当前验收后才写正式 PPTX。以下独立命令供其他客户端或本地调试使用。

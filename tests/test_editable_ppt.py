@@ -550,6 +550,38 @@ def test_native_data_can_be_changed_after_export(scene_file):
     assert any("geometry differs" in e for e in errors)
 
 
+def test_axis_labels_without_axis_line_and_bold_values_survive_roundtrip(scene_file):
+    from pptx.enum.chart import XL_TICK_MARK
+    from pptx.enum.dml import MSO_FILL
+
+    scene, _ = load_scene(scene_file)
+    chart = scene["slides"][0]["elements"][-1]
+    chart.update(chart_type="bar", category_axis_labels_only=True, category_label_offset=195,
+                 data_labels=True, data_label_bold=True)
+    scene_file.write_text(json.dumps(scene), encoding="utf-8")
+    output = scene_file.with_suffix(".pptx")
+    build_deck(scene_file, output)
+    assert not audit(output, scene_file)["errors"]
+    prs = Presentation(output)
+    native = prs.slides[0].shapes[-1].chart
+    axis = native.category_axis
+    assert axis.visible and axis.format.line.fill.type == MSO_FILL.BACKGROUND
+    assert axis.major_tick_mark == axis.minor_tick_mark == XL_TICK_MARK.NONE
+    assert axis.tick_labels.offset == 195
+    assert native.plots[0].data_labels.font.bold
+    axis.major_tick_mark = XL_TICK_MARK.OUTSIDE
+    axis.tick_labels.offset = 100
+    native.plots[0].data_labels.font.bold = False
+    prs.save(output)
+    errors = audit(output, scene_file)["errors"]
+    for message in ("category axis labels only", "category label offset", "data label bold"):
+        assert any(message in error for error in errors)
+    chart.update(category_axis_visible=False)
+    scene_file.write_text(json.dumps(scene), encoding="utf-8")
+    with pytest.raises(ValueError, match="requires visible labels"):
+        load_scene(scene_file)
+
+
 def test_negative_point_colors_and_plot_layout_survive_export_and_are_audited(scene_file):
     from chart_style import NS
     from pptx.enum.chart import XL_LABEL_POSITION

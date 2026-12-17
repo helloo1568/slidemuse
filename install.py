@@ -50,7 +50,7 @@ RUNTIME_PATHS = (
 
 OPTIONAL_RUNTIME_PATHS = ("docs", "vendor")
 OPTIONAL_RUNTIME_FILES = ("README.md", "README.en.md", "CHANGELOG.md", "CONTRIBUTING.md", "LICENSE",
-                          "requirements-editable.txt", "requirements-generate.txt")
+                          "requirements-editable.txt", "requirements-generate.txt", "requirements-local-ocr.txt")
 
 
 def read_skill_name(root: Path) -> str:
@@ -220,8 +220,9 @@ def legacy_installs(home: Path, client: str, skill_name: str) -> list[Path]:
 
 def install_skill(
     root: Path, target: Path, client: str, skill_name: str, force: bool, skip_deps: bool,
-    with_editable: bool = False, with_generate: bool = False,
+    with_editable: bool = False, with_generate: bool = False, with_local_ocr: bool = False,
 ) -> Path:
+    with_editable = with_editable or with_local_ocr
     target = install_destination(target)
     check_target(target, force)
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -234,6 +235,7 @@ def install_skill(
         if not skip_deps:
             python = install_dependencies(staging, target)
             for enabled, requirements in ((with_editable, "requirements-editable.txt"),
+                                          (with_local_ocr, "requirements-local-ocr.txt"),
                                           (with_generate, "requirements-generate.txt")):
                 if enabled:
                     run_install_command([str(python), "-m", "pip", "install", "--disable-pip-version-check",
@@ -246,6 +248,7 @@ def install_skill(
             "client": client,
             "source": str(root),
             "editable_backend": with_editable,
+            "local_ocr": with_local_ocr,
             "generate_backend": with_generate,
         }
         (staging / ".skill-install.json").write_text(
@@ -269,6 +272,10 @@ def install_skill(
                                      "import fitz, PIL, openai, yaml, numpy, requests"])
                 run_install_command([str(final_python), str(target / "slidemuse.py"),
                                      "rebuild", "capabilities", "--verify-source"])
+            if with_local_ocr:
+                run_install_command([str(final_python), "-c",
+                                     ("import sys, rapidocr, onnxruntime; sys.path.insert(0, sys.argv[1]); "
+                                      "from local_ocr import model_paths; model_paths()"), str(target / "scripts")])
             if with_generate:
                 run_install_command([str(final_python), "-c",
                                      "import pptx, PIL, openai, filelock"])
@@ -368,6 +375,10 @@ def main() -> None:
         help="Also install dependencies for the complete image-to-editable backend.",
     )
     parser.add_argument(
+        "--with-local-ocr", action="store_true",
+        help="Include --with-editable and bundled CPU models for optional offline text recognition.",
+    )
+    parser.add_argument(
         "--with-generate", action="store_true",
         help="Also install dependencies for the complete image-generation backend.",
     )
@@ -387,8 +398,8 @@ def main() -> None:
         help="Emit machine-readable JSON output.",
     )
     args = parser.parse_args()
-    if args.skip_deps and (args.with_editable or args.with_generate):
-        parser.error("--with-editable and --with-generate require dependency installation; omit --skip-deps")
+    if args.skip_deps and (args.with_editable or args.with_generate or args.with_local_ocr):
+        parser.error("--with-editable, --with-generate and --with-local-ocr require dependency installation; omit --skip-deps")
 
     root = Path(__file__).resolve().parent
     skill_name = read_skill_name(root)
@@ -417,7 +428,7 @@ def main() -> None:
 
     try:
         python = install_skill(root, target, client, skill_name, args.force, args.skip_deps,
-                               args.with_editable, args.with_generate)
+                               args.with_editable, args.with_generate, args.with_local_ocr)
     except (OSError, RuntimeError, subprocess.CalledProcessError) as exc:
         parser.exit(2, f"install: error: {exc}\n")
 

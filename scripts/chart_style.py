@@ -6,7 +6,9 @@ from pptx.enum.chart import (
     XL_LABEL_POSITION,
     XL_LEGEND_POSITION,
     XL_TICK_LABEL_POSITION,
+    XL_TICK_MARK,
 )
+from pptx.enum.dml import MSO_FILL
 from pptx.oxml.xmlchemy import OxmlElement
 from pptx.util import Pt
 
@@ -68,6 +70,8 @@ def apply_style(chart, spec):
             plot.data_labels.position = LABEL_POSITIONS[spec["data_label_position"]]
         if "data_label_font_size" in spec:
             plot.data_labels.font.size = Pt(spec["data_label_font_size"])
+        if "data_label_bold" in spec:
+            plot.data_labels.font.bold = spec["data_label_bold"]
     if spec["chart_type"] not in ("pie", "doughnut"):
         if "value_axis_major_unit" in spec:
             chart.value_axis.major_unit = spec["value_axis_major_unit"]
@@ -80,6 +84,13 @@ def apply_style(chart, spec):
                 )
         if "category_reverse_order" in spec:
             chart.category_axis.reverse_order = spec["category_reverse_order"]
+        if spec.get("category_axis_labels_only"):
+            axis = chart.category_axis
+            axis.visible = True
+            axis.format.line.fill.background()
+            axis.major_tick_mark = axis.minor_tick_mark = XL_TICK_MARK.NONE
+        if "category_label_offset" in spec:
+            chart.category_axis.tick_labels.offset = spec["category_label_offset"]
     if "gap_width" in spec:
         plot.gap_width = spec["gap_width"]
     for series, item in zip(chart.series, spec["series"]):
@@ -157,6 +168,8 @@ def style_errors(chart, spec):
             or plot.data_labels.font.size.centipoints != Pt(spec["data_label_font_size"]).centipoints
         ):
             errors.append("data label font size")
+        if "data_label_bold" in spec and plot.data_labels.font.bold != spec["data_label_bold"]:
+            errors.append("data label bold")
     if spec["chart_type"] not in ("pie", "doughnut"):
         if "value_axis_major_unit" in spec and chart.value_axis.major_unit != spec["value_axis_major_unit"]:
             errors.append("value axis major unit")
@@ -169,6 +182,15 @@ def style_errors(chart, spec):
                     errors.append(key)
         if "category_reverse_order" in spec and chart.category_axis.reverse_order != spec["category_reverse_order"]:
             errors.append("category reverse order")
+        axis = chart.category_axis
+        if spec.get("category_axis_labels_only") and (
+            not axis.visible or axis.tick_label_position == XL_TICK_LABEL_POSITION.NONE
+            or axis.format.line.fill.type != MSO_FILL.BACKGROUND
+            or axis.major_tick_mark != XL_TICK_MARK.NONE or axis.minor_tick_mark != XL_TICK_MARK.NONE
+        ):
+            errors.append("category axis labels only")
+        if "category_label_offset" in spec and axis.tick_labels.offset != spec["category_label_offset"]:
+            errors.append("category label offset")
     if "gap_width" in spec and plot.gap_width != spec["gap_width"]:
         errors.append("gap width")
     for series, item in zip(chart.series, spec["series"]):

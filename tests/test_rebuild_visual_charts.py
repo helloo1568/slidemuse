@@ -48,6 +48,27 @@ def test_amount_column_cannot_supply_a_percentage_chart(tmp_path):
     assert "percentage charts require explicit percent signs" in result.stderr
 
 
+def test_integer_workbook_format_survives_real_native_chart_roundtrip(tmp_path):
+    from native_charts import check_workbook
+
+    job = approved_job(tmp_path, visual_review=True)
+    manifest = chart_manifest(job)
+    chart = manifest["charts"][0]
+    chart.update(metric="Revenue", unit="USD", chart_type="bar",
+                 number_format="0", axis_number_format="0",
+                 source_evidence="Revenue column in the source table",
+                 series=[{"name": "Revenue", "values": [2100, 780]}],
+                 data_labels_by_point_color=False)
+    chart["source_table"]["value_columns"] = [1]
+    record_page(job, manifest)
+    slide = Presentation(job / "pages/page_001/page.pptx").slides[0]
+    shape = next(s for s in slide.shapes if s.has_chart)
+    workbook = shape.chart.part.chart_workbook.xlsx_part.blob
+    assert check_workbook(workbook, chart)
+    assert not check_workbook(workbook, {**chart, "number_format": "0%"})
+    assert not check_workbook(workbook, {**chart, "series": [{"name": "Revenue", "values": [780, 2100]}]})
+
+
 def test_finalize_publishes_the_reviewed_native_percentage_chart(tmp_path, monkeypatch):
     job = approved_job(tmp_path, visual_review=True)
     manifest = chart_manifest(job)
@@ -72,6 +93,7 @@ def test_finalize_publishes_the_reviewed_native_percentage_chart(tmp_path, monke
     monkeypatch.setattr(review, "render_selected", renderer)
     output = review.prepare_review(job, assembly, "auto")
     report = json.loads((output / "visual-review.json").read_text(encoding="utf-8"))
+    assert isinstance(report["pages"][0]["review_regions"], list)
     assert not report["pages"][0]["anchor_issues"]
     assert review.prepare_review(job, assembly, "powerpoint") == output
     with pytest.raises(ValueError, match="requested libreoffice"):

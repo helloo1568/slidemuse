@@ -129,6 +129,7 @@ def prepare_review(run, assembly, backend):
                          "render": rendered.relative_to(stage).as_posix(), "render_sha256": measurement["rendered_sha256"],
                          "comparison": f"{page['page_id']}/review.png", "comparison_sha256": sha256_file(pair / "review.png"),
                          "mean_absolute_difference": measurement["mean_absolute_difference"],
+                         "review_regions": measurement["review_regions"],
                          "anchor_issues": anchor_issues(slide, entry["manifest"])})
         report = {"assembly_sha256": fingerprint(assembly), "candidate_sha256": sha256_file(candidate),
                   "backend": backend, "pages": rows}

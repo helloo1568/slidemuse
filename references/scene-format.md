@@ -90,6 +90,9 @@ pie/doughnut 只接受单组非负且总和大于 0 的数据。原生图表包�
 |`legend_color`、`legend_position`|可见图例的文字颜色和位置（`top`、`bottom`、`left`、`right`）；未指定颜色时沿用已声明的 `tick_label_color`|
 |`data_label_position`|`outside_end`、`inside_end`、`center`、`above`、`below`、`best_fit`；需 `data_labels: true`，按图型选择并实际渲染检查|
 |`data_label_font_size`|正数 pt；需启用数据标签|
+|`data_label_bold`|是否加粗数值，需启用数据标签|
+|`category_axis_labels_only`|设为 `true` 时保留类别名并隐藏类别轴线和刻度线|
+|`category_label_offset`|类别名与轴线的距离，整数 0–1000，100 为默认距离。按原图调整后重新渲染检查|
 |`category_axis_visible`、`value_axis_visible`|有轴图表的轴/刻度标签可见性|
 |`category_reverse_order`|有轴图表的类别顺序|
 |`gap_width`|条形/柱状图的类别间距百分比，整数 0–500|

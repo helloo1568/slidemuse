@@ -34,7 +34,7 @@ The host may not expose an image model selector. These recommendations are not a
 | Photos and complex illustrations | Separate image objects | Move, crop, resize, replace |
 
 Raster artwork does not become editable vector paths. Missing or occluded details cannot be recovered with guaranteed accuracy.
-**The core Scene tools do not perform OCR, automatic segmentation or image understanding.** Those steps belong to the host agent and its available vision/image tools. The optional [complete reconstruction backend](../references/editable-backend.md) adds offline text-geometry hints, asset-sheet processing and a separately configured OCR option; geometry hints are not text recognition.
+**The core Scene tools do not perform OCR, automatic segmentation or image understanding.** The host agent handles visual interpretation and background repair. The [complete reconstruction backend](../references/editable-backend.md) adds text measurements, asset sheets and optional online recognition. For offline recognition, install with `--with-local-ocr` and use `rebuild prepare <input> --local-ocr` or `rebuild local-hints <run> --page 3` on a prepared page. Check text and table hints against the source and preserve its visual hierarchy.
 
 ## Quick start
 

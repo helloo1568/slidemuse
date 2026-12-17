@@ -742,6 +742,17 @@
               "type": "number",
               "exclusiveMinimum": 0
             },
+            "data_label_bold": {
+              "type": "boolean"
+            },
+            "category_axis_labels_only": {
+              "type": "boolean"
+            },
+            "category_label_offset": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            },
             "category_axis_visible": {
               "type": "boolean"
             },

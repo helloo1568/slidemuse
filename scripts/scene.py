@@ -143,6 +143,8 @@ def validate_scene(scene: dict, base: Path) -> list[str]:
                     "major_gridline_color",
                     "tick_label_color",
                     "category_axis_visible",
+                    "category_axis_labels_only",
+                    "category_label_offset",
                     "value_axis_visible",
                     "category_reverse_order",
                 )
@@ -164,8 +166,10 @@ def validate_scene(scene: dict, base: Path) -> list[str]:
                     raise ValueError(f"Chart legend styling requires a visible legend: {label}")
                 if "data_label_color" in e and not e.get("data_labels", False):
                     raise ValueError(f"Chart data label color requires data_labels: {label}")
-                if any(key in e for key in ("data_label_position", "data_label_font_size")) and not e.get("data_labels", False):
+                if any(key in e for key in ("data_label_position", "data_label_font_size", "data_label_bold")) and not e.get("data_labels", False):
                     raise ValueError(f"Chart label styling requires data_labels: {label}")
+                if e.get("category_axis_visible") is False and (e.get("category_axis_labels_only") or "category_label_offset" in e):
+                    raise ValueError(f"Category label styling requires visible labels: {label}")
                 if "gap_width" in e and e["chart_type"] not in ("bar", "column"):
                     raise ValueError(f"Gap width requires bar/column: {label}")
                 if "hole_size" in e and e["chart_type"] != "doughnut":

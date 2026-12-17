@@ -23,13 +23,13 @@ MODULES = {"PyMuPDF": "fitz", "Pillow": "PIL", "openai": "openai",
            "PyYAML": "yaml", "numpy": "numpy", "requests": "requests"}
 FEATURES = ["image-pdf-pptx-normalization", "speaker-notes", "offline-text-geometry", "targeted-offline-text-measurements",
             "registered-original-assets", "approved-native-content-validation",
-            "optional-paddle-ocr", "native-table-cell-styles-and-merges",
+            "optional-paddle-ocr", "optional-local-rapidocr", "native-table-cell-styles-and-merges",
             "native-custom-paths-dashes-arrows", "background-strategy-and-clean-base-provenance",
             "transparent-and-chroma-asset-sheets", "whole-object-region-splitting",
             "latex-formula-assets", "image-import-and-provenance",
             "optional-oauth-or-api-images", "page-dispatch-leases-and-recovery",
             "manifest-rebuild-and-finalize", "package-content-and-notes-validation",
-            "native-charts-with-editable-workbooks", "source-bound-rendered-page-review"]
+            "native-charts-with-editable-workbooks", "source-bound-rendered-page-review", "local-review-regions"]
 
 
 def command_prefix(root=ROOT):
@@ -53,6 +53,8 @@ def capabilities(root=ROOT, verify=False):
               "commit": provenance["commit"], "license": provenance["license"],
               "features": FEATURES, "dependencies": dependencies,
               "dependencies_ready": all(dependencies.values()),
+              "local_ocr_installed": all(importlib.util.find_spec(name) is not None
+                                         for name in ("rapidocr", "onnxruntime")),
               "scope": "Availability only; network providers and external TeX tools are not exercised."}
     if verify:
         mismatches = []
@@ -81,6 +83,9 @@ def page_prompt(argv, root=ROOT):
     directory = helpers["page_dir_for"](run, page)
     output = helpers["resolve_prompt_out"](run, directory, args.out)
     prompt = helpers["build_prompt"](run, page, directory)
+    if (directory / "local-ocr.json").is_file():
+        from local_ocr import prompt_note
+        prompt += prompt_note(directory)
     semantic = run / "slidemuse-page-content.json"
     if semantic.is_file():
         content = json.loads(semantic.read_text(encoding="utf-8"))
@@ -107,7 +112,9 @@ def page_prompt(argv, root=ROOT):
         "chosen provider. Do not recreate protected source evidence through image generation. "
         "Reuse supplied originals through the run owner's preserve-asset registration and its returned "
         "manifest provenance; never relabel page crops as user-provided or modify input registrations. "
-        "Record visual_anchors using independently measured positions on source.png. Use native charts for "
+        "Record visual_anchors using independently measured positions on source.png. Preserve the source's "
+        "visual hierarchy, including the prominence of prose, illustrations and numbers. "
+        "When the source contains a chart, use native charts for "
         "verified visible series; match the original plot's metric, units, sign, and orientation. If the visible "
         "chart uses a column of the adjacent table, bind that exact column. The run owner renders and reviews "
         "every original-versus-Office comparison before finalizing.\n\n"
@@ -198,6 +205,9 @@ def main(argv=None):
         argv.pop(0)
     if argv[:1] == ["measure-text"]:
         return measure_text(argv[1:])
+    if argv[:1] == ["local-hints"]:
+        from local_ocr import main as local_hints
+        return local_hints(argv[1:])
     if argv[:1] == ["preserve-asset"]:
         entry = ROOT / VENDOR / SKILL / "cli/editppt/runtime/original_assets.py"
         return subprocess.run([sys.executable, str(entry), *argv[1:]], check=False).returncode
@@ -215,6 +225,18 @@ def main(argv=None):
         return review(argv[2:])
     semantic = None
     job_dir = None
+    local_ocr = argv[:1] == ["prepare"] and "--local-ocr" in argv
+    if local_ocr:
+        argv.remove("--local-ocr")
+        # Do not submit the same inputs to a configured remote OCR provider.
+        offline = True
+        if not any(arg in ("--help", "-h") for arg in argv):
+            from local_ocr import model_paths
+            try:
+                model_paths()
+            except (RuntimeError, OSError) as exc:
+                print(f"SlideMuse local OCR: {exc}", file=sys.stderr)
+                return 2
     if argv[:1] == ["prepare"] and any(a.split("=", 1)[0] == "--page-spec" for a in argv):
         from validate_page_spec import load_page_spec
         parser = argparse.ArgumentParser(description="Prepare rebuilding with an approved Page Spec semantic contract")
@@ -249,9 +271,22 @@ def main(argv=None):
             for name in ("OPENAI_API_KEY", "OPENAI_BASE_URL", "PADDLE_OCR_TOKEN"):
                 env.pop(name, None)
         try:
-            result = subprocess.run([sys.executable, str(entry), *argv], env=env, check=False).returncode
+            options = {"stdout": subprocess.PIPE, "encoding": "utf-8"} if local_ocr else {}
+            process = subprocess.run([sys.executable, str(entry), *argv], env=env, check=False, **options)
+            result = process.returncode
+            if local_ocr:
+                print(process.stdout, end="", flush=True)
             if result == 0 and semantic is not None:
                 save_content_contract(job_dir, semantic)
+            if result == 0 and local_ocr and not any(arg in ("--help", "-h") for arg in argv):
+                from local_ocr import main as local_hints
+                # The backend also reports the actual directory for auto-named runs.
+                manifest = next((line for line in process.stdout.splitlines()
+                                 if Path(line).name == "deck_manifest.json"), None)
+                if manifest is None:
+                    print("SlideMuse: prepare did not report a deck_manifest.json path.", file=sys.stderr)
+                    return 2
+                return local_hints([manifest])
             return result
         except KeyboardInterrupt:
             return 130

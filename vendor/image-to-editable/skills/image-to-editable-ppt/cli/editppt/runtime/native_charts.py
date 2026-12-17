@@ -20,6 +20,11 @@ from build_editable_ppt import add_element
 from chart_style import CHART_TYPES, style_errors
 
 SHEET = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
+# SpreadsheetML §18.8.30. Built-in numeric formats need no custom numFmt entry.
+BUILTIN_NUMERIC_FORMATS = {
+    "0": "General", "1": "0", "2": "0.00", "3": "#,##0", "4": "#,##0.00",
+    "9": "0%", "10": "0.00%", "11": "0.00E+00", "12": "# ?/?", "13": "# ??/??",
+}
 
 
 def cell_text(cell):
@@ -154,7 +159,7 @@ def check_workbook(blob, spec):
         shared = ["".join(t.text or "" for t in item.iter(SHEET + "t")) for item in strings]
         table = ET.fromstring(z.read("xl/worksheets/sheet1.xml"))
         styles = ET.fromstring(z.read("xl/styles.xml"))
-    formats = {"0": "General"}
+    formats = BUILTIN_NUMERIC_FORMATS.copy()
     formats.update({fmt.get("numFmtId"): fmt.get("formatCode")
                     for fmt in styles.findall(f"{SHEET}numFmts/{SHEET}numFmt")})
     cell_formats = [formats.get(style.get("numFmtId")) for style in styles.findall(f"{SHEET}cellXfs/{SHEET}xf")]

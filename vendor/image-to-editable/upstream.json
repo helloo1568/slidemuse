@@ -131,7 +131,7 @@
       "reason": "SlideMuse-owned addition: register original input images and verify byte-preserving reuse by hash."
     },
     "skills/image-to-editable-ppt/cli/editppt/runtime/native_charts.py": {
-      "sha256": "03c4401d0760092765013b49fcb699aebb33102ffdc7c0bcdaf5a0aa15ee1642",
+      "sha256": "c8180de7b42ee3d604f9acc4187866baa82ea6d392032e5c082382b4cf9d6cca",
       "reason": "SlideMuse-owned addition: write and verify source-grounded native charts and their embedded workbooks."
     }
   }

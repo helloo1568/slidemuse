@@ -13,7 +13,7 @@ import tempfile
 from pathlib import Path
 
 from json_io import read_json
-from PIL import Image, ImageChops, ImageDraw, ImageOps, ImageStat
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageOps, ImageStat
 from pptx import Presentation
 from record_work import locked_log
 from render_process import OPTIONS, execute, rendering_options
@@ -151,6 +151,56 @@ def reference_files(spec_path: Path, count: int) -> list[Path]:
     return result
 
 
+def _neighborhood(image: Image.Image, combine) -> Image.Image:
+    """Per-channel extrema over a 3x3 neighborhood without wrapping at page edges."""
+    for dx, dy in ((1, 0), (0, 1)):
+        left, right = image.copy(), image.copy()
+        left.paste(image, (-dx, -dy))
+        right.paste(image, (dx, dy))
+        image = combine(image, combine(left, right))
+    return image
+
+
+def review_regions(source: Image.Image, rendered: Image.Image, diff: Image.Image,
+                   source_size: tuple[int, int]) -> list[dict]:
+    """Mark up to three areas to inspect on the difference panel only. Never grade a page."""
+    if not diff.getbbox():
+        return []
+
+    def outside(a, b):
+        # Ignore a one-thumbnail-pixel shift, including antialiased edge colors.
+        return ImageChops.lighter(
+            ImageChops.subtract(a, _neighborhood(b, ImageChops.lighter)),
+            ImageChops.subtract(_neighborhood(b, ImageChops.darker), a),
+        )
+
+    red, green, blue = ImageChops.lighter(outside(source, rendered), outside(rendered, source)).split()
+    delta = ImageChops.lighter(red, ImageChops.lighter(green, blue))
+    # Rank local concentrations of visible changes. An isolated digit can have
+    # almost no effect on the page-wide mean. Suppress specks and repeated hits.
+    density = delta.point(lambda v: 255 if v >= 42 else 0).filter(ImageFilter.BoxBlur(7))
+    width, height = source_size
+    scale = min(source.width / width, source.height / height)
+    w, h = max(1, round(width * scale)), max(1, round(height * scale))
+    x, y = round((source.width - w) / 2), round((source.height - h) / 2)
+    density = density.crop((x, y, x + w, y + h))
+    draw = ImageDraw.Draw(diff)
+    regions = []
+    for _ in range(3):
+        peak = density.getextrema()[1]
+        if peak < 12:  # fewer than about ten changed pixels in a 15x15 window
+            break
+        cy, cx = divmod(density.tobytes().index(peak), w)
+        left, top = max(0, cx - 36), max(0, cy - 22)
+        right, bottom = min(w, cx + 37), min(h, cy + 23)
+        draw.rectangle((x + left, y + top, x + right - 1, y + bottom - 1), outline="#ffb443")
+        x0, y0 = int(left * width / w), int(top * height / h)
+        x1, y1 = (right * width + w - 1) // w, (bottom * height + h - 1) // h
+        regions.append({"source_box_px": [x0, y0, x1 - x0, y1 - y0]})
+        density.paste(0, (cx - 72, cy - 44, cx + 73, cy + 45))
+    return regions
+
+
 def build_review(images: list[Path], output: Path, references: list[Path] | None,
                  slide_numbers: list[int] | None = None) -> list[dict]:
     numbers = range(1, len(images) + 1) if slide_numbers is None else slide_numbers
@@ -173,14 +223,21 @@ def build_review(images: list[Path], output: Path, references: list[Path] | None
         item = {"slide": index, "rendered": str(path), "rendered_sha256": sha256(path), "size": original_size}
         if references:
             with Image.open(references[index - 1]) as opened:
-                source = ImageOps.pad(ImageOps.exif_transpose(opened).convert("RGB"), (thumb_w, thumb_h), method=Image.Resampling.LANCZOS, color="white")
+                oriented = ImageOps.exif_transpose(opened)
+                source_size = oriented.size
+                source = ImageOps.pad(oriented.convert("RGB"), (thumb_w, thumb_h), method=Image.Resampling.LANCZOS, color="white")
+                oriented.close()
             diff = ImageChops.difference(rendered, source)
             item["reference"] = str(references[index - 1])
             item["reference_sha256"] = sha256(references[index - 1])
             item["mean_absolute_difference"] = round(sum(ImageStat.Stat(diff).mean) / 3, 2)
+            item["review_regions"] = review_regions(source, rendered, diff, source_size)
             parts = [source, rendered, diff]
         y = len(report) * row_height
-        draw.text((8, y + 7), f"Slide {index:03d}" + ("  |  source / render / difference" if references else ""), fill="#172b4d")
+        label = f"Slide {index:03d}" + ("  |  source / render / difference" if references else "")
+        if item.get("review_regions"):
+            label += "  |  inspect amber boxes"
+        draw.text((8, y + 7), label, fill="#172b4d")
         for column, part in enumerate(parts):
             sheet.paste(part, (column * thumb_w, y + 28))
         report.append(item)

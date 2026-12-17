@@ -6,7 +6,7 @@ from threading import Event
 
 import pytest
 import render_deck
-from PIL import Image
+from PIL import Image, ImageChops, ImageDraw
 from pptx import Presentation
 
 
@@ -193,6 +193,33 @@ def test_portrait_review_preserves_readable_page_proportions(tmp_path):
         # The page area remains portrait instead of shrinking into a 360px landscape row.
         assert sheet.height > 800
     assert report[0]["mean_absolute_difference"] == 0
+    assert report[0]["review_regions"] == []
+
+
+@pytest.mark.parametrize("size", [(1600, 900), (650, 900), (300, 200)])
+def test_local_change_maps_to_source_pixels_and_marks_only_difference(tmp_path, size):
+    reference, render = tmp_path / "original.png", tmp_path / "render.png"
+    original = Image.new("RGB", size, "white")
+    x, y = size[0] * 3 // 4, size[1] // 3
+    ImageDraw.Draw(original).rectangle((x - 7, y - 12, x + 7, y + 12), fill="black")
+    original.save(reference)
+    Image.new("RGB", (1600, 900), "white").save(render)
+    row = render_deck.build_review([render], tmp_path, [reference])[0]
+    assert row["mean_absolute_difference"] < 3
+    left, top, w, h = row["review_regions"][0]["source_box_px"]
+    assert 0 <= left <= x < left + w <= size[0]
+    assert 0 <= top <= y < top + h <= size[1]
+    with Image.open(tmp_path / "review.png") as sheet:
+        assert (255, 180, 67) in {rgb for _, rgb in sheet.crop((1280, 28, 1920, 388)).getcolors(1024)}
+        assert (255, 180, 67) not in {rgb for _, rgb in sheet.crop((0, 28, 1280, 388)).getcolors(1024)}
+
+
+def test_local_change_ignores_raster_shift_and_isolated_noise():
+    a = Image.new("RGB", (640, 360), "white")
+    ImageDraw.Draw(a).rectangle((60, 35, 190, 68), fill="#333333")
+    b = ImageChops.offset(a, 1, -1)
+    b.putpixel((300, 80), (0, 0, 0))
+    assert render_deck.review_regions(a, b, ImageChops.difference(a, b), a.size) == []
 
 
 def test_overwrite_does_not_reuse_old_powerpoint_measurements(tmp_path, monkeypatch):
