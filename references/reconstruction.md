@@ -85,7 +85,19 @@ python slidemuse.py rebuild --offline layers --auto sources/page.png assets/page
 
 未指定目录时完全跳过。指定后先在缩略图上排除文字并检查纹理。简单页面不读模型。纹理丰富时由 YuNet 筛选人脸，仅发现一个够大、置信度够高的人脸时才运行 MODNet。小头像、背影或低对比照片可能漏检。检查 `layers.json` 中的 `portrait.status`。多人、遮挡文字和可疑遮罩会标记复核，不自动拆分。
 
-当状态为 `candidate` 时，检查 `portrait.png` 的头发、手和随身物品，以及全页灰度透明度图 `portrait-mask.png`。候选的 Scene 定位在 `portrait.element`，不会重复加入 `elements`。原照片位于独立图层时，可在确认去掉照片背景符合需求后用候选替换 `source_layer`。如须保留原场景，先取得或核验人物背后的干净底图，再加入人像。不要把候选叠在仍含原人物的照片上。
+当状态为 `candidate` 时，检查 `portrait.png` 的头发、手和随身物品，以及全页灰度透明度图 `portrait-mask.png`。继续检查 `portrait.repair.status`。
+
+### 人像背后的背景补全
+
+需要补全复杂照片时，显式安装一次 [LaMa ONNX](https://huggingface.co/sapienkit/LaMa-ONNX/tree/0153b00d76c01058d825296ee162b46ff75ce05d)，额外约 198 MiB。已有的两个模型会校验后复用。沿用上面的离线分层命令，模型目录中有 `lama.onnx` 时自动按需使用。普通分层不会下载模型、访问云端或使用 API 密钥。
+
+```sh
+python scripts/portrait_layers.py --install ./portrait-models --with-inpaint
+```
+
+- 仅在单人分割成功后检查背景。简单颜色或平滑渐变直接拟合。复杂照片才加载 LaMa。仅修补人物及边缘附近的像素，人物位于独立照片内时只处理该照片。修补范围碰到文字、其他已分离区域或占比过大时保留候选并标记复核。
+- `estimated` 表示 `elements` 已包含补全图层和独立人像，勿重复添加 `portrait.element`。按 `portrait.repair.path` 和 `portrait-repair-mask.png` 核对补全结果。将人物移开检查残影、边缘与场景连贯性。白色区域是推测的内容，不能作为原始证据。需要保真时优先使用原件或对齐的干净底图。
+- `model-not-installed`、`model-unavailable` 或 `review-*` 时保留原图层与单独候选。不要把候选叠在仍含原人物的照片上。
 
 ### 有干净底图或明确区域
 

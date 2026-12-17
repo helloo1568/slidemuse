@@ -315,3 +315,76 @@ def test_portrait_crop_alignment_and_overlap(tmp_path, monkeypatch):
         assert layer.getpixel((0, 0))[3] == 128
     with Image.open(tmp_path / "portrait-mask.png") as full:
         assert full.size == (256, 256) and full.getpixel((84, 71)) == 128
+
+
+def portrait_scene(tmp_path, complex_background, embedded=False):
+
+    clean = np.full((160, 280, 3), 201, np.uint8)
+    if complex_background:
+        clean = np.random.default_rng(42).integers(20, 180, clean.shape, dtype=np.uint8)
+    source = clean.copy()
+    source[44:121, 120:170] = [150, 30, 70]
+    mask = np.zeros(source.shape[:2], np.uint8)
+    mask[44:121, 120:170] = 255
+    Image.fromarray(mask).save(tmp_path / "portrait-mask.png")
+    Image.fromarray(np.zeros_like(mask)).save(tmp_path / "repair-mask.png")
+    report = {"elements": [], "unresolved": [{"reason": "no-confident-layers"}], "regions": [],
+              "repair_mask": "repair-mask.png", "portrait": {
+                  "status": "candidate", "mask": "portrait-mask.png", "requires_clean_background": True,
+                  "source_layer": "photo" if embedded else "background",
+                  "element": {"id": "portrait", "x": 120, "y": 44, "w": 50, "h": 77}}}
+    if embedded:
+        Image.fromarray(source[20:140, 75:225]).save(tmp_path / "photo.png")
+        report["elements"] = [{"id": "background"}, {"id": "photo", "path": "photo.png",
+                                                      "x": 75, "y": 20, "w": 150, "h": 120}]
+    return source, clean, report
+
+
+@pytest.mark.parametrize("embedded", [False, True])
+def test_portrait_complex_repair_localized(tmp_path, monkeypatch, embedded):
+    import portrait_repair as pr
+
+    src, _, report = portrait_scene(tmp_path, True, embedded)
+    calls = []
+
+    def predict(crop, mask, folder):
+        calls.append(crop.shape)
+        return np.full_like(crop, 77)
+
+    monkeypatch.setattr(pr, "inpaint", predict)
+    (tmp_path / "lama.onnx").touch()
+    result = pr.repair(src, [], report, tmp_path, tmp_path)
+    assert result["status"] == "estimated" and result["method"] == "lama"
+    assert not report["portrait"]["requires_clean_background"]
+    assert [e["id"] for e in report["elements"]][-2:] == ["photo" if embedded else "background", "portrait"]
+    with Image.open(tmp_path / result["path"]) as restored, Image.open(tmp_path / result["mask"]) as mask:
+        area = np.s_[20:140, 75:225] if embedded else np.s_[:, :]
+        missing = np.asarray(mask)[area] > 0
+        assert calls == [src[area].shape]
+        assert np.all(np.asarray(restored)[missing] == 77)
+        assert np.array_equal(np.asarray(restored)[~missing], src[area][~missing])
+
+
+def test_portrait_smooth_never_loads_model(tmp_path, monkeypatch):
+    import portrait_repair as pr
+
+    src, clean, report = portrait_scene(tmp_path, False)
+    (tmp_path / "lama.onnx").touch()
+    monkeypatch.setattr(pr, "inpaint", lambda *args: pytest.fail("unnecessary model"))
+    result = pr.repair(src, [], report, tmp_path, tmp_path)
+    assert result["method"] == "smooth"
+    with Image.open(tmp_path / result["path"]) as repaired:
+        assert np.array_equal(np.asarray(repaired), clean)
+
+
+def test_portrait_repair_preserves_candidates_on_failure(tmp_path):
+    from portrait_repair import repair
+
+    src, _, report = portrait_scene(tmp_path, True)
+    line = {"ocr_box_px": [118, 50, 2, 25]}
+    assert repair(src, [line], report, tmp_path, tmp_path)["status"] == "review-text-overlap"
+    assert repair(src, [], report, tmp_path, tmp_path)["status"] == "model-not-installed"
+    (tmp_path / "lama.onnx").write_bytes(b"wrong")
+    assert repair(src, [], report, tmp_path, tmp_path)["status"] == "model-unavailable"
+    assert not report["elements"] and report["portrait"]["requires_clean_background"]
+    assert not (tmp_path / "background.png").exists()

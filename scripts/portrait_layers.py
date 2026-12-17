@@ -6,6 +6,9 @@ import hashlib
 from pathlib import Path
 
 MODELS = {
+    "lama.onnx": (
+        "https://huggingface.co/sapienkit/LaMa-ONNX/resolve/0153b00d76c01058d825296ee162b46ff75ce05d/lama_fp32.onnx",
+        "1faef5301d78db7dda502fe59966957ec4b79dd64e16f03ed96913c7a4eb68d6", 208044816),
     "yunet.onnx": (
         "https://media.githubusercontent.com/media/opencv/opencv_zoo/48b10fa505aeb51fbd127fc60a5c660040e823b7/models/face_detection_yunet/face_detection_yunet_2023mar.onnx",
         "8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4", 232589),
@@ -27,11 +30,13 @@ def model(folder, name):
         return checked(f.read(MODELS[name][2] + 1), name)
 
 
-def install(folder):
+def install(folder, with_inpaint=False):
     import urllib.request
 
     folder.mkdir(parents=True, exist_ok=True)
     for name, (url, _, size) in MODELS.items():
+        if name == "lama.onnx" and not with_inpaint:
+            continue
         path = folder / name
         if path.exists():
             model(folder, name)
@@ -152,4 +157,6 @@ def propose(rgb, lines, report, stage, folder):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Download and verify YuNet and MODNet for local slide reconstruction")
     parser.add_argument("--install", type=Path, required=True)
-    install(parser.parse_args().install)
+    parser.add_argument("--with-inpaint", action="store_true", help="Also install LaMa for complex backgrounds")
+    args = parser.parse_args()
+    install(args.install, args.with_inpaint)

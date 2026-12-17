@@ -360,6 +360,9 @@ def decompose(image, lines, stage, portrait_models=None):
     if portrait_models:
         from portrait_layers import propose
         report["portrait"] = propose(rgb, lines, report, stage, Path(portrait_models))
+        if report["portrait"]["status"] == "candidate":
+            from portrait_repair import repair
+            report["portrait"]["repair"] = repair(rgb, lines, report, stage, Path(portrait_models))
     return report
 
 
