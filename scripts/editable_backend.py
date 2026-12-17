@@ -23,7 +23,7 @@ MODULES = {"PyMuPDF": "fitz", "Pillow": "PIL", "openai": "openai",
            "PyYAML": "yaml", "numpy": "numpy", "requests": "requests"}
 FEATURES = ["image-pdf-pptx-normalization", "speaker-notes", "offline-text-geometry", "targeted-offline-text-measurements",
             "registered-original-assets", "approved-native-content-validation",
-            "optional-paddle-ocr", "optional-local-rapidocr", "local-layer-separation", "single-image-layer-proposals",
+            "optional-paddle-ocr", "optional-local-rapidocr", "local-layer-separation", "single-image-layer-proposals", "source-verified-text-alignment",
             "native-table-cell-styles-and-merges",
             "native-custom-paths-dashes-arrows", "background-strategy-and-clean-base-provenance",
             "transparent-and-chroma-asset-sheets", "whole-object-region-splitting",
@@ -211,6 +211,9 @@ def main(argv=None):
     if argv[:1] == ["local-hints"]:
         from local_ocr import main as local_hints
         return local_hints(argv[1:])
+    if argv[:1] == ["align"]:
+        from rebuild_align import main as align
+        return align(argv[1:])
     if argv[:1] == ["layers"]:
         from rebuild_layers import main as layers
         return layers(argv[1:])

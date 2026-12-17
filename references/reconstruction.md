@@ -57,6 +57,18 @@ Agent 结合 Page Spec 与页面图片（直接还原任务可辅以 OCR），�
 若对象相互遮挡，分别从原始参考提取/重建对象与被遮挡背景，记录哪些像素由 AI 补全。
 标志、准确数据、身份细节优先采用用户原始素材；不可验证的重建不得当成精确复原。
 
+## 文字位置自动校正
+
+从原图还原 Scene 时，在完成可编辑草稿后运行一次。需本地 PowerPoint 或 LibreOffice。按 Page Spec 中相同顺序和 ID 配对原图。没有 Page Spec 时，给 Scene 每页设置相对路径 `source_image`，省略 `--page-spec`。
+
+```sh
+python slidemuse.py rebuild --offline align scene.json aligned --page-spec page-spec.json
+```
+
+命令先渲染全套，比较原图和实际可见的文字笔画，仅尝试平移位置可信的顶层未旋转文本框。文字内容、字号、图片、图表和分组不改。只重渲染有候选修改的页面。每个改动区域的 RGB 绝对误差总和须至少下降 10%，整页误差须下降且区域外像素保持不变，否则整页撤回。合格页不会重复修正。不同页面部分撤回时再核对保留的改动。
+
+使用新目录中的 `scene.json` 继续交付流程，`editable.pptx` 是对应的可编辑草稿。对照 `review.png` 和 `alignment.json`。有尝试时 `before/review.png` 仅包含尝试修改的页。报告的 `alignment` 为 `corrected`、`unchanged` 或 `reverted`，仅前者应用了列出的移动。`inspect` 标示仍需关注的页，`review_regions[].objects` 列出与差异区域相交的对象。重叠提示可能来自留白。漏字、残影和字体问题仍需逐页核对，不能用误差值代替视觉审阅。已记录的完整还原后端继续使用 `run review`，不要直接改写其候选文件。
+
 ## 分离背景和独立对象
 
 ### 只有一张原图
