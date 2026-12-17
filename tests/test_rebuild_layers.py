@@ -218,3 +218,43 @@ def test_multicolor_rejects_text_and_unpredictable_background():
     assert not list(isolated_art(src, protected))
     src[:, ::12] = 40
     assert not list(isolated_art(src, np.zeros_like(protected)))
+
+
+def test_soft_strands_recompose_and_move_to_dark_background(tmp_path):
+    from auto_layers import decompose
+
+    base = np.full((160, 300, 3), 244, dtype=np.uint8)
+    source = base.copy()
+    source[40:120, 80:190] = [34, 24, 14]
+    source[70:100, 110:160] = [184, 104, 64]
+    source[39, 80:190] = [139, 134, 129]
+    source[36:39, 95:170:6] = [139, 134, 129]
+    # Independent bright detail at the edge should not adopt the dark interior color.
+    source[60, 80] = [255, 180, 33]
+    report = decompose(Image.fromarray(source), [], tmp_path)
+    bg, asset = report["elements"]
+    assert report["regions"][0]["soft_edge_pixels"] >= 110
+    with Image.open(tmp_path / asset["path"]) as layer:
+        strand = layer.getpixel((95 - asset["x"], 36 - asset["y"]))
+        assert strand[:3] == (34, 24, 14) and 127 <= strand[3] <= 128
+        assert layer.getpixel((0, 60 - asset["y"])) == (255, 180, 33, 255)
+        dark = Image.new("RGBA", layer.size, "black")
+        dark.alpha_composite(layer)
+        assert max(dark.getpixel((95 - asset["x"], 36 - asset["y"]))[:3]) <= 18
+        restored = Image.open(tmp_path / bg["path"]).convert("RGBA")
+        restored.alpha_composite(layer, (asset["x"], asset["y"]))
+        assert np.max(np.abs(np.asarray(restored.convert("RGB")).astype(int) - source)) <= 1
+
+
+def test_overlapping_text_flags_composite_and_blocks_flat_fragments(tmp_path):
+    from auto_layers import decompose
+
+    src = np.full((180, 320, 3), 240, dtype=np.uint8)
+    src[30:140, 100:240] = [45, 75, 105]
+    src[45:85, 125:210] = [200, 110, 15]
+    src[100:125, 160:215] = [91, 177, 22]
+    lines = [{"id": "R01", "text": "Title", "ocr_box_px": [110, 60, 80, 32], "confidence": .96}]
+    report = decompose(Image.fromarray(src), lines, tmp_path)
+    assert any(item["reason"] == "inspect-art-overlap" for item in report["unresolved"])
+    assert not report["elements"]
+    assert not np.asarray(Image.open(tmp_path / "repair-mask.png")).any()

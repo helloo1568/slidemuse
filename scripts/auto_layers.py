@@ -51,7 +51,7 @@ def graphic_boxes(rgb, reserved):
                 yield [x + u, y + v, bw, bh], color
 
 
-def isolated_art(rgb, protected):
+def isolated_art(rgb, protected, conflicts=None):
     """Find a single dense, multicolor cutout surrounded by a predictable surface."""
     h, w = protected.shape
     kernel = np.ones((3, 3), np.uint8)
@@ -66,7 +66,7 @@ def isolated_art(rgb, protected):
         if min(x, y, w - x - bw, h - y - bh) < 5 or cv2.contourArea(contour) < .35 * bw * bh:
             continue
         area = bounds(box, rgb.shape, pad=5)
-        if protected[area].any():
+        if conflicts is None and protected[area].any():
             continue
         crop = rgb[area]
         rim = np.ones(crop.shape[:2], dtype=bool)
@@ -98,7 +98,44 @@ def isolated_art(rgb, protected):
         inner = mask[top:top + height, left:left + width]
         if inner.mean() >= .97 and inner[[0, -1]].all() and inner[:, [0, -1]].all():
             inner[:] = True
+        if protected[area].any():
+            if conflicts is not None and (mask & protected[area]).any():
+                conflicts.append([area[1].start + int(left), area[0].start + int(top), int(width), int(height)])
+            continue
         yield area, surface, mask
+
+
+def artwork_layer(crop, surface, mask):
+    """Undo background blending along a narrow edge with nearby opaque color evidence."""
+    alpha = mask.astype(np.uint8) * 255
+    foreground = np.where(mask[..., None], crop, 0)
+    x, y, w, h = cv2.boundingRect(alpha)
+    # Preserve every pixel of rectangular photos, including light borders.
+    if not mask[y:y + h, x:x + w].all():
+        interior = cv2.erode(alpha, np.ones((5, 5), np.uint8)) > 0
+        if interior.any():
+            distance, labels = cv2.distanceTransformWithLabels(
+                (~interior).astype(np.uint8), cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL)
+            edge = mask & ~interior & (distance <= 6)
+            palette = np.zeros((int(labels.max()) + 1, 3), dtype=np.uint8)
+            palette[labels[interior]] = crop[interior]
+            ink = palette[labels[edge]].astype(np.float32)
+            bg = surface[edge].astype(np.float32)
+            delta = crop[edge] - bg
+            direction = ink - bg
+            power = (direction ** 2).sum(axis=1)
+            weight = (delta * direction).sum(axis=1) / np.maximum(1, power)
+            opacity = np.rint(np.clip(weight, 0, 1) * 255)
+            error = np.abs(delta - direction * (opacity[:, None] / 255)).max(axis=1)
+            # Only replace a pixel if compositing it back reproduces the source.
+            valid = (power >= 60 ** 2) & (opacity >= 5) & (opacity < 251) & (error <= 1)
+            yy, xx = np.nonzero(edge)
+            positions = yy[valid], xx[valid]
+            foreground[positions] = ink[valid]
+            alpha[positions] = opacity[valid]
+    asset = Image.fromarray(foreground)
+    asset.putalpha(Image.fromarray(alpha))
+    return asset, int(np.count_nonzero((alpha > 0) & (alpha < 255)))
 
 
 def gap_marks(rgb, candidates):
@@ -280,22 +317,27 @@ def decompose(image, lines, stage):
     protected = reserved.copy()
     for line in lines:
         protected[bounds(line["ocr_box_px"], rgb.shape)] = True
-    for index, (area, patch, mask) in enumerate(isolated_art(rgb, protected), 1):
+    conflicts = []
+    for index, (area, patch, mask) in enumerate(isolated_art(rgb, protected, conflicts), 1):
         if reserved[area].any() or repaired[area].any():
             continue
         key = f"art-{index}"
         x, y, width, height = cv2.boundingRect(mask.astype(np.uint8))
         rect = [area[1].start + x, area[0].start + y, width, height]
-        layer = Image.fromarray(np.where(mask[..., None], rgb[area], 0))
-        layer.putalpha(Image.fromarray(mask.astype(np.uint8) * 255))
+        layer, softened = artwork_layer(rgb[area], patch, mask)
         name = f"object-{key}.png"
         layer.crop((x, y, x + width, y + height)).save(stage / name)
         background[area][mask] = patch[mask]
         repaired[area] |= mask
         reserved[bounds(rect, rgb.shape)] = True
-        regions.append({"id": key, "source_box_px": rect, "method": "multicolor-mask", "kind": "object"})
+        regions.append({"id": key, "source_box_px": rect, "method": "multicolor-mask",
+                        "kind": "object", "soft_edge_pixels": softened})
         elements.append({"id": key, "type": "image", "role": "asset", "path": name,
                          "x": rect[0], "y": rect[1], "w": width, "h": height})
+    for box in conflicts:
+        # Do not let the flat-color pass peel pieces off a text/illustration composite.
+        reserved[bounds(box, rgb.shape)] = True
+        skipped.append({"box_px": box, "reason": "inspect-art-overlap"})
     for index, (box, ink) in enumerate(graphic_boxes(rgb, reserved), 1):
         key = f"graphic-{index}"
         if reserved[bounds(box, rgb.shape)].any():
