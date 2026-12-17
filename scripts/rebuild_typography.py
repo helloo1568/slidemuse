@@ -159,7 +159,17 @@ def choose(jobs, canvas, root, backend):
             candidate = (rgb if rich else pixels)[y:y+h, x:x+w]
             if not rich and not metrics(candidate, len(job["element"]["text"].split("\n"))):
                 continue
-            error = float(np.abs(job["ref"] - candidate).sum())
+            difference = np.abs(job["ref"] - candidate)
+            if "bands" in job:
+                winners = job.setdefault("winners", {})
+                for i, (a, b) in enumerate(job["bands"]):
+                    error = int(difference[a:b].sum())
+                    if error < .78 * job["row_errors"][i] and error < winners.get(i, (float("inf"),))[0]:
+                        winners[i] = error, patch["spans"][i]
+                if winners:
+                    job["patch"] = {"spans": [winners[i][1] for i in sorted(winners)]}
+                continue
+            error = float(difference.sum())
             # Small rasterization differences do not justify replacing a typeface.
             cost = error + job["error"] * (.10 * ("font" in patch) + .02 * len(patch))
             if error < .78 * job["error"] and cost < job.get("cost", float("inf")):

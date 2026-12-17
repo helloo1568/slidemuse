@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import copy
+import itertools
 import shutil
 import tempfile
 from pathlib import Path
@@ -94,16 +95,16 @@ def proposals(slide, canvas, source, render, jobs=None, fonts=None):
         offset = translation(reference[area], rendered[area])
         if jobs is not None and w == 1600 and (not offset or offset[2] > .25):
             from rebuild_typography import screen, script
-            protected = any(key in e for key in ("spans", "text_outline", "text_gradient", "tracking_pt"))
+            protected = any(key in e for key in ("spans", "text_arc", "text_depth", "text_outline", "text_gradient", "tracking_pt"))
             families = (fonts or {}).get(script(e["text"]), ())
             job = None
-            if not protected and "\n" not in e["text"] and min(end-left, bottom_px-top) >= 12:
+            if not protected and min(end-left, bottom_px-top) >= 12:
                 change = reference[crop] - rendered[crop]
                 balance = abs(int(change.sum()))
                 magnitude = int(np.abs(change).sum())
                 # Skip tiny antialiasing differences and balanced subpixel shifts.
                 rich = balance > max(1200, .02*magnitude) and np.count_nonzero(np.abs(change) > 32) >= 36
-                if not rich and magnitude >= 1200 and len(e["text"]) >= 4:
+                if not rich and magnitude >= 1200 and len(e["text"]) >= 4 and "\n" not in e["text"]:
                     def extent(pixels):
                         cols = np.flatnonzero(np.max(np.abs(pixels - int(pixels[0, 0])), axis=0) > 40)
                         return int(np.ptp(cols)) if len(cols) else 0
@@ -160,10 +161,15 @@ def improves(source, before, after, moves):
         area = np.s_[t:b, l:r]
         scores = [int(diff[area].sum()) for diff in (old, new)]
         move["absolute_error"] = scores
+        cuts = move.get("line_cuts_px", ())
+        for start, stop in itertools.pairwise(cuts):
+            band = np.s_[start:stop, l:r]
+            if new[band].sum() > old[band].sum():
+                return False
         changed[area] = False
-    # Office may switch page rasterization when adding a gradient or outline.
+    # Office may switch page rasterization when adding WordArt.
     # Outside the edited boxes, allow only pixels restored exactly to the source.
-    if changed.any() and any({"text_gradient", "text_outline"} & m.get("style", {}).keys() for m in moves):
+    if changed.any() and any({"text_gradient", "text_outline", "text_arc", "text_depth"} & m.get("style", {}).keys() for m in moves):
         changed &= new.any(axis=2)
     return (not changed.any() and new.sum() < old.sum()
             and all(a > 0 and b <= .90 * a for a, b in (m["absolute_error"] for m in moves)))
@@ -220,6 +226,9 @@ def apply_typography(rows, jobs, canvas, root, backend):
         others.append({"id": e["id"], "from": [e["x"], e["y"]], "target": rectangle(e),
                        "check_px": job["box"], "style": patch,
                        "previous_style": {k: e.get(k, DEFAULTS.get(k)) for k in patch}})
+        if "cuts" in job:
+            top = round(e["y"] * 1600 / canvas["width"])
+            others[-1]["line_cuts_px"] = [top + y for y in job["cuts"]]
         row["moves"] = others
 
 

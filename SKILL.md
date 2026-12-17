@@ -112,7 +112,7 @@ python "<skill-dir>/slidemuse.py" render "<work>/image-deck/image-deck.pptx" "<w
 
 还原时沿用原图的视觉主次。直接还原图片、表格密集或文字框漏检时，若已安装本地识别，按[重建后端](references/editable-backend.md)使用 `rebuild local-hints` 补测需要的页。核对原图和已批准文稿，保留原始措辞、符号、单位与留白。检查实际渲染的差异框及整页。
 
-原图还原的 Scene 草稿完成后，用 [rebuild align](references/reconstruction.md#文字位置自动校正) 按需校正文字位置、字号、加粗、字体、行距和[局部混排与标题效果](references/reconstruction.md#局部混排与标题效果)，使用输出的 Scene 继续交付检查。
+原图还原的 Scene 草稿完成后，用 [rebuild align](references/reconstruction.md#文字位置自动校正) 按需校正文字位置、字号、加粗、字体、行距和[多行混排、弧形字和立体标题等效果](references/reconstruction.md#局部混排与标题效果)，使用输出的 Scene 继续交付检查。
 
 走 Scene 路径时，按[背景与分层](references/reconstruction.md)优先复用对齐的干净底图。只有一张原图且已安装本地识别时，可用 `rebuild layers --auto` 提取文字和配图候选并估算背景。多页可一次传入只含本次页面的图片目录，复用文字识别和补全模型。已配置人像模型时自动按需筛选，检查 `portrait.repair`。补全成功时已有独立人像，移开核对补全图，勿重复叠加。检查去掉前景的背景，再移动对象或改字复查残影和边缘。复杂遮挡、受保护素材和未对齐的底图按各自来源规则处理。
 

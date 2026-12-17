@@ -201,6 +201,19 @@
                 }
               }
             },
+            "text_arc": {
+              "enum": ["up", "down"]
+            },
+            "text_depth": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["color", "depth_pt", "direction"],
+              "properties": {
+                "color": {"$ref": "#/$defs/color"},
+                "depth_pt": {"type": "number", "exclusiveMinimum": 0, "maximum": 40},
+                "direction": {"enum": ["BottomRight", "BottomLeft", "TopRight", "TopLeft"]}
+              }
+            },
             "text_outline": {
               "type": "object",
               "additionalProperties": false,

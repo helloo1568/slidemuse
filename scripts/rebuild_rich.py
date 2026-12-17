@@ -50,6 +50,77 @@ def gradient(rgb, mask):
             yield {"text_gradient": {"start": hex_color(a), "end": hex_color(b), "angle": angle}}
 
 
+def arc_variant(e, x, y, ox, oy):
+    # Compare both wings with the centre. A tilted line has opposite signs.
+    if not (3 <= len(e["text"]) <= 48 and np.ptp(y) >= max(32, np.ptp(oy)*1.3)):
+        return
+    def bend(xs, ys):
+        pos = (xs - xs.min()) / np.ptp(xs)
+        groups = [ys[pos < .22], ys[(pos > .38) & (pos < .62)], ys[pos > .78]]
+        if min(map(len, groups)) < 24:
+            return np.zeros(2)
+        left, middle, right = [np.mean(g) for g in groups]
+        return np.array([left-middle, right-middle])
+
+    delta = bend(x, y) - bend(ox, oy)
+    if delta.prod() > 0 and min(abs(delta)) > max(8, .14*np.ptp(y)):
+        yield {"text_arc": "up" if delta[0] > 0 else "down"}
+
+
+def depth_variants(x, y, ox, oy, accent, scale):
+    # A solid extrusion grows on two adjacent edges, unlike a centred stroke.
+    left, right = int(ox.min()-x.min()), int(x.max()-ox.max())
+    top, bottom = int(oy.min()-y.min()), int(y.max()-oy.max())
+    dx, dy = right-left, bottom-top
+    if (min(abs(dx), abs(dy)) < 2 or max(abs(dx), abs(dy)) > min(abs(dx), abs(dy))*2
+            or max(abs(min(left, right)), abs(min(top, bottom))) > 1):
+        return
+    direction = ("Bottom" if dy > 0 else "Top") + ("Right" if dx > 0 else "Left")
+    # PowerPoint oblique camera projects about .21 of the depth on each axis.
+    estimate = round((abs(dx)+abs(dy))/(.42*scale))
+    # The flat material is still shaded by the light rig. Try inverse shading
+    # and retain the sampled colour as a fallback for different renderers.
+    corrected = hex_color(np.minimum(255, accent / .60))
+    for depth in (estimate, estimate-1, estimate+1):
+        if 1 <= depth <= 40:
+            for color in dict.fromkeys((corrected, hex_color(accent))):
+                yield {"text_depth": {"color": color, "depth_pt": depth, "direction": direction}}
+
+
+def multiline(e, rgb, current, bg, scale, families, latin):
+    lines = e["text"].split("\n")
+    if not 2 <= len(lines) <= 12 or not all(s.strip() for s in lines):
+        return
+    bands = []
+    for pixels in (rgb, current):
+        rows = (np.abs(pixels-bg).max(axis=2) > 38).any(axis=1)
+        runs = np.flatnonzero(np.diff(np.r_[False, rows, False])).reshape(-1, 2)
+        if len(runs) != len(lines) or min(runs[:, 1]-runs[:, 0]) < 8:
+            return
+        bands.append(runs)
+    start, stop = np.minimum(*bands)[:, 0], np.maximum(*bands)[:, 1]
+    if (start[1:] <= stop[:-1]).any():
+        return
+    offset = 0
+    choices = []
+    for line, a, b in zip(lines, start, stop):
+        candidates = []
+        if np.count_nonzero(np.abs(rgb[a:b]-current[a:b]).max(axis=2) > 36) >= 60:
+            for patch in variants(dict(e, text=line), rgb[a:b], current[a:b], bg, scale, families, latin):
+                if "spans" in patch:
+                    span = patch["spans"][0]
+                    candidates.append(dict(span, start=offset+span["start"], end=offset+span["end"]))
+        if candidates:
+            choices.append((int(a), int(b), candidates))
+        offset += len(line)+1
+    if choices:
+        # Compare rows independently in the same sample deck, avoiding a Cartesian product.
+        patches = [{"spans": [options[i % len(options)] for _, _, options in choices]}
+                   for i in range(max(len(options) for _, _, options in choices))]
+        cuts = [0, *map(int, (stop[:-1]+start[1:])//2), len(rgb)]
+        return patches, [(a, b) for a, b, _ in choices], cuts
+
+
 def variants(e, rgb, current, bg, scale, families, latin):
     fill = np.array(ImageColor.getrgb(e.get("color", "#172B4D")))
     mask = np.max(np.abs(rgb - bg), axis=2) > 38
@@ -58,6 +129,7 @@ def variants(e, rgb, current, bg, scale, families, latin):
     oy, ox = np.nonzero(old)
     if min(len(x), len(ox)) < 90 or min(np.ptp(x), np.ptp(ox)) < 20:
         return
+    yield from arc_variant(e, x, y, ox, oy)
     width, prev = int(np.ptp(x)), int(np.ptp(ox))
     if (abs(width-prev) > max(8, prev*.04) and abs(int(np.ptp(y))-int(np.ptp(oy))) <= 2
             and abs(len(x)/len(ox)-1) < .14):
@@ -110,6 +182,7 @@ def variants(e, rgb, current, bg, scale, families, latin):
     ax, ay = x[active], y[active]
     if np.ptp(ax) >= width*.82:
         if (np.abs(pixels-fill).max(axis=1) < 10).mean() > .10:
+            yield from depth_variants(x, y, ox, oy, accent, scale)
             for size in (.5, 1, 1.5, 2, 3):
                 yield {"text_outline": {"color": hex_color(accent), "width_pt": size}}
         return
@@ -133,7 +206,7 @@ def variants(e, rgb, current, bg, scale, families, latin):
 
 
 def screen_rich(e, reference, rendered, scale, families, latin=()):
-    if len(e["text"]) < 2 or "\n" in e["text"] or min(reference.size) < 12:
+    if len(e["text"]) < 2 or min(reference.size) < 12:
         return
     rgb = np.asarray(reference, dtype=np.int16)
     current = np.asarray(rendered, dtype=np.int16)
@@ -144,6 +217,13 @@ def screen_rich(e, reference, rendered, scale, families, latin=()):
     bg = np.median(rim, axis=0).astype(int)
     if np.count_nonzero(np.abs(rim-bg).max(axis=1) > 12) > .04*len(rim):
         return
+    if "\n" in e["text"]:
+        result = multiline(e, rgb, current, bg, scale, families, latin)
+        if not result:
+            return
+        patches, bands, cuts = result
+        return {"ref": rgb, "background": hex_color(bg), "error": int(diff.sum()), "variants": patches,
+                "bands": bands, "cuts": cuts, "row_errors": [int(diff[a:b].sum()) for a, b in bands]}
     patches = list(variants(e, rgb, current, bg, scale, families, latin))
     if patches:
         return {"ref": rgb, "background": hex_color(bg), "error": int(diff.sum()), "variants": patches}

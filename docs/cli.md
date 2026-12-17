@@ -32,7 +32,7 @@ python slidemuse.py doctor
 | `rebuild <命令>` | `scripts/editable_backend.py` | [完整图片重建后端](../references/editable-backend.md)支持表格、图表、素材、公式和任务恢复。用 `install.py --with-editable` 安装 |
 | `rebuild local-hints <run> [--page 3] [--detail]` | `scripts/local_ocr.py` | 用 `install.py --with-local-ocr` 安装完整后端和本地识别。新建任务可用 `rebuild prepare <input> --local-ocr` |
 | `rebuild layers <spec.json> <新目录>` | `scripts/rebuild_layers.py` | 按标注框分离[干净背景与可移动对象](../references/reconstruction.md)。适用于对齐底图或已确认的平滑背景，需 NumPy |
-| `rebuild align <scene.json> <新目录> [--page-spec <文件>] [--font <字体>]` | `scripts/rebuild_align.py` | [按需校正文字位置和排版](../references/reconstruction.md#文字位置自动校正)，支持[局部混排、字距、描边和渐变](../references/reconstruction.md#局部混排与标题效果)，输出经对比的 Scene、PPTX 和差异报告 |
+| `rebuild align <scene.json> <新目录> [--page-spec <文件>] [--font <字体>]` | `scripts/rebuild_align.py` | [按需校正文字位置和排版](../references/reconstruction.md#文字位置自动校正)，支持[多行混排、字距、描边、渐变、弧形和立体字](../references/reconstruction.md#局部混排与标题效果)，输出经对比的 Scene、PPTX 和差异报告 |
 | `rebuild layers --auto <单页图片或图片目录> <新目录>` | `scripts/auto_layers.py` | 用 `--with-local-ocr` 安装。可选 `--portrait-models <目录>` 启用[按需人像分割与背景补全](../references/reconstruction.md#可选人像分割)。离线提取文字、单色图形与独立多色配图候选，输出估算背景、补全遮罩与待核对区域 |
 | `generate <命令>` | `scripts/generate_backend.py` | [完整图片生成后端](../references/generate-backend.md)：逐页任务与提示、分派/结果/阻塞登记、状态汇总、图片版组装和去底；扩展依赖使用 `install.py --with-generate` |
 

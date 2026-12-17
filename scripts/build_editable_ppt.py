@@ -80,6 +80,34 @@ def styled_line(paragraph, line, offset, e):
             font._rPr.insert(0, stroke)
 
 
+def word_art(frame, e):
+    body = frame._txBody.bodyPr
+    if arc := e.get("text_arc"):
+        warp = OxmlElement("a:prstTxWarp")
+        warp.set("prst", "textArch" + arc.title() + "Pour")
+        warp.append(OxmlElement("a:avLst"))
+        body.insert(0, warp)
+    if depth := e.get("text_depth"):
+        scene = OxmlElement("a:scene3d")
+        camera = OxmlElement("a:camera")
+        camera.set("prst", "oblique" + depth["direction"])
+        scene.append(camera)
+        light = OxmlElement("a:lightRig")
+        light.set("rig", "threePt")
+        light.set("dir", "t")
+        scene.append(light)
+        body.append(scene)
+        solid = OxmlElement("a:sp3d")
+        solid.set("extrusionH", str(Pt(depth["depth_pt"])))
+        solid.set("prstMaterial", "flat")
+        side = OxmlElement("a:extrusionClr")
+        color = OxmlElement("a:srgbClr")
+        color.set("val", depth["color"][1:])
+        side.append(color)
+        solid.append(side)
+        body.append(solid)
+
+
 def text_frame(frame, text, e):
     frame.clear()
     frame.word_wrap = True
@@ -91,6 +119,8 @@ def text_frame(frame, text, e):
     }[e.get("valign", "top")]
     for attr in ("margin_left", "margin_right", "margin_top", "margin_bottom"):
         setattr(frame, attr, Pt(e.get("margin", 0)))
+    if "text_arc" in e or "text_depth" in e:
+        word_art(frame, e)
     rich = any(k in e for k in ("spans", "text_outline", "text_gradient", "tracking_pt"))
     offset = 0
     for i, line in enumerate(text.split("\n")):

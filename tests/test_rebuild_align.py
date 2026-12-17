@@ -234,3 +234,72 @@ def test_wider_latin_word_can_shift_the_trailing_chinese():
     e = {"text": "城市 SOUND 计划", "color": "#202020", "font": "Microsoft YaHei"}
     job = screen_rich(e, Image.fromarray(reference), Image.fromarray(pixels), 1.6, [], ["Arial"])
     assert {"spans": [{"start": 3, "end": 8, "font": "Arial", "bold": True}]} in job["variants"]
+
+
+def test_multiline_offsets_and_ambiguous_bands():
+    from rebuild_rich import screen_rich
+
+    e = {"text": "甲乙丙丁\n戊己庚辛", "color": "#202020"}
+    pixels = np.full((140, 240, 3), 255, dtype=np.uint8)
+    pixels[10:60, 20:220] = pixels[80:130, 20:220] = 32
+    current = Image.fromarray(pixels)
+    accent = pixels.copy()
+    accent[10:60, 70:120] = [206, 47, 33]
+    accent[80:130, 120:170] = [20, 120, 88]
+    job = screen_rich(e, Image.fromarray(accent), current, 1.6, [])
+    assert job["variants"][0]["spans"] == [
+        {"start": 1, "end": 2, "color": "#CE2F21"},
+        {"start": 7, "end": 8, "color": "#147858"}]
+    assert job["cuts"] == [0, 70, 140]
+    assert len(job["variants"]) == 2
+    assert screen_rich(e, current, current, 1.6, []) is None
+    accent[55:89, 30:50] = 32
+    assert screen_rich(e, Image.fromarray(accent), current, 1.6, []) is None
+
+
+def test_multiline_rejects_regression_in_one_line(tmp_path):
+    source, before, after = [tmp_path / f"{name}.png" for name in ("source", "before", "after")]
+    pixels = np.zeros((100, 100, 3), dtype=np.uint8)
+    Image.fromarray(pixels).save(source)
+    pixels[:40] = 255
+    Image.fromarray(pixels).save(before)
+    pixels[:40] = 0
+    pixels[60:62] = 255
+    Image.fromarray(pixels).save(after)
+    move = {"check_px": [0, 0, 100, 100], "line_cuts_px": [0, 50, 100]}
+    assert not align.improves(source, before, after, [move])
+
+
+@pytest.mark.parametrize("direction", ["up", "down"])
+def test_native_art_and_curvature(tmp_path, direction):
+    from build_editable_ppt import build_deck
+    from rebuild_rich import screen_rich
+
+    e = {"id": "art", "type": "text", "text": "SOUND", "color": "#202020",
+         "x": 30, "y": 20, "w": 600, "h": 200}
+    pixels = np.full((150, 240, 3), 255, dtype=np.uint8)
+    pixels[50:80, 20:220] = 32
+    current = Image.fromarray(pixels)
+    arch = np.full_like(pixels, 255)
+    for x in range(20, 220):
+        y = 30 + (x-120)**2 // 150
+        arch[y:y+30, x] = 32
+    if direction == "down":
+        arch = arch[::-1]
+    job = screen_rich(e, Image.fromarray(arch), current, 1.6, [])
+    assert {"text_arc": direction} in job["variants"]
+    solid = pixels.copy()
+    solid[80:84, 20:224] = solid[50:80, 220:224] = [206, 47, 33]
+    depth = screen_rich(e, Image.fromarray(solid), current, 1.6, [])["variants"][0]["text_depth"]
+    assert depth["direction"] == "BottomRight"
+    scene = {"version": "1.0", "canvas": {"width": 800, "height": 450},
+             "slides": [{"id": "cover", "elements": [dict(e, text_arc=direction),
+                         dict(e, id="depth", y=230, text_depth=depth)]}]}
+    path = tmp_path / "scene.json"
+    write_json(path, scene)
+    build_deck(path, tmp_path / "out.pptx")
+    arc, side = Presentation(tmp_path / "out.pptx").slides[0].shapes
+    assert arc.text == side.text == "SOUND"
+    assert arc._element.xpath(".//a:prstTxWarp")[0].get("prst") == "textArch" + direction.title() + "Pour"
+    assert side._element.xpath(".//a:camera")[0].get("prst") == "obliqueBottomRight"
+    assert int(side._element.xpath(".//a:sp3d")[0].get("extrusionH")) == depth["depth_pt"] * 12700
