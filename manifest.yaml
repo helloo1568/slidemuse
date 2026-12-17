@@ -213,6 +213,7 @@ files:
   - scripts/editable_backend.py
   - scripts/local_ocr.py
   - scripts/rebuild_align.py
+  - scripts/rebuild_typography.py
   - scripts/rebuild_layers.py
   - scripts/auto_layers.py
   - scripts/portrait_layers.py

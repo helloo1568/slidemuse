@@ -80,3 +80,79 @@ def test_local_improvement_cannot_hide_changes_elsewhere(tmp_path):
     changed.save(tmp_path / "new.png")
     assert not align.improves(tmp_path / "source.png", tmp_path / "old.png", tmp_path / "new.png",
                               [{"check_px": [50, 50, 200, 100]}])
+
+
+def test_typography_screen_only_on_real_style_differences():
+    from rebuild_typography import screen, script
+
+    original = np.full((90, 300), 255, dtype=np.int16)
+    original[10:30, 10:210] = 0
+    original[50:70, 10:210] = 0
+    e = {"text": "第一行\n第二行", "color": "#000000", "font": "Original", "line_spacing": 1.2}
+    assert script(e["text"]) != script("Latin label")
+    assert screen(e, original, original, []) is None
+    assert screen(e, original, np.roll(original, 5, axis=0), []) is None
+    assert screen(e, original, np.full_like(original, 255), []) is None
+    shifted = original.copy()
+    shifted[50:70] = 255
+    shifted[42:62, 10:210] = 0
+    job = screen(e, original, shifted, ["Other"])
+    assert {"line_spacing": 1.5} in job["variants"]
+    assert {"font": "Other", "line_spacing": 1.5} in job["variants"]
+    shifted[:, 0:5] = 0
+    assert screen(e, original, shifted, []) is None
+
+
+def test_size_and_weight_candidates():
+    from rebuild_typography import screen
+
+    original = np.full((64, 340), 255, dtype=np.int16)
+    original[6:54, 10:250] = 0
+    rendered = np.full_like(original, 255)
+    rendered[6:46, 10:210] = 0
+    e = {"text": "Title", "font_size": 20, "color": "#000000"}
+    samples = screen(e, original, rendered, [])
+    assert {"font_size": 24, "bold": True} in samples["variants"]
+    assert all("line_spacing" not in patch for patch in samples["variants"])
+
+
+def test_typography_retries_only_bad_page_and_verifies_output(tmp_path, monkeypatch):
+    import rebuild_typography as typography
+
+    def frame(bold):
+        rgb = np.full((900, 1600, 3), 255, dtype=np.uint8)
+        for x in range(45, 320, 25):
+            rgb[48:80, x:x+(12 if bold else 6)] = 0
+        return Image.fromarray(rgb)
+
+    frame(True).save(tmp_path / "ref.png")
+    scene = {"version": "1.0", "canvas": {"width": 1600, "height": 900}, "slides": [
+        {"id": f"s{n}", "source_image": "ref.png", "elements": [
+            {"id": "title", "type": "text", "text": "Title", "font_size": 20, "bold": n == 1,
+             "color": "#000000", "x": 30, "y": 30, "w": 300, "h": 80}]} for n in [1, 2]]}
+    write_json(tmp_path / "input.json", scene)
+    calls = []
+
+    def render(deck, frames, width, backend, numbers):
+        calls.append(numbers)
+        frames.mkdir()
+        doc = Presentation(deck)
+        for n in numbers:
+            bold = doc.slides[n-1].shapes[0].text_frame.paragraphs[0].font.bold
+            frame(bold).save(frames / f"{n:03d}.png")
+        return "powerpoint"
+
+    def samples(jobs, canvas, root, backend):
+        assert [job["page"] for job in jobs] == [1]
+        assert {"bold": True} in jobs[0]["variants"]
+        jobs[0]["patch"] = {"bold": True}
+
+    monkeypatch.setattr(align, "render_selected", render)
+    monkeypatch.setattr(typography, "choose", samples)
+    report = read_json(align.align(tmp_path / "input.json", tmp_path / "corrected"))
+    assert calls == [[1, 2], [2]]
+    assert report["pages"][1]["moves"][0]["style"] == {"bold": True}
+    assert report["pages"][1]["alignment"] == "corrected"
+    calls.clear()
+    align.align(tmp_path / "corrected/scene.json", tmp_path / "verified")
+    assert calls == [[1, 2]]

@@ -48,7 +48,10 @@ def translation(reference, rendered):
 
     x, y = offsets
     score, dx, dy = min((error(i, j), i, j) for i in range(x-3, x+4) for j in range(y-3, y+4))
-    return (dx, dy) if max(abs(dx), abs(dy)) >= 3 and score < error(0, 0) * .85 else None
+    initial = error(0, 0)
+    if max(abs(dx), abs(dy)) >= 3 and score < initial * .85:
+        return dx, dy, score / initial
+    return None
 
 
 def rectangle(e):
@@ -59,7 +62,7 @@ def overlap(a, b):
     return min(a[2], b[2]) > max(a[0], b[0]) and min(a[3], b[3]) > max(a[1], b[1])
 
 
-def proposals(slide, canvas, source, render):
+def proposals(slide, canvas, source, render, jobs=None, fonts=None):
     with Image.open(render) as im:
         w, h = im.size
         rendered = np.asarray(im.convert("L"), dtype=np.int16)
@@ -77,11 +80,21 @@ def proposals(slide, canvas, source, render):
         if e.get("rotation") or not e.get("text", "").strip():
             continue
         x, y, r, b = rectangle(e)
+        left, top, end, bottom_px = round(x*sx), round(y*sy), round(r*sx), round(b*sy)
+        crop = np.s_[top:bottom_px, left:end]
+        if np.array_equal(reference[crop], rendered[crop]):
+            continue
         pad = min(48, max(10, round(e["h"] * sy * .5)))
         l, t = max(0, round(x*sx) - pad), max(0, round(y*sy) - pad)
         right, bottom = min(w, round(r*sx) + pad), min(h, round(b*sy) + pad)
         area = np.s_[t:bottom, l:right]
         offset = translation(reference[area], rendered[area])
+        if jobs is not None and w == 1600 and (not offset or offset[2] > .25):
+            from rebuild_typography import screen, script
+            job = screen(e, reference[crop], rendered[crop], (fonts or {}).get(script(e["text"]), ()))
+            if job and not any(other is not e and overlap(rectangle(e), rectangle(other)) for other in text):
+                jobs.append(dict(job, element=e, box=[max(0, left-2), max(0, top-2),
+                                                      min(w, end+3), min(h, bottom_px+3)]))
         if not offset:
             continue
         dx, dy = offset[0] / sx, offset[1] / sy
@@ -158,7 +171,26 @@ def portable_scene(scene, base, stage):
                 item[key] = assets[source]
 
 
-def align(path, output, spec=None, backend="auto"):
+def apply_typography(rows, jobs, canvas, root, backend):
+    if not jobs:
+        return
+    from rebuild_typography import DEFAULTS, choose
+    choose(jobs, canvas, root, backend)
+    for job in jobs:
+        if "patch" not in job:
+            continue
+        e, patch = job["element"], job["patch"]
+        row = rows[job["page"]]
+        others = [m for m in row["moves"] if m["id"] != e["id"]]
+        if any(overlap(m["check_px"], job["box"]) for m in others):
+            continue
+        others.append({"id": e["id"], "from": [e["x"], e["y"]], "target": rectangle(e),
+                       "check_px": job["box"], "style": patch,
+                       "previous_style": {k: e.get(k, DEFAULTS[k]) for k in patch}})
+        row["moves"] = others
+
+
+def align(path, output, spec=None, backend="auto", fonts=()):
     if output.exists() or output.is_symlink():
         raise ValueError("Choose a new alignment output directory")
     scene, _ = load_scene(path)
@@ -166,12 +198,28 @@ def align(path, output, spec=None, backend="auto"):
     numbers = list(range(1, len(pages) + 1))
     if spec:
         sources = reference_files(spec, len(pages))
-        if [s["id"] for s in read_json(spec)["slides"]] != [s["id"] for s in pages]:
+        spec_data = read_json(spec)
+        if [s["id"] for s in spec_data["slides"]] != [s["id"] for s in pages]:
             raise ValueError("Scene and Page Spec page IDs must agree in order")
     else:
         if not all(s.get("source_image") for s in pages):
             raise ValueError("Supply --page-spec or a source_image on every Scene slide")
         sources = [asset_path(path.parent, s["source_image"]) for s in pages]
+    families = list(fonts)
+    if spec:
+        tokens = spec_data.get("style", {}).get("tokens", {}).get("typography", {})
+        if isinstance(tokens, dict):
+            families.extend(tokens.get(k) for k in ("heading_font", "body_font"))
+    from rebuild_typography import script
+    families = list(dict.fromkeys(f for f in families if isinstance(f, str) and f.strip()))
+    pools = {"cjk": families.copy(), "other": families.copy()}
+    for slide in pages:
+        for item in walk(slide["elements"]):
+            if item["type"] == "text":
+                pool = pools[script(item["text"])]
+                family = item.get("font", "Arial")
+                if family not in pool and len(pool) < 4:
+                    pool.append(family)
     hashes = [sha256(s) for s in sources]
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=output.parent) as temp:
@@ -185,16 +233,21 @@ def align(path, output, spec=None, backend="auto"):
         build_deck(scene_file, deck, spec)
         frames = stage / "renders"
         backend = render_selected(deck, frames, 1600, backend, numbers)
-        rows, selected = [], []
+        rows, selected, jobs = [], [], []
         for n, slide, source in zip(numbers, pages, sources):
             frame = frames / f"{n:03d}.png"
-            moves, warnings = proposals(slide, scene["canvas"], source, frame)
+            pending = []
+            moves, warnings = proposals(slide, scene["canvas"], source, frame, pending, pools)
+            jobs.extend(dict(job, page=n-1) for job in pending)
             rows.append({"id": slide["id"], "moves": moves, "warnings": warnings, "alignment": "unchanged"})
+        apply_typography(rows, jobs, scene["canvas"], root, backend)
+        for n, slide, row in zip(numbers, pages, rows):
+            moves = row["moves"]
             if moves:
                 selected.append(n)
                 by_id = {e["id"]: e for e in slide["elements"]}
                 for move in moves:
-                    by_id[move["id"]].update(x=move["target"][0], y=move["target"][1])
+                    by_id[move["id"]].update(x=move["target"][0], y=move["target"][1], **move.get("style", {}))
         if selected:
             before = stage / "before"
             before.mkdir()
@@ -248,9 +301,10 @@ def main(argv):
     parser.add_argument("output", type=Path)
     parser.add_argument("--page-spec", type=Path)
     parser.add_argument("--backend", choices=["auto", "powerpoint", "libreoffice"], default="auto")
+    parser.add_argument("--font", action="append", default=[], help="Additional approved font candidate (repeatable)")
     args = parser.parse_args(argv)
     try:
-        print(align(args.scene, args.output, args.page_spec, args.backend))
+        print(align(args.scene, args.output, args.page_spec, args.backend, args.font))
     except (OSError, ValueError, RuntimeError) as exc:
         parser.error(str(exc))
     return 0
