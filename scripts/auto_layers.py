@@ -1,4 +1,4 @@
-"""Reviewable single-slide decomposition. No service, input annotations or reference plate."""
+"""Reviewable image decomposition. No service, input annotations or reference plate."""
 from __future__ import annotations
 
 import hashlib
@@ -270,7 +270,7 @@ def estimate(region, ink):
     return backdrop.astype(np.uint8), pixels, alpha, ink.astype(np.uint8), method
 
 
-def decompose(image, lines, stage, portrait_models=None):
+def decompose(image, lines, stage, portrait_models=None, sessions=None):
     rgb = np.asarray(image)
     h, w = rgb.shape[:2]
     background = rgb.copy()
@@ -362,23 +362,47 @@ def decompose(image, lines, stage, portrait_models=None):
         report["portrait"] = propose(rgb, lines, report, stage, Path(portrait_models))
         if report["portrait"]["status"] == "candidate":
             from portrait_repair import repair
-            report["portrait"]["repair"] = repair(rgb, lines, report, stage, Path(portrait_models))
+            report["portrait"]["repair"] = repair(rgb, lines, report, stage, Path(portrait_models), sessions)
+    return report
+
+
+def process_page(path, stage, portrait_models, sessions):
+    source, digest = read_image(path.parent, path.name)
+    slide = {"width": 13.333333, "height": 13.333333 * source.height / source.width}
+    if "ocr" not in sessions:
+        sessions["ocr"] = load_engine(False)
+    lines = recognize(sessions["ocr"], source, {"slide": slide})
+    stage.mkdir()
+    report = decompose(source, lines, stage, portrait_models, sessions)
+    report["source_sha256"] = digest
+    report["sha256"] = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in stage.glob("*.png")}
+    write_json(stage / "layers.json", report)
     return report
 
 
 def auto_layers(path: Path, output: Path, portrait_models=None):
     if output.exists() or output.is_symlink():
         raise ValueError("Choose a new layer output directory")
-    source, digest = read_image(path.parent, path.name)
-    slide = {"width": 13.333333, "height": 13.333333 * source.height / source.width}
-    lines = recognize(load_engine(False), source, {"slide": slide})
+    batch = path.is_dir()
+    if batch:
+        pages = sorted((p for p in path.iterdir() if p.suffix.lower() in {".png", ".jpg", ".jpeg", ".webp"}
+                        and not p.is_symlink() and p.is_file()), key=lambda p: p.name)
+        if not pages:
+            raise ValueError("No slide images found in input directory")
     output.parent.mkdir(parents=True, exist_ok=True)
+    sessions = {}
     with tempfile.TemporaryDirectory(dir=output.parent) as tmp:
         stage = Path(tmp) / "layers"
-        stage.mkdir()
-        report = decompose(source, lines, stage, portrait_models)
-        report["source_sha256"] = digest
-        report["sha256"] = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in stage.glob("*.png")}
-        write_json(stage / "layers.json", report)
+        if batch:
+            stage.mkdir()
+            report = {"pages": []}
+            for index, page in enumerate(pages, 1):
+                relative = f"{index:03d}"
+                result = process_page(page, stage / relative, portrait_models, sessions)
+                report["pages"].append({"source": page.name, "source_sha256": result["source_sha256"],
+                                        "report": f"{relative}/layers.json"})
+            write_json(stage / "index.json", report)
+        else:
+            report = process_page(path, stage, portrait_models, sessions)
         stage.rename(output)
     return report

@@ -153,9 +153,9 @@ def split_layers(spec_path, output):
 
 def main(argv):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("spec", type=Path, help="Layer specification, or a single slide image with --auto")
+    parser.add_argument("spec", type=Path, help="Layer specification, or an image or image directory with --auto")
     parser.add_argument("output", type=Path)
-    parser.add_argument("--auto", action="store_true", help="Propose layers and repair a single slide locally")
+    parser.add_argument("--auto", action="store_true", help="Propose layers and repair slides locally")
     parser.add_argument("--portrait-models", type=Path, help="Local YuNet and MODNet directory for --auto")
     args = parser.parse_args(argv)
     if args.portrait_models and not args.auto:

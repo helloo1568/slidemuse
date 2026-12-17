@@ -1,6 +1,8 @@
 """Local portrait background estimates. Never download weights at inference time."""
 from __future__ import annotations
 
+import os
+
 import cv2
 import numpy as np
 from PIL import Image
@@ -8,8 +10,18 @@ from portrait_layers import model
 from rebuild_layers import smooth_surface
 
 
-def inpaint(crop, missing, folder):
+def lama_session(folder):
     import onnxruntime as ort
+
+    options = ort.SessionOptions()
+    # Limit CPU contention on large hosts and do not spin between pages.
+    cpu_count = getattr(os, "process_cpu_count", os.cpu_count)
+    options.intra_op_num_threads = min(8, cpu_count() or 1)
+    options.add_session_config_entry("session.intra_op.allow_spinning", "0")
+    return ort.InferenceSession(model(folder, "lama.onnx"), options, providers=["CPUExecutionProvider"])
+
+
+def inpaint(crop, missing, folder, sessions=None):
 
     h, w = missing.shape
     scale = 512 / max(h, w)
@@ -20,11 +32,13 @@ def inpaint(crop, missing, folder):
     borders = (0, 512 - size[1], 0, 512 - size[0], cv2.BORDER_REFLECT)
     image = cv2.copyMakeBorder(pixels, *borders).astype(np.float32) / 255
     holes = cv2.copyMakeBorder(mask.astype(np.float32), *borders)
-    options = ort.SessionOptions()
-    options.intra_op_num_threads = 3
-    weights = model(folder, "lama.onnx")
     try:
-        session = ort.InferenceSession(weights, options, providers=["CPUExecutionProvider"])
+        # Only the active batch owns the session. Never persist user images or predictions.
+        session = sessions.get(folder) if sessions is not None else None
+        if session is None:
+            session = lama_session(folder)
+            if sessions is not None:
+                sessions[folder] = session
         out = session.run(None, {"image": image.transpose(2, 0, 1)[None], "mask": holes[None, None]})[0]
     except Exception as exc:
         # ONNX Runtime exposes backend-specific exception types across versions.
@@ -49,7 +63,7 @@ def smooth_fill(crop, missing):
     return None
 
 
-def repair(rgb, lines, report, stage, folder):
+def repair(rgb, lines, report, stage, folder, sessions=None):
     portrait = report["portrait"]
     parent = portrait["source_layer"]
     h, w = rgb.shape[:2]
@@ -90,7 +104,7 @@ def repair(rgb, lines, report, stage, folder):
             return {"status": "model-not-installed"}
         method = "lama"
         try:
-            patch = inpaint(crop, missing, folder)
+            patch = inpaint(crop, missing, folder, sessions)
         except (ImportError, OSError, ValueError, RuntimeError, cv2.error) as exc:
             return {"status": "model-unavailable", "detail": str(exc)}
     if np.array_equal(patch[missing], crop[missing]):

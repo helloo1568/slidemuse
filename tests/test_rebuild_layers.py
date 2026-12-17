@@ -347,7 +347,7 @@ def test_portrait_complex_repair_localized(tmp_path, monkeypatch, embedded):
     src, _, report = portrait_scene(tmp_path, True, embedded)
     calls = []
 
-    def predict(crop, mask, folder):
+    def predict(crop, mask, folder, sessions):
         calls.append(crop.shape)
         return np.full_like(crop, 77)
 
@@ -388,3 +388,59 @@ def test_portrait_repair_preserves_candidates_on_failure(tmp_path):
     assert repair(src, [], report, tmp_path, tmp_path)["status"] == "model-unavailable"
     assert not report["elements"] and report["portrait"]["requires_clean_background"]
     assert not (tmp_path / "background.png").exists()
+
+
+def test_layer_directory_reuses_ocr_and_releases_sessions(tmp_path, monkeypatch):
+    import auto_layers
+    import portrait_layers
+    import portrait_repair
+
+    source = tmp_path / "inputs"
+    source.mkdir()
+    for name, color in [("002.jpg", "black"), ("001.PNG", "white")]:
+        Image.new("RGB", (256, 256), color).save(source / name)
+    (source / "notes.txt").write_text("ignored", encoding="utf8")
+    engines = []
+    monkeypatch.setattr(auto_layers, "load_engine", lambda detail: engines.append(object()) or engines[-1])
+    monkeypatch.setattr(auto_layers, "recognize", lambda *args: [])
+    monkeypatch.setattr(portrait_layers, "model", lambda *args: pytest.fail("loaded an unused model"))
+    monkeypatch.setattr(portrait_repair, "lama_session", lambda *args: pytest.fail("started LaMa"))
+    for name in ("run-a", "run-b"):
+        dest = tmp_path / name
+        assert main(["--offline", "layers", "--auto", str(source), str(dest),
+                     "--portrait-models", str(tmp_path)]) == 0
+        pages = read_json(dest / "index.json")["pages"]
+        assert [page["source"] for page in pages] == ["001.PNG", "002.jpg"]
+        for page in pages:
+            report = read_json(dest / page["report"])
+            assert report["source_sha256"] == page["source_sha256"]
+            assert report["portrait"]["status"] == "skip-simple"
+    assert len(engines) == 2
+    (source / "003.png").write_bytes(b"invalid")
+    with pytest.raises(OSError):
+        auto_layers.auto_layers(source, tmp_path / "partial")
+    assert not (tmp_path / "partial").exists()
+
+
+def test_lama_reuses_only_session_and_runs_each_input(tmp_path, monkeypatch):
+    import portrait_repair as pr
+
+    created = []
+
+    class Session:
+        def __init__(self, folder):
+            created.append(folder)
+
+        def run(self, outputs, feed):
+            assert feed["image"].shape == (1, 3, 512, 512)
+            assert feed["mask"].shape == (1, 1, 512, 512)
+            return [feed["image"] * 255]
+
+    monkeypatch.setattr(pr, "lama_session", Session)
+    sessions = {}
+    for color in (20, 90):
+        src = np.full((90, 120, 3), color, np.uint8)
+        assert np.array_equal(pr.inpaint(src, np.ones((90, 120), bool), tmp_path, sessions), src)
+    assert created == [tmp_path]
+    pr.inpaint(src, np.ones((90, 120), bool), tmp_path, {})
+    assert created == [tmp_path, tmp_path]
