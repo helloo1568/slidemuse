@@ -10,7 +10,7 @@ from pathlib import Path
 import numpy as np
 from build_editable_ppt import build_deck
 from json_io import read_json, write_json
-from PIL import Image, ImageOps
+from PIL import Image, ImageChops, ImageOps
 from render_deck import build_review, reference_files, render_selected, sha256
 from scene import asset_path, load_scene, walk
 
@@ -63,16 +63,18 @@ def overlap(a, b):
 
 
 def proposals(slide, canvas, source, render, jobs=None, fonts=None):
+    if source.stat().st_size == render.stat().st_size and sha256(source) == sha256(render):
+        return [], []
     with Image.open(render) as im:
         w, h = im.size
-        rendered = np.asarray(im.convert("L"), dtype=np.int16)
+        image = im.convert("RGB")
     with Image.open(source) as im:
         ref = ImageOps.exif_transpose(im)
         if abs(ref.width * h / ref.height - w) > 2:
             return [], ["aspect-mismatch"]
-        reference = np.asarray(ref.convert("L").resize((w, h), Image.Resampling.LANCZOS), dtype=np.int16)
-    if np.array_equal(reference, rendered):
-        return [], []
+        original = ref.convert("RGB").resize((w, h), Image.Resampling.LANCZOS)
+    reference = np.asarray(original.convert("L"), dtype=np.int16)
+    rendered = np.asarray(image.convert("L"), dtype=np.int16)
     sx, sy = w / canvas["width"], h / canvas["height"]
     moves, warnings = [], []
     text = [e for e in slide["elements"] if e["type"] == "text"]
@@ -82,7 +84,8 @@ def proposals(slide, canvas, source, render, jobs=None, fonts=None):
         x, y, r, b = rectangle(e)
         left, top, end, bottom_px = round(x*sx), round(y*sy), round(r*sx), round(b*sy)
         crop = np.s_[top:bottom_px, left:end]
-        if np.array_equal(reference[crop], rendered[crop]):
+        bounds = (left, top, end, bottom_px)
+        if np.array_equal(reference[crop], rendered[crop]) and original.crop(bounds) == image.crop(bounds):
             continue
         pad = min(48, max(10, round(e["h"] * sy * .5)))
         l, t = max(0, round(x*sx) - pad), max(0, round(y*sy) - pad)
@@ -91,7 +94,33 @@ def proposals(slide, canvas, source, render, jobs=None, fonts=None):
         offset = translation(reference[area], rendered[area])
         if jobs is not None and w == 1600 and (not offset or offset[2] > .25):
             from rebuild_typography import screen, script
-            job = screen(e, reference[crop], rendered[crop], (fonts or {}).get(script(e["text"]), ()))
+            protected = any(key in e for key in ("spans", "text_outline", "text_gradient", "tracking_pt"))
+            families = (fonts or {}).get(script(e["text"]), ())
+            job = None
+            if not protected and "\n" not in e["text"] and min(end-left, bottom_px-top) >= 12:
+                change = reference[crop] - rendered[crop]
+                balance = abs(int(change.sum()))
+                magnitude = int(np.abs(change).sum())
+                # Skip tiny antialiasing differences and balanced subpixel shifts.
+                rich = balance > max(1200, .02*magnitude) and np.count_nonzero(np.abs(change) > 32) >= 36
+                if not rich and magnitude >= 1200 and len(e["text"]) >= 4:
+                    def extent(pixels):
+                        cols = np.flatnonzero(np.max(np.abs(pixels - int(pixels[0, 0])), axis=0) > 40)
+                        return int(np.ptp(cols)) if len(cols) else 0
+
+                    old_width = extent(rendered[crop])
+                    rich = abs(extent(reference[crop])-old_width) > max(8, old_width*.04)
+                if not rich and magnitude < 1200:
+                    delta = ImageChops.difference(original.crop(bounds), image.crop(bounds))
+                    rich = max(c[1] for c in delta.getextrema()) > 48
+            else:
+                rich = False
+            if rich:
+                from rebuild_rich import screen_rich
+                scale = w / (72 * canvas.get("width_inches", 13.333333))
+                job = screen_rich(e, original.crop(bounds), image.crop(bounds), scale, families, (fonts or {}).get("other", ()))
+            if not protected and job is None:
+                job = screen(e, reference[crop], rendered[crop], families)
             if job and not any(other is not e and overlap(rectangle(e), rectangle(other)) for other in text):
                 jobs.append(dict(job, element=e, box=[max(0, left-2), max(0, top-2),
                                                       min(w, end+3), min(h, bottom_px+3)]))
@@ -132,6 +161,10 @@ def improves(source, before, after, moves):
         scores = [int(diff[area].sum()) for diff in (old, new)]
         move["absolute_error"] = scores
         changed[area] = False
+    # Office may switch page rasterization when adding a gradient or outline.
+    # Outside the edited boxes, allow only pixels restored exactly to the source.
+    if changed.any() and any({"text_gradient", "text_outline"} & m.get("style", {}).keys() for m in moves):
+        changed &= new.any(axis=2)
     return (not changed.any() and new.sum() < old.sum()
             and all(a > 0 and b <= .90 * a for a, b in (m["absolute_error"] for m in moves)))
 
@@ -186,7 +219,7 @@ def apply_typography(rows, jobs, canvas, root, backend):
             continue
         others.append({"id": e["id"], "from": [e["x"], e["y"]], "target": rectangle(e),
                        "check_px": job["box"], "style": patch,
-                       "previous_style": {k: e.get(k, DEFAULTS[k]) for k in patch}})
+                       "previous_style": {k: e.get(k, DEFAULTS.get(k)) for k in patch}})
         row["moves"] = others
 
 

@@ -162,6 +162,89 @@
             "italic": {
               "type": "boolean"
             },
+            "spans": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "start",
+                  "end"
+                ],
+                "properties": {
+                  "start": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "end": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "font": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "font_size": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "bold": {
+                    "type": "boolean"
+                  },
+                  "italic": {
+                    "type": "boolean"
+                  },
+                  "color": {
+                    "$ref": "#/$defs/color"
+                  }
+                }
+              }
+            },
+            "text_outline": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "color",
+                "width_pt"
+              ],
+              "properties": {
+                "color": {
+                  "$ref": "#/$defs/color"
+                },
+                "width_pt": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "maximum": 20
+                }
+              }
+            },
+            "text_gradient": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "start",
+                "end"
+              ],
+              "properties": {
+                "start": {
+                  "$ref": "#/$defs/color"
+                },
+                "end": {
+                  "$ref": "#/$defs/color"
+                },
+                "angle": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 360
+                }
+              }
+            },
+            "tracking_pt": {
+              "type": "number",
+              "minimum": -20,
+              "maximum": 50
+            },
             "align": {
               "enum": [
                 "left",

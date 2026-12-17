@@ -214,6 +214,7 @@ files:
   - scripts/local_ocr.py
   - scripts/rebuild_align.py
   - scripts/rebuild_typography.py
+  - scripts/rebuild_rich.py
   - scripts/rebuild_layers.py
   - scripts/auto_layers.py
   - scripts/portrait_layers.py

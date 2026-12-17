@@ -120,7 +120,7 @@ def choose(jobs, canvas, root, backend):
     samples = []
     left = top = row = 0
     for job in jobs:
-        h, w = job["ref"].shape
+        h, w = job["ref"].shape[:2]
         if w > width or h > height:
             continue
         for patch in job["variants"]:
@@ -134,8 +134,13 @@ def choose(jobs, canvas, root, backend):
                 samples.append([])
             text = dict(job["element"], **patch)
             text.update(x=left * canvas["width"] / width, y=top * canvas["height"] / height,
-                        color="#000000", id=f"test-{len(samples[-1])}")
-            add_element(slide.shapes, text, root, sx, sy)
+                        id=f"test-{len(samples[-1])}")
+            if "background" not in job:
+                text["color"] = "#000000"
+            shape = add_element(slide.shapes, text, root, sx, sy)
+            if "background" in job:
+                shape.fill.solid()
+                shape.fill.fore_color.rgb = RGBColor.from_string(job["background"][1:])
             samples[-1].append((job, patch, left, top))
             left += w + 12
             row = max(row, h)
@@ -146,11 +151,13 @@ def choose(jobs, canvas, root, backend):
     render_selected(path, root / "samples", width, backend, list(range(1, len(samples)+1)))
     for n, group in enumerate(samples, 1):
         with Image.open(root / "samples" / f"{n:03d}.png") as im:
+            rgb = np.asarray(im.convert("RGB"), dtype=np.int16) if any("background" in j[0] for j in group) else None
             pixels = 1 - np.asarray(im.convert("L"), dtype=np.float32) / 255
         for job, patch, x, y in group:
-            h, w = job["ref"].shape
-            candidate = pixels[y:y+h, x:x+w]
-            if not metrics(candidate, len(job["element"]["text"].split("\n"))):
+            h, w = job["ref"].shape[:2]
+            rich = "background" in job
+            candidate = (rgb if rich else pixels)[y:y+h, x:x+w]
+            if not rich and not metrics(candidate, len(job["element"]["text"].split("\n"))):
                 continue
             error = float(np.abs(job["ref"] - candidate).sum())
             # Small rasterization differences do not justify replacing a typeface.

@@ -90,6 +90,12 @@ def validate_scene(scene: dict, base: Path) -> list[str]:
                 raise ValueError(f"Duplicate element id: {label}")
             ids.add(e["id"])
             kind = e["type"]
+            if kind == "text" and e.get("spans"):
+                end = 0
+                for span in e["spans"]:
+                    if not end <= span["start"] < span["end"] <= len(e["text"]):
+                        raise ValueError(f"{label}: spans must be ordered, non-overlapping and inside text")
+                    end = span["end"]
             if kind == "group":
                 continue
             if kind == "line":

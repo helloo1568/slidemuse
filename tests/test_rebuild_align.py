@@ -156,3 +156,81 @@ def test_typography_retries_only_bad_page_and_verifies_output(tmp_path, monkeypa
     calls.clear()
     align.align(tmp_path / "corrected/scene.json", tmp_path / "verified")
     assert calls == [[1, 2]]
+
+
+def test_native_inline_styles_preserve_text_and_line_breaks(tmp_path):
+    from build_editable_ppt import build_deck
+
+    e = {"id": "headline", "type": "text", "text": "记录 AI\n再出发", "font_size": 26,
+         "font": "Microsoft YaHei", "x": 30, "y": 20, "w": 600, "h": 200,
+         "spans": [{"start": 3, "end": 5, "font": "Arial", "bold": True,
+                    "italic": True, "color": "#CA3020", "font_size": 33}],
+         "tracking_pt": 2, "text_outline": {"color": "#224466", "width_pt": 1.5},
+         "text_gradient": {"start": "#EE8040", "end": "#004488", "angle": 90}}
+    scene = {"version": "1.0", "canvas": {"width": 800, "height": 450},
+             "slides": [{"id": "cover", "elements": [e]}]}
+    path = tmp_path / "scene.json"
+    write_json(path, scene)
+    build_deck(path, tmp_path / "out.pptx")
+    shapes = Presentation(tmp_path / "out.pptx").slides[0].shapes
+    assert len(shapes) == 1 and shapes[0].text == e["text"]
+    first, second = shapes[0].text_frame.paragraphs
+    span = first.runs[1]
+    assert span.text == "AI" and span.font.name == "Arial" and span.font.size.pt == 33
+    assert span.font.bold and span.font.italic and str(span.font.color.rgb) == "CA3020"
+    assert span.font._rPr.get("spc") == "200"
+    assert span._r.xpath("./a:rPr/a:ln")[0].get("w") == "19050"
+    assert second.runs[0]._r.xpath("./a:rPr/a:gradFill/a:gsLst/a:gs/a:srgbClr")[0].get("val") == "EE8040"
+    e["spans"].append({"start": 4, "end": 6, "bold": True})
+    write_json(path, scene)
+    with pytest.raises(ValueError, match="spans"):
+        build_deck(path, tmp_path / "invalid.pptx")
+
+
+def test_rich_color_and_effect_candidates():
+    from rebuild_rich import screen_rich
+
+    e = {"text": "甲乙丙丁", "color": "#202020"}
+    pixels = np.full((80, 240, 3), 255, dtype=np.uint8)
+    pixels[10:60, 20:220] = 32
+    current = Image.fromarray(pixels)
+    accent = pixels.copy()
+    accent[10:60, 70:120] = [206, 47, 33]
+    result = screen_rich(e, Image.fromarray(accent), current, 1.6, [])
+    assert {"spans": [{"start": 1, "end": 2, "color": "#CE2F21"}]} in result["variants"]
+    outline = pixels.copy()
+    outline[9:12, 20:220] = [206, 47, 33]
+    result = screen_rich(e, Image.fromarray(outline), current, 1.6, [])
+    assert {"text_outline": {"color": "#CE2F21", "width_pt": 1.5}} in result["variants"]
+    gradient = pixels.copy()
+    gradient[10:60, 20:220, 0] = np.arange(40, 240)
+    result = screen_rich(e, Image.fromarray(gradient), current, 1.6, [])
+    assert any(v.get("text_gradient", {}).get("angle") == 0 for v in result["variants"])
+    assert screen_rich(e, current, current, 1.6, []) is None
+
+
+def test_effects_allow_only_exact_restoration_outside_box(tmp_path):
+    frame = sample(tmp_path)
+    old = frame(74)
+    old.putpixel((250, 125), (30, 30, 30))
+    old.save(tmp_path / "old.png")
+    new = frame(60)
+    move = {"check_px": [50, 50, 200, 100], "style": {"text_gradient": {}}}
+    for color, expected in [(255, True), (254, False)]:
+        new.putpixel((250, 125), (color, color, color))
+        new.save(tmp_path / "new.png")
+        assert bool(align.improves(tmp_path / "source.png", tmp_path / "old.png",
+                                   tmp_path / "new.png", [move])) is expected
+
+
+def test_wider_latin_word_can_shift_the_trailing_chinese():
+    from rebuild_rich import screen_rich
+
+    pixels = np.full((70, 450, 3), 255, dtype=np.uint8)
+    pixels[15:50, 10:410] = 32
+    reference = pixels.copy()
+    reference[15:35, 150:255] = 255
+    reference[15:35, 300:409] = 255
+    e = {"text": "城市 SOUND 计划", "color": "#202020", "font": "Microsoft YaHei"}
+    job = screen_rich(e, Image.fromarray(reference), Image.fromarray(pixels), 1.6, [], ["Arial"])
+    assert {"spans": [{"start": 3, "end": 8, "font": "Arial", "bold": True}]} in job["variants"]
