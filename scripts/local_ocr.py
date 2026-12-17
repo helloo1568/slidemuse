@@ -67,7 +67,7 @@ def recognize(engine, source, request):
     from PIL import Image
     from text_hints import attach_font_sizes
 
-    with Image.open(source) as image:
+    with (source.copy() if isinstance(source, Image.Image) else Image.open(source)) as image:
         width, height = image.size
         gray = np.asarray(image.convert("L"))
         result = engine(image.convert("RGB"))

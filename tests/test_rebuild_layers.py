@@ -104,3 +104,78 @@ def test_multicolor_difference_mask_keeps_holes_and_disconnected_parts(tmp_path)
     with Image.open(tmp_path / "out/object-symbol.png") as asset:
         assert asset.getpixel((5, 14)) == (0, 0, 0, 0)
         assert asset.getpixel((25, 4))[3] == 255
+
+
+def test_auto_separates_single_image_with_no_reference_and_keeps_gaps(tmp_path, monkeypatch):
+    import auto_layers
+
+    src = np.full((180, 360, 3), [240, 230, 225], dtype=np.uint8)
+    src[36:60, 24:86:5] = [54, 43, 30]
+    src[90:131, 222:240] = [151, 33, 19]
+    src[100:120, 239:257] = [151, 33, 19]
+    src[103:109, 226:234] = [240, 230, 225]
+    source = tmp_path / "单图.png"
+    Image.fromarray(src).save(source)
+    monkeypatch.setattr(auto_layers, "load_engine", lambda detail: None)
+    monkeypatch.setattr(auto_layers, "recognize", lambda *args: [
+        {"id": "R01", "text": "Heading", "ocr_box_px": [19, 30, 76, 34], "confidence": .99},
+        {"id": "R02", "text": "川", "ocr_box_px": [215, 78, 56, 72], "confidence": .71}])
+    out = tmp_path / "detected"
+    assert main(["--offline", "layers", "--auto", str(source), str(out)]) == 0
+    report = read_json(out / "layers.json")
+    assert report["review_required"]
+    assert [line["id"] for line in report["text_candidates"]] == ["R01"]
+    assert report["unresolved"][0]["id"] == "R02"
+    bg, graphic = report["elements"]
+    assert [graphic[k] for k in ("x", "y", "w", "h")] == [222, 90, 35, 41]
+    with Image.open(out / graphic["path"]) as asset:
+        assert asset.getpixel((6, 14))[3] == 0
+    with Image.open(out / bg["path"]) as image:
+        assert np.all(np.asarray(image) == [240, 230, 225])
+    with Image.open(out / report["repair_mask"]) as image:
+        mask = np.asarray(image)
+        assert mask[40, 24] == mask[91, 224] == 255
+        assert mask[73, 73] == 0
+    assert np.array_equal(np.asarray(Image.open(source)), src)
+    with pytest.raises(ValueError, match="new layer"):
+        auto_layers.auto_layers(source, out)
+
+
+def test_auto_does_not_relabel_unchanged_image_as_background(tmp_path):
+    from auto_layers import decompose
+
+    report = decompose(Image.new("RGB", (120, 80), "white"), [], tmp_path)
+    assert not report["elements"] and not (tmp_path / "background.png").exists()
+    assert report["unresolved"][-1]["reason"] == "no-confident-layers"
+
+
+def test_single_image_repair_preserves_unmasked_pixels_and_grid(tmp_path):
+    from auto_layers import decompose
+
+    clean = np.full((160, 300, 3), 240, dtype=np.uint8)
+    clean[::17, :] = 214
+    source = clean.copy()
+    source[34:98, 88:180] = [20, 92, 62]
+    report = decompose(Image.fromarray(source), [], tmp_path)
+    assert report["regions"][0]["method"] == "inpaint"
+    restored = np.asarray(Image.open(tmp_path / "background.png"))
+    mask = np.asarray(Image.open(tmp_path / "repair-mask.png")) > 0
+    assert np.array_equal(restored[~mask], source[~mask])
+    assert np.array_equal(restored[51, 90:178], clean[51, 90:178])
+
+
+def test_radial_repair_uses_visible_arcs_and_rejects_noise():
+    from auto_layers import restore_radial
+
+    y, x = np.indices((205, 237))
+    radius = np.hypot(x - 100.5, y - 91)
+    clean = np.repeat((175 + 25 * np.cos(radius * .43))[:, :, None], 3, axis=2).astype(np.float32)
+    mask = (x > 65) & (x < 90) & (y > 30) & (y < 160)
+    src = clean.copy()
+    src[mask] = 20
+    output = src.copy()
+    assert restore_radial(src, output, mask)
+    assert np.array_equal(output[~mask], clean[~mask])
+    assert np.abs(output[mask] - clean[mask]).mean() < 4
+    noise = np.random.default_rng(7).uniform(0, 255, src.shape).astype(np.float32)
+    assert not restore_radial(noise, output, mask)

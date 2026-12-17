@@ -152,14 +152,20 @@ def split_layers(spec_path, output):
 
 def main(argv):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("spec", type=Path)
+    parser.add_argument("spec", type=Path, help="Layer specification, or a single slide image with --auto")
     parser.add_argument("output", type=Path)
+    parser.add_argument("--auto", action="store_true", help="Propose layers and repair a single slide locally")
     args = parser.parse_args(argv)
     try:
-        result = split_layers(args.spec, args.output)
+        if args.auto:
+            from auto_layers import auto_layers
+            result = auto_layers(args.spec, args.output)
+        else:
+            result = split_layers(args.spec, args.output)
     except ImportError as exc:
-        parser.error(f"Install --with-editable for layer separation. {exc}")
-    except (ValueError, TypeError, KeyError, OSError) as exc:
+        option = "--with-local-ocr" if args.auto else "--with-editable"
+        parser.error(f"Install {option} for layer separation. {exc}")
+    except (ValueError, TypeError, KeyError, OSError, RuntimeError) as exc:
         parser.error(str(exc))
     print(json.dumps(result, ensure_ascii=True, indent=2))
     return 0
