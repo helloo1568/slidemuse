@@ -224,11 +224,13 @@ If multiple clients are detected, specify the current one (e.g. `--client codex`
 | Your next step | Resource |
 | :--- | :--- |
 | SlideMuse Pro updates | [**Xiaohongshu**](https://xhslink.com/o/1d2AGgu3nLJ) (ID: **`26999289912`**) |
-| Setup, workflow & CLI | [Guide](docs/guide.en.md) · [Client setup](docs/clients.en.md) · [CLI guide](docs/cli.en.md) · [Agent skill](SKILL.md) |
-| Generation & reconstruction | [Pipeline](references/pipeline.md) · [Generation backend](references/generate-backend.md) · [Reconstruction backend](references/editable-backend.md) · [Speaker notes](references/speaker-notes.md) |
-| Competition & history | [Scenario reference](https://github.com/helloo1568/slidemuse/blob/main/docs/competition-scenarios.en.md) · [Changelog](CHANGELOG.md) |
+| Setup, workflow & CLI | [Guide](docs/guide.en.md) · [Client setup](docs/clients.en.md) · [Image setup](docs/fyai-quickstart.en.md) · [CLI guide](docs/cli.en.md) · [Agent skill](SKILL.md) |
+| Generation, styles & rebuild | [Pipeline](references/pipeline.md) · [Style library](references/style-library.md) · [Generation backend](references/generate-backend.md) · [Reconstruction backend](references/editable-backend.md) |
+| Notes, charts & competitions | [Speaker notes](references/speaker-notes.md) · [Charts & data](references/chart-reliability.md) · [Scenario reference](https://github.com/helloo1568/slidemuse/blob/main/docs/competition-scenarios.en.md) |
+| Community & history | [Discussions](https://github.com/helloo1568/slidemuse/discussions) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) |
 
-Thanks to [PPT Master](https://github.com/hugohe3/ppt-master), [banana-slides](https://github.com/Anionex/banana-slides), [PPTAgent](https://github.com/icip-cas/PPTAgent), and community tutorial authors. Integrated backends retain MIT attribution to [codex-ppt-skill](https://github.com/ningzimu/codex-ppt-skill) and [image-to-editable-ppt-skill](https://github.com/ningzimu/image-to-editable-ppt-skill); see [sources and design decisions](references/research.md).
+- **Inspiration & references (design ideas only; no source code imported)**: Thanks to [PPT Master](https://github.com/hugohe3/ppt-master), [banana-slides](https://github.com/Anionex/banana-slides), [PPTAgent](https://github.com/icip-cas/PPTAgent), [baoyu-skills](https://github.com/JimLiu/baoyu-skills), [Presenton](https://github.com/presenton/presenton), [Paper2Slides](https://github.com/HKUDS/Paper2Slides), [Presentation AI](https://github.com/allweonedev/presentation-ai), [image2ppt](https://github.com/BrainChen/image2ppt), [px-image2pptx](https://github.com/JadeLiu-tech/px-image2pptx), and community tutorial authors; see [sources and design decisions](references/research.md).
+- **Open-source backends & components**: Integrated open-source backends retain MIT attribution to [codex-ppt-skill](https://github.com/ningzimu/codex-ppt-skill) and [image-to-editable-ppt-skill](https://github.com/ningzimu/image-to-editable-ppt-skill); thanks to [python-pptx](https://github.com/scanny/python-pptx) and [RapidOCR](https://github.com/RapidAI/RapidOCR) / [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR). The Pro edition's math equations and bundled calligraphy fallback font follow [PPT Rebuilder King](https://github.com/frederick-kk/ppt-rebuilder-king) (MIT) and [Ma Shan Zheng](https://github.com/google/fonts/tree/main/ofl/mashanzheng) (SIL OFL 1.1).
 
 <div align="center">
 

@@ -224,11 +224,13 @@ python slidemuse/install.py
 | 想做什么 | 从这里开始 |
 | :--- | :--- |
 | 查看闭源版最新进展 | [**小红书主页**](https://xhslink.com/o/1d2AGgu3nLJ)（账号 **`26999289912`**） |
-| 安装、流程与命令 | [使用指南](docs/guide.md) · [客户端适配](docs/clients.md) · [命令指南](docs/cli.md) · [Agent 技能](SKILL.md) |
-| 生成与还原后端 | [交付流水线](references/pipeline.md) · [图片生成](references/generate-backend.md) · [可编辑重建](references/editable-backend.md) · [演讲备注](references/speaker-notes.md) |
-| 竞赛场景与记录 | [竞赛场景参考](https://github.com/helloo1568/slidemuse/blob/main/docs/competition-scenarios.md) · [更新记录](CHANGELOG.md) |
+| 安装、流程与配置 | [使用指南](docs/guide.md) · [客户端适配](docs/clients.md) · [生图配置](docs/fyai-quickstart.md) · [命令指南](docs/cli.md) · [Agent 技能](SKILL.md) |
+| 生成、模板与还原 | [交付流水线](references/pipeline.md) · [参考模板](references/style-library.md) · [图片生成](references/generate-backend.md) · [可编辑重建](references/editable-backend.md) |
+| 讲稿、图表与竞赛 | [演讲备注](references/speaker-notes.md) · [图表与数据](references/chart-reliability.md) · [竞赛场景参考](https://github.com/helloo1568/slidemuse/blob/main/docs/competition-scenarios.md) |
+| 社区与历史记录 | [Discussions](https://github.com/helloo1568/slidemuse/discussions) · [贡献指南](CONTRIBUTING.md) · [更新记录](CHANGELOG.md) |
 
-感谢 [PPT Master](https://github.com/hugohe3/ppt-master)、[banana-slides](https://github.com/Anionex/banana-slides)、[PPTAgent](https://github.com/icip-cas/PPTAgent) 及教程作者带来的启发。集成后端保留 [codex-ppt-skill](https://github.com/ningzimu/codex-ppt-skill) 与 [image-to-editable-ppt-skill](https://github.com/ningzimu/image-to-editable-ppt-skill) 的 MIT 来源，详见[来源与取舍](references/research.md)。
+- **启发与参考（仅思路参考，未引入源码）**：感谢 [PPT Master](https://github.com/hugohe3/ppt-master)、[banana-slides](https://github.com/Anionex/banana-slides)、[PPTAgent](https://github.com/icip-cas/PPTAgent)、[baoyu-skills](https://github.com/JimLiu/baoyu-skills)、[Presenton](https://github.com/presenton/presenton)、[Paper2Slides](https://github.com/HKUDS/Paper2Slides)、[Presentation AI](https://github.com/allweonedev/presentation-ai)、[image2ppt](https://github.com/BrainChen/image2ppt)、[px-image2pptx](https://github.com/JadeLiu-tech/px-image2pptx) 及社区教程作者带来的启发，详见[来源与取舍](references/research.md)。
+- **开源后端与组件**：开源版集成后端保留 [codex-ppt-skill](https://github.com/ningzimu/codex-ppt-skill) 与 [image-to-editable-ppt-skill](https://github.com/ningzimu/image-to-editable-ppt-skill) 的 MIT 来源；感谢 [python-pptx](https://github.com/scanny/python-pptx)、[RapidOCR](https://github.com/RapidAI/RapidOCR) / [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR)；闭源版公式与书法字体遵循 [PPT Rebuilder King](https://github.com/frederick-kk/ppt-rebuilder-king)（MIT）与 [Ma Shan Zheng](https://github.com/google/fonts/tree/main/ofl/mashanzheng)（SIL OFL 1.1）许可。
 
 <div align="center">
 
