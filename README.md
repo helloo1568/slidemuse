@@ -5,17 +5,19 @@
 **从文稿生成幻灯片，把已有页面还原成可编辑 PPTX。**
 
 给一份 PDF、论文或笔记，生成风格统一的图片版 PPT。<br>
-已有幻灯片截图？可将文字、表格和图表还原成能在 PowerPoint 里修改的对象。
+已有幻灯片截图？可将文字、表格与独立图件还原为能在 PowerPoint 里直接修改的对象。
 
+[![开源版状态](https://img.shields.io/badge/开源版-停止维护-e5534b?labelColor=14243c)](#pro-edition)
+[![闭源版](https://img.shields.io/badge/闭源版-持续迭代-ff2442?labelColor=14243c)](https://xhslink.com/o/1d2AGgu3nLJ)
 [![Version](https://img.shields.io/badge/version-2.33.0-79e9d1?labelColor=14243c)](CHANGELOG.md)
 [![CI](https://github.com/helloo1568/slidemuse/actions/workflows/ci.yml/badge.svg)](https://github.com/helloo1568/slidemuse/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-f2c98a?labelColor=14243c)](LICENSE)
 
-**已被 [VoltAgent / Awesome Agent Skills](https://github.com/VoltAgent/awesome-agent-skills) 收录。**
+**已被 [Agentic Awesome Skills](https://github.com/sickn33/agentic-awesome-skills) · [VoltAgent / Claude Code Skills](https://github.com/VoltAgent/claude-code-skills) · [Awesome AI for Science](https://github.com/ai4s-research/awesome-ai-for-science) 收录。**
 
 **简体中文** · [English](README.en.md)
 
-[作品预览](#showcase) · [可编辑还原](#editable) · [竞赛答辩](#competition) · [快速开始](#quick-start) · [使用指南](docs/guide.md)
+[优秀作品](#showcase) · [可编辑展示](#editable) · [闭源版优势](#pro-edition) · [竞赛答辩](#competition) · [快速开始](#quick-start) · [使用指南](docs/guide.md)
 
 </div>
 
@@ -29,89 +31,97 @@
 
 </div>
 
+> [!IMPORTANT]
+> **由于本人精力有限，开源版已不再维护**，全部精力已投入 **SlideMuse 闭源版** 的持续迭代。<br>
+> 查看闭源版效果与获取方式：前往 [**小红书主页**](https://xhslink.com/o/1d2AGgu3nLJ)（账号 **`26999289912`**）· [了解闭源版优势 ↓](#pro-edition)
+
 <a id="showcase"></a>
 
-<picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/helloo1568/slidemuse/main/social-preview.jpg">
-  <img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/style-coverflow-light.webp?v=2.25.1" alt="SlideMuse 作品示例，涵盖建筑蓝图、幻想插画和几何设计" width="100%">
-</picture>
+## 优秀作品展示
 
-<p align="center"><sub>15 种风格 · 每种展示 2 页 · <a href="https://raw.githubusercontent.com/helloo1568/slidemuse/main/social-preview.jpg">查看静态预览</a></sub></p>
+以下 5 套实生成品覆盖国风文化、产品提案、竞赛答辩、品牌策划与商务总结，点击查看大图。
+
+<table>
+<tr>
+<td width="50%" align="center" valign="top">
+<a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/work-01-jinzhi.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/work-01-jinzhi.webp" alt="《锦织金陵》南京云锦文化汇报 · 非遗国风 15 页" width="100%"></a><br>
+<strong>《锦织金陵》· 非遗国风（15 页）</strong><br><sub>南京云锦文化汇报</sub>
+</td>
+<td width="50%" align="center" valign="top">
+<a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/work-03-shuhai.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/work-03-shuhai.webp" alt="《书海寻路，以智为灯》大学生职业规划大赛 · 竞赛答辩 14 页" width="100%"></a><br>
+<strong>《书海寻路，以智为灯》· 竞赛答辩（14 页）</strong><br><sub>大学生职业规划大赛</sub>
+</td>
+</tr>
+</table>
+
+<table>
+<tr>
+<td width="33.3%" align="center" valign="top">
+<a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/work-02-meikai.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/work-02-meikai.webp" alt="《梅开两盏》白瓷对杯设计提案 · 国风茶器 12 页" width="100%"></a><br>
+<strong>《梅开两盏》· 国风茶器</strong><br><sub>12 页 · 白瓷对杯设计提案</sub>
+</td>
+<td width="33.3%" align="center" valign="top">
+<a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/work-04-songjian.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/work-04-songjian.webp" alt="《松间集》山居民宿品牌提案 · 复古拼贴 14 页" width="100%"></a><br>
+<strong>《松间集》· 复古拼贴</strong><br><sub>14 页 · 山居民宿品牌提案</sub>
+</td>
+<td width="33.3%" align="center" valign="top">
+<a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/work-05-juli.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/work-05-juli.webp" alt="《聚力攻坚，乘势而上》个人年终工作总结 · 蓝白商务 18 页" width="100%"></a><br>
+<strong>《聚力攻坚，乘势而上》</strong><br><sub>18 页 · 蓝白商务年终总结</sub>
+</td>
+</tr>
+</table>
 
 <a id="editable"></a>
 
 ## 好看，也能继续编辑
 
-先生成完整图片稿，再按图还原。文字、形状和表格成为原生对象，复杂插画与照片拆成可独立替换的图片层。
+先出高完成度视觉稿，再按图还原为原生 PPTX。以下为 **Microsoft PowerPoint 全选对象实拍**，标题、正文、数值与异形图件均可直接修改或替换：
 
-<a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/editable-cartoon.png"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/editable-cartoon.webp" alt="卡通插画：完整图片稿与可编辑还原对照，28个原生对象和19个独立图片层" width="100%"></a>
+<a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/editable-01-sijian-toc.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/editable-01-sijian-toc.webp" alt="《丝鉴》路演目录页：PowerPoint 全选可编辑对象实拍" width="100%"></a>
 
-<a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/editable-luxury.png"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/editable-luxury.webp" alt="黑金奢雅：完整图片稿与可编辑还原对照，26个原生对象和3个独立图片层" width="100%"></a>
+<sub>《丝鉴》路演目录页：标题、副标题、4 处椭圆图窗与分组图文均为独立可编辑对象。</sub>
 
-<a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/editable-blueprint.png"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/editable-blueprint.webp" alt="建筑蓝图：完整图片稿与可编辑还原对照，46个原生对象和4个独立图片层" width="100%"></a>
+<br><br>
 
-<sub>左侧为图片稿，右侧为 PowerPoint 渲染；边框与控制点依据实际 PPTX 对象坐标绘制。点击图片查看大图。</sub>
+<a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/editable-02-sijian-cost.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/editable-02-sijian-cost.webp" alt="《丝鉴》成本测算页：PowerPoint 全选可编辑对象实拍" width="100%"></a>
 
-[下载这 3 页可编辑 PPTX](https://github.com/helloo1568/slidemuse/blob/main/showcase/editable/three-styles.pptx?raw=true) · [了解可编辑对象](docs/guide.md#每个元素可编辑是什么意思) · [更多作品](https://github.com/helloo1568/slidemuse/blob/main/docs/style-showcase.md)
+<sub>《丝鉴》成本测算页：书法主标题、6 组数据卡片与圆形插图全部精细拆分，可直接改数换图。</sub>
+
+[了解可编辑对象](docs/guide.md#每个元素可编辑是什么意思)
+
+<a id="pro-edition"></a>
+
+## 闭源版优势
+
+相比已停止维护的开源版，闭源版在构图、可编辑精度与使用体验上做了系统升级，并将持续更新：
+
+| 优势维度 | 闭源版核心升级 |
+| :--- | :--- |
+| **构图与异形排版** | 全套构图规划 + 异形图窗引擎（大圆弧、海棠窗、如意窗、扇形窗、圆窗、手撕拼贴、通景局部、两翼图文、章牌过渡）；从参考图提取配色、材质与构图手法后按新内容重排不硬套模板，自动规避连续重复与左右镜像。 |
+| **真·可编辑书法标题** | 逐字测量原图笔锋与细丝浓淡，生成 TrueType 字体并内嵌 PPTX（附 7,015 常用汉字书法库，无需系统装字体），在 PowerPoint 中直接改字依然保持书法气韵。 |
+| **复杂图文深度拆解** | 独立拆分透明前景图件、印章笔刷、原生线条/箭头、表格与清晰数据图表、**原生 Office 数学公式**（分式/上下标/根式）、**竖排文字**及数字强调色，并自动清底补景。 |
+| **自动试改与二次精修** | 交付前自动在 PowerPoint 副本中逐项实测改字、换图与挪位，像素级拦截遮挡对象；支持已有 PPTX 继续按轮廓拆图、单字局部修错，以及**换图时自动检测底色对比度并调整叠加字色**。 |
+| **正文控密与防幻觉** | 区分独立阅读与现场投影信息密度，强制保留原稿数据、单位与对比口径，禁止生图擅自补画未提供的刻度或参数，本地离线 OCR 双轮核验正文覆盖率。 |
+| **灵活交付与高效改稿** | 支持开头直出可编辑版、按需仅转指定单页或快速文字模式；支持单页返修（保留其他原图）、断点续做与识字/校准缓存复用；内置一键生成 **3:4 展示拼图主图**。 |
+| **轻量安装与完善配套** | 轻量安装包自动补齐隔离依赖并自检（适配 Windows / Linux），免手动配环境；生图自由选择，云端选版仅传尺寸/行数等匿名参数、不上传正文/图片/PPT；附图文教程、答辩防跑版指南与 5 套高清参考图。 |
+
+> [!TIP]
+> **前往查看闭源版**：点击直达 [**小红书主页**](https://xhslink.com/o/1d2AGgu3nLJ) 或在小红书搜索账号 **`26999289912`**
 
 <a id="competition"></a>
 
 ## 竞赛答辩，讲清创新、技术与成果
 
-把项目书、论文、调研报告与赛事要求交给 SlideMuse，围绕问题、方案、创新与验证组织答辩页面。
-
-<table>
-<tr>
-<td width="50%" align="center">
-<a href="https://github.com/helloo1568/slidemuse/blob/main/showcase/competition-portfolio/assets/weld/04.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/showcase/competition-portfolio/assets/weld/04.webp" alt="技术架构：焊隙智检的算法与数据处理架构，展示输入、质量检查、识别与人工复核流程" width="100%"></a><br>
-<strong>技术架构</strong><br><sub>看清系统与流程</sub>
-</td>
-<td width="50%" align="center">
-<a href="https://github.com/helloo1568/slidemuse/blob/main/showcase/competition-portfolio/assets/weld/05.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/showcase/competition-portfolio/assets/weld/05.webp" alt="创新对比：焊隙智检的三项设计差异，对应设计内容、验证方式与关注指标" width="100%"></a><br>
-<strong>创新对比</strong><br><sub>亮点对应验证方式</sub>
-</td>
-</tr>
-<tr>
-<td width="50%" align="center">
-<a href="https://github.com/helloo1568/slidemuse/blob/main/showcase/competition-portfolio/assets/junction/06.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/showcase/competition-portfolio/assets/junction/06.webp" alt="数据验证：路口先知的固定回放演示对照，呈现样本、计算口径、召回率与误报率" width="100%"></a><br>
-<strong>数据验证</strong><br><sub>结果附上对照与口径</sub>
-</td>
-<td width="50%" align="center">
-<a href="https://github.com/helloo1568/slidemuse/blob/main/showcase/competition-portfolio/assets/neighbor/07.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/showcase/competition-portfolio/assets/neighbor/07.webp" alt="应用落地：邻里守望的服务运营与成本结构，展示值班交接、人员安排和持续服务所需资源" width="100%"></a><br>
-<strong>应用落地</strong><br><sub>交代实施与资源安排</sub>
-</td>
-</tr>
-<tr>
-<td width="50%" align="center" valign="top">
-<a href="https://github.com/helloo1568/slidemuse/blob/main/showcase/red-gold-competition-02.png"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/showcase/preview/red-gold-competition-02.webp" alt="釉光新生：陶瓷修复的项目痛点" width="100%"></a><br>
-<strong>项目痛点</strong><br><sub>釉光新生 · 红金竞赛风格</sub>
-</td>
-<td width="50%" align="center" valign="top">
-<a href="https://github.com/helloo1568/slidemuse/blob/main/showcase/red-gold-competition-03.png"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/showcase/preview/red-gold-competition-03.webp" alt="釉光新生：陶瓷数字化修复方案" width="100%"></a><br>
-<strong>解决方案</strong><br><sub>釉光新生 · 红金竞赛风格</sub>
-</td>
-</tr>
-<tr>
-<td width="50%" align="center" valign="top">
-<a href="https://github.com/helloo1568/slidemuse/blob/main/showcase/snowline-watch-02.png"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/showcase/preview/snowline-watch-02.webp" alt="雪线守望：人工巡检、监测覆盖和预警的项目痛点" width="100%"></a><br>
-<strong>项目痛点</strong><br><sub>雪线守望 · 冰川蓝银科技风</sub>
-</td>
-<td width="50%" align="center" valign="top">
-<a href="https://github.com/helloo1568/slidemuse/blob/main/showcase/snowline-watch-03.png"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/showcase/preview/snowline-watch-03.webp" alt="雪线守望：无人机巡测、边缘感知和 AI 预测方案" width="100%"></a><br>
-<strong>解决方案</strong><br><sub>雪线守望 · 冰川蓝银科技风</sub>
-</td>
-</tr>
-</table>
-
-<sub>前四张选自三套原创概念作品，共 24 页。展示页均为图片版，业务与技术数据为虚构演示输入。点击任一页面查看大图。</sub>
+把项目书、论文、调研报告与赛事要求交给 SlideMuse，围绕问题、方案、创新与验证组织答辩页面：
 
 - **内容组织**：结合赛事要求与现有材料，安排问题、方案、创新与验证的叙事顺序。
 - **图解表达**：用技术路线、系统架构、方案对比和数据结果，支撑项目的核心结论。
 - **现场讲述**：按汇报时长安排逐页内容，按需提供讲解提纲、讲稿与演讲备注。
 
-[浏览 24 页完整竞赛作品](https://github.com/helloo1568/slidemuse/blob/main/docs/competition-portfolio.md) · [查看更多红金与蓝色风格样张](https://github.com/helloo1568/slidemuse/blob/main/docs/style-showcase.md) · [查看完整赛事与答辩场景](https://github.com/helloo1568/slidemuse/blob/main/docs/competition-scenarios.md)
+[查看完整赛事与答辩场景](https://github.com/helloo1568/slidemuse/blob/main/docs/competition-scenarios.md)
 
-### 适用赛事与答辩场景
+<details>
+<summary><strong>展开 / 收起 36 项适用赛事与答辩场景目录</strong></summary>
 
 | 赛事 / 场景 | 可组织的汇报内容 |
 | :--- | :--- |
@@ -152,9 +162,14 @@
 | **论文答辩与组会汇报** | 研究问题、相关工作、方法设计、实验结果、主要贡献与后续研究。 |
 | **校内或省级数模答辩、优秀论文交流** | 问题分析、假设与模型、求解方法、结果检验、灵敏度分析与模型评价。 |
 
+</details>
+
 <a id="quick-start"></a>
 
-## 快速开始
+## 快速开始（开源归档版）
+
+> [!NOTE]
+> 以下为已停止维护的开源版安装方式；体验持续更新的闭源版请前往 [**小红书主页**](https://xhslink.com/o/1d2AGgu3nLJ)（账号 **`26999289912`**）。
 
 将下面的话发给 **Codex / Claude Code / OpenCode / WorkBuddy / Trae / Qoder**：
 
@@ -183,8 +198,6 @@
 选定后制作图片版，并继续还原为可编辑 PPTX。
 ```
 
-默认先确认内容、再选择风格；新材料默认在封面后排一页目录页。只需要图片版，或已有图片需要还原，都可以直接说明；已授权的选择会继续执行。
-
 <details>
 <summary>手动安装与运行条件</summary>
 
@@ -195,46 +208,25 @@ git clone https://github.com/helloo1568/slidemuse.git slidemuse
 python slidemuse/install.py
 ```
 
-同时检测到多个客户端时，指定当前客户端，例如：
-
-```sh
-python slidemuse/install.py --client codex
-python slidemuse/install.py --client workbuddy
-python slidemuse/install.py --client trae
-python slidemuse/install.py --client qoder
-```
-
-Trae 国内版使用 `--client trae-cn`，Qoder 国内版使用 `--client qoder-cn`。各客户端目录与启用方法见[客户端适配](docs/clients.md)。
-
-宿主 Agent 提供材料读取、视觉理解、生图与本地文件操作能力。PPTX 渲染使用已安装的 PowerPoint，或 LibreOffice + Poppler。完整安装说明见[使用指南](docs/guide.md#快速开始)。
+同时检测到多个客户端时，指定当前客户端，例如 `--client codex` / `workbuddy` / `trae` / `qoder`（国内版用 `trae-cn` / `qoder-cn`）。详见[客户端适配](docs/clients.md)与[使用指南](docs/guide.md#快速开始)。
 
 </details>
 
 ## 从材料到交付
 
-**已经想好风格？** 告诉助手你想要的风格，助手会直接沿用，内容确认后直接制作代表页。没有指定方向时，仍提供四套预览。
-
-**有喜欢的参考模板？** 上传 PPTX、PDF 或截图，告诉助手“用第 3 页的配色和排版，内容用我的新稿”。也可以先看缩略图再选页。个人国赛作品可放入本地 `local-templates/国赛/`，使用时指定目录。详见[参考模板](references/style-library.md)。
-
-各客户端默认由 Codex PPT 管理逐页任务、失败恢复和组装。单助手可独立完成，允许并行时可分派给多个助手。出图使用当前客户端的生图工具或已授权的 API。
-
 | 内容与风格 | 图片版 PPT | 可编辑还原（按需） |
 | :--- | :--- | :--- |
-| 提炼逐页内容，用六宫格比较四套视觉方向 | 逐页生成并核对，组装图片版 PPTX | 按图还原文字、形状、表格和数据清晰的原生可编辑图表，导出前逐页与原图对照 |
+| 提炼逐页内容，用六宫格比较四套视觉方向 | 逐页生成并核对，组装图片版 PPTX | 按图还原文字、形状、表格与独立图件，导出前逐页与原图对照 |
 | 确定叙事与版式 | 得到完整图片和演示文稿 | 得到可继续修改的 PPTX |
 
-支持演讲备注、任务恢复和局部修改。已有幻灯片图片、扫描 PDF 或图片版 PPTX，可以直接进入可编辑还原。
-
-## 文档与社区
+## 文档与致谢
 
 | 想做什么 | 从这里开始 |
 | :--- | :--- |
-| 了解安装、流程与使用方法 | [使用指南](docs/guide.md) · [客户端适配](docs/clients.md) · [Agent 技能](SKILL.md) |
-| 查看命令、恢复任务与检查交付 | [命令指南](docs/cli.md) · [交付流水线](references/pipeline.md) |
-| 深入图片生成与可编辑还原 | [图片生成](references/generate-backend.md) · [可编辑重建](references/editable-backend.md) |
-| 保留讲稿、精确绘图与更新数据 | [演讲备注](references/speaker-notes.md) · [图表与数据](references/chart-reliability.md) |
-| 查看竞赛场景与完整作品 | [竞赛场景参考](https://github.com/helloo1568/slidemuse/blob/main/docs/competition-scenarios.md) · [完整作品集](https://github.com/helloo1568/slidemuse/blob/main/docs/competition-portfolio.md) |
-| 反馈与贡献 | [Discussions](https://github.com/helloo1568/slidemuse/discussions) · [贡献指南](CONTRIBUTING.md) · [更新记录](CHANGELOG.md) |
+| 查看闭源版最新进展 | [**小红书主页**](https://xhslink.com/o/1d2AGgu3nLJ)（账号 **`26999289912`**） |
+| 安装、流程与命令 | [使用指南](docs/guide.md) · [客户端适配](docs/clients.md) · [命令指南](docs/cli.md) · [Agent 技能](SKILL.md) |
+| 生成与还原后端 | [交付流水线](references/pipeline.md) · [图片生成](references/generate-backend.md) · [可编辑重建](references/editable-backend.md) · [演讲备注](references/speaker-notes.md) |
+| 竞赛场景与记录 | [竞赛场景参考](https://github.com/helloo1568/slidemuse/blob/main/docs/competition-scenarios.md) · [更新记录](CHANGELOG.md) |
 
 感谢 [PPT Master](https://github.com/hugohe3/ppt-master)、[banana-slides](https://github.com/Anionex/banana-slides)、[PPTAgent](https://github.com/icip-cas/PPTAgent) 及教程作者带来的启发。集成后端保留 [codex-ppt-skill](https://github.com/ningzimu/codex-ppt-skill) 与 [image-to-editable-ppt-skill](https://github.com/ningzimu/image-to-editable-ppt-skill) 的 MIT 来源，详见[来源与取舍](references/research.md)。
 

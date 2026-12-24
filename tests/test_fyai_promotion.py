@@ -232,8 +232,27 @@ def test_static_preview_available_in_both_languages():
     with Image.open(ROOT / "social-preview.jpg") as preview:
         assert preview.size == (1280, 640)
         preview.verify()
+
+    showcase_assets = (
+        "work-01-jinzhi.webp",
+        "work-02-meikai.webp",
+        "work-03-shuhai.webp",
+        "work-04-songjian.webp",
+        "work-05-juli.webp",
+        "editable-01-sijian-toc.webp",
+        "editable-02-sijian-cost.webp",
+    )
+    for asset in showcase_assets:
+        path = ROOT / "docs/assets/portfolio" / asset
+        assert path.is_file(), f"Missing README showcase asset: {path}"
+        with Image.open(path) as image:
+            image.verify()
+
     for name in ("README.md", "README.en.md"):
         text = (ROOT / name).read_text(encoding="utf-8")
-        assert 'media="(prefers-reduced-motion: reduce)"' in text
-        assert "main/social-preview.jpg" in text
-        assert "style-coverflow-light.webp" in text
+        assert "style-coverflow-light.webp" not in text
+        for asset in showcase_assets:
+            assert f"docs/assets/portfolio/{asset}" in text
+        assert "<details>" in text
+        assert "26999289912" in text
+        assert "https://xhslink.com/o/1d2AGgu3nLJ" in text

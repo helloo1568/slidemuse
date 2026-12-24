@@ -5,17 +5,19 @@
 **Turn a report into slides, or rebuild a deck for editing.**
 
 Start with a PDF, paper, or notes to create a consistent image deck.<br>
-Already have slides? Rebuild text, tables, and charts as editable PowerPoint objects.
+Already have slides? Rebuild text, tables, and visual cutouts as editable PowerPoint objects.
 
+[![Open Source](https://img.shields.io/badge/open%20source-unmaintained-e5534b?labelColor=14243c)](#pro-edition)
+[![Pro Edition](https://img.shields.io/badge/Pro%20Edition-actively%20updated-ff2442?labelColor=14243c)](https://xhslink.com/o/1d2AGgu3nLJ)
 [![Version](https://img.shields.io/badge/version-2.33.0-79e9d1?labelColor=14243c)](CHANGELOG.md)
 [![CI](https://github.com/helloo1568/slidemuse/actions/workflows/ci.yml/badge.svg)](https://github.com/helloo1568/slidemuse/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-f2c98a?labelColor=14243c)](LICENSE)
 
-**Listed in [VoltAgent / Awesome Agent Skills](https://github.com/VoltAgent/awesome-agent-skills).**
+**Listed in [Agentic Awesome Skills](https://github.com/sickn33/agentic-awesome-skills) · [VoltAgent / Claude Code Skills](https://github.com/VoltAgent/claude-code-skills) · [Awesome AI for Science](https://github.com/ai4s-research/awesome-ai-for-science).**
 
 [简体中文](README.md) · **English**
 
-[Showcase](#showcase) · [Editable slides](#editable) · [Competition presentations](#competition) · [Quick start](#quick-start) · [Guide](docs/guide.en.md)
+[Showcase](#showcase) · [Editable slides](#editable) · [Pro highlights](#pro-edition) · [Competition](#competition) · [Quick start](#quick-start) · [Guide](docs/guide.en.md)
 
 </div>
 
@@ -29,89 +31,97 @@ Sample pricing is **¥0.02 per image** with GPT rates from **0.08×**. Check the
 
 </div>
 
+> [!IMPORTANT]
+> **Due to limited personal bandwidth, this open-source edition is no longer maintained.** All ongoing development is now focused on the continuously updated **SlideMuse Pro (closed-source)** edition.<br>
+> View Pro demos and access on [**Xiaohongshu**](https://xhslink.com/o/1d2AGgu3nLJ) (ID: **`26999289912`**) · [See Pro highlights ↓](#pro-edition)
+
 <a id="showcase"></a>
 
-<picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/helloo1568/slidemuse/main/social-preview.jpg">
-  <img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/style-coverflow-light.webp?v=2.25.1" alt="SlideMuse designs spanning architecture, illustration and geometric art" width="100%">
-</picture>
+## Featured Showcase
 
-<p align="center"><sub>15 styles · 2 slides per style · <a href="https://raw.githubusercontent.com/helloo1568/slidemuse/main/social-preview.jpg">Static preview</a></sub></p>
+Five generated decks across cultural heritage, product design, competition defenses, brand proposals, and business reviews. Click any poster to view full size (slide copy in Chinese).
+
+<table>
+<tr>
+<td width="50%" align="center" valign="top">
+<a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/work-01-jinzhi.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/work-01-jinzhi.webp" alt="Nanjing Brocade heritage presentation, 15 slides" width="100%"></a><br>
+<strong>Nanjing Brocade · Heritage (15 slides)</strong><br><sub>Cultural heritage presentation</sub>
+</td>
+<td width="50%" align="center" valign="top">
+<a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/work-03-shuhai.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/work-03-shuhai.webp" alt="National career planning competition deck, 14 slides" width="100%"></a><br>
+<strong>Career Planning · Competition (14 slides)</strong><br><sub>University competition defense</sub>
+</td>
+</tr>
+</table>
+
+<table>
+<tr>
+<td width="33.3%" align="center" valign="top">
+<a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/work-02-meikai.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/work-02-meikai.webp" alt="Porcelain teaware design proposal, 12 slides" width="100%"></a><br>
+<strong>Plum Teaware · Product</strong><br><sub>12 slides · Industrial design pitch</sub>
+</td>
+<td width="33.3%" align="center" valign="top">
+<a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/work-04-songjian.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/work-04-songjian.webp" alt="Mountain lodge retro collage brand proposal, 14 slides" width="100%"></a><br>
+<strong>Pine Retreat · Collage</strong><br><sub>14 slides · Brand proposal</sub>
+</td>
+<td width="33.3%" align="center" valign="top">
+<a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/work-05-juli.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/work-05-juli.webp" alt="Corporate annual work summary deck, 18 slides" width="100%"></a><br>
+<strong>Annual Review · Business</strong><br><sub>18 slides · Corporate report</sub>
+</td>
+</tr>
+</table>
 
 <a id="editable"></a>
 
 ## Beautiful slides you can keep editing
 
-Generate complete slide images first, then reconstruct them. Text, shapes, and tables become native objects; complex illustrations and photos become separate, replaceable image layers.
+Generate high-craft slide artwork first, then reconstruct it into native PPTX. Below are real **Microsoft PowerPoint select-all screenshots** showing every title, paragraph, figure, and framed cutout as an independent editable object:
 
-<a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/editable-cartoon.png"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/editable-cartoon.webp" alt="Cartoon illustration: source image and editable reconstruction, with 28 native objects and 19 independent image layers" width="100%"></a>
+<a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/editable-01-sijian-toc.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/editable-01-sijian-toc.webp" alt="Editable agenda slide in PowerPoint with all objects selected" width="100%"></a>
 
-<a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/editable-luxury.png"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/editable-luxury.webp" alt="Black and gold: source image and editable reconstruction, with 26 native objects and 3 independent image layers" width="100%"></a>
+<sub>Roadshow agenda slide: titles, subtitles, four oval image windows, and grouped cards are independently selectable and editable.</sub>
 
-<a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/editable-blueprint.png"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/editable-blueprint.webp" alt="Architectural blueprint: source image and editable reconstruction, with 46 native objects and 4 independent image layers" width="100%"></a>
+<br><br>
 
-<sub>Source images on the left; PowerPoint renders on the right. Outlines and handles are drawn from actual PPTX object coordinates. Click any image to view it at full size. Showcase slide content is in Chinese.</sub>
+<a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/editable-02-sijian-cost.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/editable-02-sijian-cost.webp" alt="Editable cost analysis slide in PowerPoint with all objects selected" width="100%"></a>
 
-[Download these 3 editable slides](https://github.com/helloo1568/slidemuse/blob/main/showcase/editable/three-styles.pptx?raw=true) · [Editable object types](docs/guide.en.md) · [More work](https://github.com/helloo1568/slidemuse/blob/main/docs/style-showcase.md)
+<sub>Cost & payback analysis slide: calligraphy headline, six metric cards, and circular photos are cleanly separated for quick edits.</sub>
+
+[Editable object types](docs/guide.en.md)
+
+<a id="pro-edition"></a>
+
+## Why SlideMuse Pro (Closed-Source Edition)
+
+Compared with this archived open-source release, the continuously updated Pro edition delivers systematic upgrades across layout, reconstruction accuracy, and usability:
+
+| Dimension | Pro Edition Highlights |
+| :--- | :--- |
+| **Whole-Deck Composition & Shaped Frames** | Full-deck art direction + shaped frame engine (arcs, begonia/ruyi/fan/lens frames, torn-paper collages, panorama insets, winged layouts, chapter badges). Learns palette, textures, and composition motifs from references without hard-copying templates, and prevents consecutive duplicate or mirrored layouts. |
+| **True Editable Calligraphy Titles** | Measures source stroke weights per character and embeds custom TrueType calligraphy fonts directly into the PPTX (bundled with a 7,015-character CJK calligraphy fallback—no system font install needed), keeping calligraphic styling when you edit titles in PowerPoint. |
+| **Deep Reconstruction (Math, Vertical Text & Vectors)** | Extracts transparent foregrounds, seals/brushes, native lines & arrows, tables/charts, **native Office math equations** (fractions, scripts, radicals), **vertical text**, and inline accented numbers with automatic backdrop restoration. |
+| **Automated PowerPoint Probing & Refinement** | Runs automated text-edit, image-swap, and move checks on real PowerPoint copies before delivery with pixel-level occlusion guards. Supports further contour splitting on existing PPTX files, single-character typo fixes, and **automatic contrast-aware text recoloring on image swaps**. |
+| **Density Control & Anti-Hallucination** | Balances reading vs. projection density, preserves source numbers, units, and comparison conditions, forbids fabricated chart ticks/metrics, and double-checks text coverage via local offline OCR. |
+| **Flexible Delivery & Fast Iteration** | Supports direct-to-editable delivery, per-slide on-demand conversion, fast text-only mode, single-slide revision without regenerating the deck, resumable runs, OCR/calibration caching, and one-click **3:4 showcase poster generation**. |
+| **Lightweight Setup & Complete Bundle** | Lightweight self-verifying package installs isolated dependencies automatically (Windows / Linux); flexible image providers; anonymous geometry-only layout requests (never uploads text, images, or decks); includes guides, defense anti-shift checklist, and 5 HD style references. |
+
+> [!TIP]
+> **Explore SlideMuse Pro**: Visit [**Xiaohongshu**](https://xhslink.com/o/1d2AGgu3nLJ) or search account ID **`26999289912`**
 
 <a id="competition"></a>
 
 ## Competition presentations that explain innovation, technology, and results
 
-Bring your proposal, paper, research report, and competition brief to SlideMuse to build a presentation around the problem, solution, innovation, and validation.
-
-<table>
-<tr>
-<td width="50%" align="center">
-<a href="https://github.com/helloo1568/slidemuse/blob/main/showcase/competition-portfolio/assets/weld/04.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/showcase/competition-portfolio/assets/weld/04.webp" alt="Technical architecture: Weld Inspection's input, image-quality checks, recognition, and human review flow" width="100%"></a><br>
-<strong>Technical architecture</strong><br><sub>Make the system and workflow clear</sub>
-</td>
-<td width="50%" align="center">
-<a href="https://github.com/helloo1568/slidemuse/blob/main/showcase/competition-portfolio/assets/weld/05.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/showcase/competition-portfolio/assets/weld/05.webp" alt="Innovation comparison: three design differences, each paired with a validation method and evaluation metrics" width="100%"></a><br>
-<strong>Innovation comparison</strong><br><sub>Connect design differences to validation</sub>
-</td>
-</tr>
-<tr>
-<td width="50%" align="center">
-<a href="https://github.com/helloo1568/slidemuse/blob/main/showcase/competition-portfolio/assets/junction/06.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/showcase/competition-portfolio/assets/junction/06.webp" alt="Data validation: Junction Foresight's fixed-replay comparison, with sample counts, calculation methods, recall, and false alarms" width="100%"></a><br>
-<strong>Data validation</strong><br><sub>Show comparisons and measurement methods</sub>
-</td>
-<td width="50%" align="center">
-<a href="https://github.com/helloo1568/slidemuse/blob/main/showcase/competition-portfolio/assets/neighbor/07.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/showcase/competition-portfolio/assets/neighbor/07.webp" alt="Implementation: Neighborhood Watch's service operations, staffing, handoffs, and cost structure" width="100%"></a><br>
-<strong>Implementation</strong><br><sub>Explain delivery and resource needs</sub>
-</td>
-</tr>
-<tr>
-<td width="50%" align="center" valign="top">
-<a href="https://github.com/helloo1568/slidemuse/blob/main/showcase/red-gold-competition-02.png"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/showcase/preview/red-gold-competition-02.webp" alt="Glaze Reborn: challenges in ceramic restoration" width="100%"></a><br>
-<strong>Problem</strong><br><sub>Glaze Reborn · Red and gold</sub>
-</td>
-<td width="50%" align="center" valign="top">
-<a href="https://github.com/helloo1568/slidemuse/blob/main/showcase/red-gold-competition-03.png"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/showcase/preview/red-gold-competition-03.webp" alt="Glaze Reborn: a digital workflow for ceramic restoration" width="100%"></a><br>
-<strong>Solution</strong><br><sub>Glaze Reborn · Red and gold</sub>
-</td>
-</tr>
-<tr>
-<td width="50%" align="center" valign="top">
-<a href="https://github.com/helloo1568/slidemuse/blob/main/showcase/snowline-watch-02.png"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/showcase/preview/snowline-watch-02.webp" alt="Snowline Watch: gaps in manual patrols, monitoring coverage, and early warning" width="100%"></a><br>
-<strong>Problem</strong><br><sub>Snowline Watch · Glacier blue and silver</sub>
-</td>
-<td width="50%" align="center" valign="top">
-<a href="https://github.com/helloo1568/slidemuse/blob/main/showcase/snowline-watch-03.png"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/showcase/preview/snowline-watch-03.webp" alt="Snowline Watch: drones, edge sensing, and AI forecasting for glacier monitoring" width="100%"></a><br>
-<strong>Solution</strong><br><sub>Snowline Watch · Glacier blue and silver</sub>
-</td>
-</tr>
-</table>
-
-<sub>The first four slides come from three original concept decks, 24 slides in total. All previews are image-based and use fictional business and technical data. Click any slide to view it at full size. Slide content is in Chinese.</sub>
+Bring your proposal, paper, research report, and competition brief to SlideMuse to build a presentation around the problem, solution, innovation, and validation:
 
 - **Content structure**: organize the problem, solution, innovation, and validation around the competition brief and supplied material.
 - **Visual explanation**: support the main conclusions with technical workflows, system architecture, comparisons, and data.
 - **Live presentation**: plan slide content for the allotted time, with speaking outlines, scripts, and speaker notes when requested.
 
-[Browse all 24 competition slides](https://github.com/helloo1568/slidemuse/blob/main/docs/competition-portfolio.md) · [See more red-and-gold and blue samples](https://github.com/helloo1568/slidemuse/blob/main/docs/style-showcase.md) · [Explore competition scenarios](https://github.com/helloo1568/slidemuse/blob/main/docs/competition-scenarios.en.md)
+[Explore competition scenarios](https://github.com/helloo1568/slidemuse/blob/main/docs/competition-scenarios.en.md)
 
-### Competition and defense scenarios
+<details>
+<summary><strong>Expand / Collapse all 36 supported competitions & defense scenarios</strong></summary>
 
 | Competition / scenario | Presentation focus |
 | :--- | :--- |
@@ -152,9 +162,14 @@ Bring your proposal, paper, research report, and competition brief to SlideMuse 
 | **Thesis defenses and research group updates** | Research question, related work, methods, experiments, contributions, and future work. |
 | **School or provincial mathematical-modeling defenses and paper presentations** | Problem analysis, assumptions and models, solution methods, validation, sensitivity analysis, and model evaluation. |
 
+</details>
+
 <a id="quick-start"></a>
 
-## Quick start
+## Quick start (Open-source archive)
+
+> [!NOTE]
+> The instructions below apply to the archived open-source release (no longer maintained). For the actively maintained Pro edition, visit [**Xiaohongshu**](https://xhslink.com/o/1d2AGgu3nLJ) (ID: **`26999289912`**).
 
 Send this to **Codex / Claude Code / OpenCode / WorkBuddy / Trae / Qoder**:
 
@@ -183,8 +198,6 @@ Show a slide-by-slide content plan, then show the same representative slides in 
 After I choose a style, create the image deck and reconstruct an editable PPTX.
 ```
 
-The default flow confirms content, then chooses a style; new decks get an agenda slide after the cover. You can request an image-only deck or reconstruction of existing slide images. Delegated choices continue without repeated approval.
-
 <details>
 <summary>Manual installation and requirements</summary>
 
@@ -195,46 +208,25 @@ git clone https://github.com/helloo1568/slidemuse.git slidemuse
 python slidemuse/install.py
 ```
 
-If multiple clients are detected, specify the current one, for example:
-
-```sh
-python slidemuse/install.py --client codex
-python slidemuse/install.py --client workbuddy
-python slidemuse/install.py --client trae
-python slidemuse/install.py --client qoder
-```
-
-Use `--client trae-cn` for Trae CN and `--client qoder-cn` for Qoder CN. See [client setup](docs/clients.en.md) for installation paths and activation.
-
-The host agent provides document reading, vision, image generation, and local file tools. PPTX rendering uses an installed PowerPoint or LibreOffice + Poppler. See the [installation guide](docs/guide.en.md).
+If multiple clients are detected, specify the current one (e.g. `--client codex`, `workbuddy`, `trae`, `qoder`, or `trae-cn` / `qoder-cn`). See [client setup](docs/clients.en.md) and the [installation guide](docs/guide.en.md).
 
 </details>
 
 ## From source to delivery
 
-Name a style to use it directly. SlideMuse keeps prior answers and offers four previews when the direction is open or you request comparisons.
-
-Attach a PPTX, PDF or screenshot and pick a reference slide. For example, “Use slide 3 for colors and layout, and use my new outline for the content.” You can also choose a slide from a preview.
-
-Codex PPT manages slide jobs, retries and assembly across clients. A single host can handle slides in sequence or delegate to available workers when allowed. Images come from the host tool or an authorized API.
-
 | Content & style | Image deck | Editable reconstruction (optional) |
 | :--- | :--- | :--- |
-| Draft each slide and compare four visual directions in 3×2 overviews | Generate, review, and assemble an image-based PPTX | Rebuild text, shapes, tables, and native editable charts where the source data is legible. Compare every rendered slide with its source before delivery. |
+| Draft each slide and compare four visual directions in 3×2 overviews | Generate, review, and assemble an image-based PPTX | Rebuild text, shapes, tables, and cutouts; verify every rendered slide against its source before delivery |
 | Set the story and layout | Get complete images and a presentation | Get a PPTX you can keep editing |
 
-Supports speaker notes, task recovery, and local revisions. Existing slide images, scanned PDFs, and image-based PPTX files can enter reconstruction directly.
-
-## Documentation & community
+## Documentation & acknowledgments
 
 | Your next step | Resource |
 | :--- | :--- |
-| Installation and workflow | [Guide](docs/guide.en.md) · [Client setup](docs/clients.en.md) · [Agent skill](SKILL.md) |
-| Commands, recovery, and delivery checks | [CLI guide](docs/cli.en.md) · [Pipeline](references/pipeline.md) |
-| Image generation and editable reconstruction | [Generation backend](references/generate-backend.md) · [Reconstruction backend](references/editable-backend.md) |
-| Speaker notes, precise charts, and data updates | [Speaker notes](references/speaker-notes.md) · [Chart reliability](references/chart-reliability.md) |
-| Competition scenarios and complete decks | [Scenario reference](https://github.com/helloo1568/slidemuse/blob/main/docs/competition-scenarios.en.md) · [Complete portfolio](https://github.com/helloo1568/slidemuse/blob/main/docs/competition-portfolio.md) |
-| Feedback and contributions | [Discussions](https://github.com/helloo1568/slidemuse/discussions) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) |
+| SlideMuse Pro updates | [**Xiaohongshu**](https://xhslink.com/o/1d2AGgu3nLJ) (ID: **`26999289912`**) |
+| Setup, workflow & CLI | [Guide](docs/guide.en.md) · [Client setup](docs/clients.en.md) · [CLI guide](docs/cli.en.md) · [Agent skill](SKILL.md) |
+| Generation & reconstruction | [Pipeline](references/pipeline.md) · [Generation backend](references/generate-backend.md) · [Reconstruction backend](references/editable-backend.md) · [Speaker notes](references/speaker-notes.md) |
+| Competition & history | [Scenario reference](https://github.com/helloo1568/slidemuse/blob/main/docs/competition-scenarios.en.md) · [Changelog](CHANGELOG.md) |
 
 Thanks to [PPT Master](https://github.com/hugohe3/ppt-master), [banana-slides](https://github.com/Anionex/banana-slides), [PPTAgent](https://github.com/icip-cas/PPTAgent), and community tutorial authors. Integrated backends retain MIT attribution to [codex-ppt-skill](https://github.com/ningzimu/codex-ppt-skill) and [image-to-editable-ppt-skill](https://github.com/ningzimu/image-to-editable-ppt-skill); see [sources and design decisions](references/research.md).
 
