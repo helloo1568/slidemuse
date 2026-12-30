@@ -127,9 +127,9 @@ Sample pricing is **¥0.02 per image** with GPT rates from **0.08×**. Check the
 
 SlideMuse turns slide images into editable PPTX files. These screenshots show all objects selected in **Microsoft PowerPoint and WPS Presentation**. The selection boxes show which text and images you can edit or replace separately.
 
-<a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/editable-02-sijian-cost.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/editable-02-sijian-cost.webp" alt="Editable cost analysis slide in PowerPoint with all objects selected" width="100%"></a>
+<a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/editable-01-sijian-toc.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/editable-01-sijian-toc.webp" alt="Editable agenda slide in PowerPoint with all objects selected" width="100%"></a>
 
-<sub>Cost & payback analysis slide: calligraphy headline, six metric cards, and circular photos are cleanly separated for quick edits.</sub>
+<sub>Roadshow agenda slide: titles, subtitles, four oval image windows, and grouped cards are independently selectable and editable.</sub>
 
 <br><br>
 

@@ -127,9 +127,9 @@
 
 先生成页面图片，再还原为可编辑的 PPTX。下面是 **Microsoft PowerPoint 和 WPS 演示** 中全选对象的截图。选框标出了可以单独修改的文字和替换的图片。
 
-<a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/editable-02-sijian-cost.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/editable-02-sijian-cost.webp" alt="《丝鉴》成本测算页：PowerPoint 全选可编辑对象实拍" width="100%"></a>
+<a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/editable-01-sijian-toc.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/editable-01-sijian-toc.webp" alt="《丝鉴》路演目录页：PowerPoint 全选可编辑对象实拍" width="100%"></a>
 
-<sub>《丝鉴》成本测算页：书法主标题、6 组数据卡片与圆形插图全部精细拆分，可直接改数换图。</sub>
+<sub>《丝鉴》路演目录页：标题、副标题、4 处椭圆图窗与分组图文均为独立可编辑对象。</sub>
 
 <br><br>
 
