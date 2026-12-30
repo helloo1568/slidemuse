@@ -234,11 +234,11 @@ def test_static_preview_available_in_both_languages():
         preview.verify()
 
     featured = (
-        "work-12-yihu.webp",
+        "work-04-songjian.webp",
         "work-09-tingxin.webp",
+        "work-05-juli.webp",
         "work-01-jinzhi.webp",
         "work-06-tide-notes.webp",
-        "work-13-bloom-fm.webp",
     )
     more_works = (
         "work-10-muxu.webp",
@@ -246,10 +246,10 @@ def test_static_preview_available_in_both_languages():
         "work-11-meigui.webp",
         "work-02-meikai.webp",
         "work-07-vesper.webp",
-        "work-04-songjian.webp",
+        "work-12-yihu.webp",
         "work-14-denghuo.webp",
         "work-08-halos.webp",
-        "work-05-juli.webp",
+        "work-13-bloom-fm.webp",
     )
     editable = (
         "editable-01-sijian-toc.webp",

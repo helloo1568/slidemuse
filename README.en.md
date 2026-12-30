@@ -38,8 +38,8 @@ Sample pricing is **¥0.02 per image** with GPT rates from **0.08×**. Check the
 <table>
 <tr>
 <td width="50.0%" align="center" valign="top">
-<a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/work-12-yihu.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/work-12-yihu.webp" alt="A Lake in Four Seasons · Ink landscapes · 6 slides" width="100%"></a><br>
-<strong>A Lake in Four Seasons</strong><br><sub>Ink landscapes · 6 slides</sub>
+<a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/work-04-songjian.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/work-04-songjian.webp" alt="Pine Retreat · Hospitality branding · 14 slides" width="100%"></a><br>
+<strong>Pine Retreat</strong><br><sub>Hospitality branding · 14 slides</sub>
 </td>
 <td width="50.0%" align="center" valign="top">
 <a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/work-09-tingxin.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/work-09-tingxin.webp" alt="Chip Diagnostics · Engineering competition · 20 slides" width="100%"></a><br>
@@ -51,16 +51,16 @@ Sample pricing is **¥0.02 per image** with GPT rates from **0.08×**. Check the
 <table>
 <tr>
 <td width="33.3%" align="center" valign="top">
+<a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/work-05-juli.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/work-05-juli.webp" alt="Annual Review · Business report · 18 slides" width="100%"></a><br>
+<strong>Annual Review</strong><br><sub>Business report · 18 slides</sub>
+</td>
+<td width="33.3%" align="center" valign="top">
 <a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/work-01-jinzhi.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/work-01-jinzhi.webp" alt="Nanjing Brocade · Cultural heritage · 15 slides" width="100%"></a><br>
 <strong>Nanjing Brocade</strong><br><sub>Cultural heritage · 15 slides</sub>
 </td>
 <td width="33.3%" align="center" valign="top">
 <a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/work-06-tide-notes.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/work-06-tide-notes.webp" alt="Tide Notes · Coastal sketchbook · EN · 15 slides" width="100%"></a><br>
 <strong>Tide Notes</strong><br><sub>Coastal sketchbook · EN · 15 slides</sub>
-</td>
-<td width="33.3%" align="center" valign="top">
-<a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/work-13-bloom-fm.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/work-13-bloom-fm.webp" alt="Bloom FM · Visual identity · 10 slides" width="100%"></a><br>
-<strong>Bloom FM</strong><br><sub>Visual identity · 10 slides</sub>
 </td>
 </tr>
 </table>
@@ -96,8 +96,8 @@ Sample pricing is **¥0.02 per image** with GPT rates from **0.08×**. Check the
 <strong>Vesper</strong><br><sub>Printmaking portfolio · EN · 10 slides</sub>
 </td>
 <td width="33.3%" align="center" valign="top">
-<a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/work-04-songjian.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/work-04-songjian.webp" alt="Pine Retreat · Hospitality branding · 14 slides" width="100%"></a><br>
-<strong>Pine Retreat</strong><br><sub>Hospitality branding · 14 slides</sub>
+<a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/work-12-yihu.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/work-12-yihu.webp" alt="A Lake in Four Seasons · Ink landscapes · 6 slides" width="100%"></a><br>
+<strong>A Lake in Four Seasons</strong><br><sub>Ink landscapes · 6 slides</sub>
 </td>
 </tr>
 </table>
@@ -113,8 +113,8 @@ Sample pricing is **¥0.02 per image** with GPT rates from **0.08×**. Check the
 <strong>Halos</strong><br><sub>Light and color study · EN · 16 slides</sub>
 </td>
 <td width="33.3%" align="center" valign="top">
-<a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/work-05-juli.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/work-05-juli.webp" alt="Annual Review · Business report · 18 slides" width="100%"></a><br>
-<strong>Annual Review</strong><br><sub>Business report · 18 slides</sub>
+<a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/work-13-bloom-fm.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/work-13-bloom-fm.webp" alt="Bloom FM · Visual identity · 10 slides" width="100%"></a><br>
+<strong>Bloom FM</strong><br><sub>Visual identity · 10 slides</sub>
 </td>
 </tr>
 </table>
