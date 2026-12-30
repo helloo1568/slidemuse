@@ -233,26 +233,49 @@ def test_static_preview_available_in_both_languages():
         assert preview.size == (1280, 640)
         preview.verify()
 
-    showcase_assets = (
+    featured = (
+        "work-12-yihu.webp",
+        "work-09-tingxin.webp",
         "work-01-jinzhi.webp",
-        "work-02-meikai.webp",
+        "work-06-tide-notes.webp",
+        "work-13-bloom-fm.webp",
+    )
+    more_works = (
+        "work-10-muxu.webp",
         "work-03-shuhai.webp",
+        "work-11-meigui.webp",
+        "work-02-meikai.webp",
+        "work-07-vesper.webp",
         "work-04-songjian.webp",
+        "work-14-denghuo.webp",
+        "work-08-halos.webp",
         "work-05-juli.webp",
+    )
+    editable = (
         "editable-01-sijian-toc.webp",
         "editable-02-sijian-cost.webp",
     )
-    for asset in showcase_assets:
+    for asset in featured + more_works + editable:
         path = ROOT / "docs/assets/portfolio" / asset
         assert path.is_file(), f"Missing README showcase asset: {path}"
         with Image.open(path) as image:
             image.verify()
 
+    raw = "https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/"
+    blob = "https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/"
     for name in ("README.md", "README.en.md"):
         text = (ROOT / name).read_text(encoding="utf-8")
         assert "style-coverflow-light.webp" not in text
-        for asset in showcase_assets:
-            assert f"docs/assets/portfolio/{asset}" in text
-        assert "<details>" in text
-        assert "26999289912" in text
-        assert "https://xhslink.com/o/1d2AGgu3nLJ" in text
+        gallery, demos = text.split('<a id="showcase"></a>')[1].split('<a id="editable"></a>')
+        visible, collapsed = gallery.split("<details>")
+        extra, remainder = collapsed.split("</details>")
+        assert not remainder.strip()
+        for block, expected in ((visible, featured), (extra, more_works), (demos, editable)):
+            for attr, prefix in (("src", raw), ("href", blob)):
+                assets = re.findall(fr'{attr}="{re.escape(prefix)}([^"]+)"', block)
+                assert assets == list(expected), name
+        counts = re.findall(r"<sub>[^<]* · (\d+) (?:页|slides)</sub>", gallery)
+        assert len(counts) == 14 and sum(map(int, counts)) == 186
+        for section in ("showcase", "editable", "competition", "quick-start"):
+            assert f"](#{section})" in text
+            assert f'<a id="{section}"></a>' in text

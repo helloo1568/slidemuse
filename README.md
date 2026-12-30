@@ -7,8 +7,6 @@
 给一份 PDF、论文或笔记，生成风格统一的图片版 PPT。<br>
 已有幻灯片截图？可将文字、表格与独立图件还原为能在 PowerPoint 里直接修改的对象。
 
-[![开源版状态](https://img.shields.io/badge/开源版-停止维护-e5534b?labelColor=14243c)](#pro-edition)
-[![闭源版](https://img.shields.io/badge/闭源版-持续迭代-ff2442?labelColor=14243c)](https://xhslink.com/o/1d2AGgu3nLJ)
 [![Version](https://img.shields.io/badge/version-2.33.0-79e9d1?labelColor=14243c)](CHANGELOG.md)
 [![CI](https://github.com/helloo1568/slidemuse/actions/workflows/ci.yml/badge.svg)](https://github.com/helloo1568/slidemuse/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-f2c98a?labelColor=14243c)](LICENSE)
@@ -17,7 +15,7 @@
 
 **简体中文** · [English](README.en.md)
 
-[优秀作品](#showcase) · [可编辑展示](#editable) · [闭源版优势](#pro-edition) · [竞赛答辩](#competition) · [快速开始](#quick-start) · [使用指南](docs/guide.md)
+[优秀作品](#showcase) · [可编辑展示](#editable) · [竞赛答辩](#competition) · [快速开始](#quick-start) · [使用指南](docs/guide.md)
 
 </div>
 
@@ -31,25 +29,21 @@
 
 </div>
 
-> [!IMPORTANT]
-> **由于本人精力有限，开源版已不再维护**，全部精力已投入 **SlideMuse 闭源版** 的持续迭代。<br>
-> 查看闭源版效果与获取方式：前往 [**小红书主页**](https://xhslink.com/o/1d2AGgu3nLJ)（账号 **`26999289912`**）· [了解闭源版优势 ↓](#pro-edition)
-
 <a id="showcase"></a>
 
 ## 优秀作品展示
 
-以下 5 套实生成品覆盖国风文化、产品提案、竞赛答辩、品牌策划与商务总结，点击查看大图。
+14 套作品，共 186 页。点击海报可放大查看，展开下方目录可浏览其余 9 套。
 
 <table>
 <tr>
-<td width="50%" align="center" valign="top">
-<a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/work-01-jinzhi.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/work-01-jinzhi.webp" alt="《锦织金陵》南京云锦文化汇报 · 非遗国风 15 页" width="100%"></a><br>
-<strong>《锦织金陵》· 非遗国风（15 页）</strong><br><sub>南京云锦文化汇报</sub>
+<td width="50.0%" align="center" valign="top">
+<a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/work-12-yihu.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/work-12-yihu.webp" alt="一湖四时 · 青绿水墨湖畔手记 · 6 页" width="100%"></a><br>
+<strong>一湖四时</strong><br><sub>青绿水墨湖畔手记 · 6 页</sub>
 </td>
-<td width="50%" align="center" valign="top">
-<a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/work-03-shuhai.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/work-03-shuhai.webp" alt="《书海寻路，以智为灯》大学生职业规划大赛 · 竞赛答辩 14 页" width="100%"></a><br>
-<strong>《书海寻路，以智为灯》· 竞赛答辩（14 页）</strong><br><sub>大学生职业规划大赛</sub>
+<td width="50.0%" align="center" valign="top">
+<a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/work-09-tingxin.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/work-09-tingxin.webp" alt="听芯智检 · 工科竞赛答辩 · 20 页" width="100%"></a><br>
+<strong>听芯智检</strong><br><sub>工科竞赛答辩 · 20 页</sub>
 </td>
 </tr>
 </table>
@@ -57,19 +51,75 @@
 <table>
 <tr>
 <td width="33.3%" align="center" valign="top">
-<a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/work-02-meikai.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/work-02-meikai.webp" alt="《梅开两盏》白瓷对杯设计提案 · 国风茶器 12 页" width="100%"></a><br>
-<strong>《梅开两盏》· 国风茶器</strong><br><sub>12 页 · 白瓷对杯设计提案</sub>
+<a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/work-01-jinzhi.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/work-01-jinzhi.webp" alt="锦织金陵 · 南京云锦文化汇报 · 15 页" width="100%"></a><br>
+<strong>锦织金陵</strong><br><sub>南京云锦文化汇报 · 15 页</sub>
 </td>
 <td width="33.3%" align="center" valign="top">
-<a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/work-04-songjian.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/work-04-songjian.webp" alt="《松间集》山居民宿品牌提案 · 复古拼贴 14 页" width="100%"></a><br>
-<strong>《松间集》· 复古拼贴</strong><br><sub>14 页 · 山居民宿品牌提案</sub>
+<a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/work-06-tide-notes.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/work-06-tide-notes.webp" alt="Tide Notes · 海岸写生手记 · 英文 · 15 页" width="100%"></a><br>
+<strong>Tide Notes</strong><br><sub>海岸写生手记 · 英文 · 15 页</sub>
 </td>
 <td width="33.3%" align="center" valign="top">
-<a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/work-05-juli.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/work-05-juli.webp" alt="《聚力攻坚，乘势而上》个人年终工作总结 · 蓝白商务 18 页" width="100%"></a><br>
-<strong>《聚力攻坚，乘势而上》</strong><br><sub>18 页 · 蓝白商务年终总结</sub>
+<a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/work-13-bloom-fm.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/work-13-bloom-fm.webp" alt="繁花电台 · 潮流花卉视觉设计 · 10 页" width="100%"></a><br>
+<strong>繁花电台</strong><br><sub>潮流花卉视觉设计 · 10 页</sub>
 </td>
 </tr>
 </table>
+
+<details>
+<summary><strong>再看 9 套作品 · 空间设计、职业规划、插画与更多风格</strong></summary>
+
+<table>
+<tr>
+<td width="33.3%" align="center" valign="top">
+<a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/work-10-muxu.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/work-10-muxu.webp" alt="木序 · 创新工作室空间设计 · 15 页" width="100%"></a><br>
+<strong>木序</strong><br><sub>创新工作室空间设计 · 15 页</sub>
+</td>
+<td width="33.3%" align="center" valign="top">
+<a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/work-03-shuhai.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/work-03-shuhai.webp" alt="书海寻路，以智为灯 · 大学生职业规划大赛 · 14 页" width="100%"></a><br>
+<strong>书海寻路，以智为灯</strong><br><sub>大学生职业规划大赛 · 14 页</sub>
+</td>
+<td width="33.3%" align="center" valign="top">
+<a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/work-11-meigui.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/work-11-meigui.webp" alt="玫瑰来信 · 复古插画成长手记 · 12 页" width="100%"></a><br>
+<strong>玫瑰来信</strong><br><sub>复古插画成长手记 · 12 页</sub>
+</td>
+</tr>
+</table>
+
+<table>
+<tr>
+<td width="33.3%" align="center" valign="top">
+<a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/work-02-meikai.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/work-02-meikai.webp" alt="梅开两盏 · 白瓷对杯设计提案 · 12 页" width="100%"></a><br>
+<strong>梅开两盏</strong><br><sub>白瓷对杯设计提案 · 12 页</sub>
+</td>
+<td width="33.3%" align="center" valign="top">
+<a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/work-07-vesper.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/work-07-vesper.webp" alt="Vesper · 复古版画作品集 · 英文 · 10 页" width="100%"></a><br>
+<strong>Vesper</strong><br><sub>复古版画作品集 · 英文 · 10 页</sub>
+</td>
+<td width="33.3%" align="center" valign="top">
+<a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/work-04-songjian.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/work-04-songjian.webp" alt="松间集 · 山居民宿品牌提案 · 14 页" width="100%"></a><br>
+<strong>松间集</strong><br><sub>山居民宿品牌提案 · 14 页</sub>
+</td>
+</tr>
+</table>
+
+<table>
+<tr>
+<td width="33.3%" align="center" valign="top">
+<a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/work-14-denghuo.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/work-14-denghuo.webp" alt="灯火迎春 · 红金国风新春贺词 · 9 页" width="100%"></a><br>
+<strong>灯火迎春</strong><br><sub>红金国风新春贺词 · 9 页</sub>
+</td>
+<td width="33.3%" align="center" valign="top">
+<a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/work-08-halos.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/work-08-halos.webp" alt="Halos · 落日光晕 · 英文 · 16 页" width="100%"></a><br>
+<strong>Halos</strong><br><sub>落日光晕 · 英文 · 16 页</sub>
+</td>
+<td width="33.3%" align="center" valign="top">
+<a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/work-05-juli.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/work-05-juli.webp" alt="聚力攻坚，乘势而上 · 个人年终工作总结 · 18 页" width="100%"></a><br>
+<strong>聚力攻坚，乘势而上</strong><br><sub>个人年终工作总结 · 18 页</sub>
+</td>
+</tr>
+</table>
+
+</details>
 
 <a id="editable"></a>
 
@@ -88,25 +138,6 @@
 <sub>《丝鉴》成本测算页：书法主标题、6 组数据卡片与圆形插图全部精细拆分，可直接改数换图。</sub>
 
 [了解可编辑对象](docs/guide.md#每个元素可编辑是什么意思)
-
-<a id="pro-edition"></a>
-
-## 闭源版优势
-
-相比已停止维护的开源版，闭源版在构图、可编辑精度与使用体验上做了系统升级，并将持续更新：
-
-| 优势维度 | 闭源版核心升级 |
-| :--- | :--- |
-| **构图与异形排版** | 全套构图规划 + 异形图窗引擎（大圆弧、海棠窗、如意窗、扇形窗、圆窗、手撕拼贴、通景局部、两翼图文、章牌过渡）；从参考图提取配色、材质与构图手法后按新内容重排不硬套模板，自动规避连续重复与左右镜像。 |
-| **真·可编辑书法标题** | 逐字测量原图笔锋与细丝浓淡，生成 TrueType 字体并内嵌 PPTX（附 7,015 常用汉字书法库，无需系统装字体），在 PowerPoint 中直接改字依然保持书法气韵。 |
-| **复杂图文深度拆解** | 独立拆分透明前景图件、印章笔刷、原生线条/箭头、表格与清晰数据图表、**原生 Office 数学公式**（分式/上下标/根式）、**竖排文字**及数字强调色，并自动清底补景。 |
-| **自动试改与二次精修** | 交付前自动在 PowerPoint 副本中逐项实测改字、换图与挪位，像素级拦截遮挡对象；支持已有 PPTX 继续按轮廓拆图、单字局部修错，以及**换图时自动检测底色对比度并调整叠加字色**。 |
-| **正文控密与防幻觉** | 区分独立阅读与现场投影信息密度，强制保留原稿数据、单位与对比口径，禁止生图擅自补画未提供的刻度或参数，本地离线 OCR 双轮核验正文覆盖率。 |
-| **灵活交付与高效改稿** | 支持开头直出可编辑版、按需仅转指定单页或快速文字模式；支持单页返修（保留其他原图）、断点续做与识字/校准缓存复用；内置一键生成 **3:4 展示拼图主图**。 |
-| **轻量安装与完善配套** | 轻量安装包自动补齐隔离依赖并自检（适配 Windows / Linux），免手动配环境；生图自由选择，云端选版仅传尺寸/行数等匿名参数、不上传正文/图片/PPT；附图文教程、答辩防跑版指南与 5 套高清参考图。 |
-
-> [!TIP]
-> **前往查看闭源版**：点击直达 [**小红书主页**](https://xhslink.com/o/1d2AGgu3nLJ) 或在小红书搜索账号 **`26999289912`**
 
 <a id="competition"></a>
 
@@ -166,10 +197,7 @@
 
 <a id="quick-start"></a>
 
-## 快速开始（开源归档版）
-
-> [!NOTE]
-> 以下为已停止维护的开源版安装方式；体验持续更新的闭源版请前往 [**小红书主页**](https://xhslink.com/o/1d2AGgu3nLJ)（账号 **`26999289912`**）。
+## 快速开始
 
 将下面的话发给 **Codex / Claude Code / OpenCode / WorkBuddy / Trae / Qoder**：
 
@@ -223,14 +251,13 @@ python slidemuse/install.py
 
 | 想做什么 | 从这里开始 |
 | :--- | :--- |
-| 查看闭源版最新进展 | [**小红书主页**](https://xhslink.com/o/1d2AGgu3nLJ)（账号 **`26999289912`**） |
 | 安装、流程与配置 | [使用指南](docs/guide.md) · [客户端适配](docs/clients.md) · [生图配置](docs/fyai-quickstart.md) · [命令指南](docs/cli.md) · [Agent 技能](SKILL.md) |
 | 生成、模板与还原 | [交付流水线](references/pipeline.md) · [参考模板](references/style-library.md) · [图片生成](references/generate-backend.md) · [可编辑重建](references/editable-backend.md) |
 | 讲稿、图表与竞赛 | [演讲备注](references/speaker-notes.md) · [图表与数据](references/chart-reliability.md) · [竞赛场景参考](https://github.com/helloo1568/slidemuse/blob/main/docs/competition-scenarios.md) |
 | 社区与历史记录 | [Discussions](https://github.com/helloo1568/slidemuse/discussions) · [贡献指南](CONTRIBUTING.md) · [更新记录](CHANGELOG.md) |
 
 - **启发与参考（仅思路参考，未引入源码）**：感谢 [PPT Master](https://github.com/hugohe3/ppt-master)、[banana-slides](https://github.com/Anionex/banana-slides)、[PPTAgent](https://github.com/icip-cas/PPTAgent)、[baoyu-skills](https://github.com/JimLiu/baoyu-skills)、[Presenton](https://github.com/presenton/presenton)、[Paper2Slides](https://github.com/HKUDS/Paper2Slides)、[Presentation AI](https://github.com/allweonedev/presentation-ai)、[image2ppt](https://github.com/BrainChen/image2ppt)、[px-image2pptx](https://github.com/JadeLiu-tech/px-image2pptx) 及社区教程作者带来的启发，详见[来源与取舍](references/research.md)。
-- **开源后端与组件**：开源版集成后端保留 [codex-ppt-skill](https://github.com/ningzimu/codex-ppt-skill) 与 [image-to-editable-ppt-skill](https://github.com/ningzimu/image-to-editable-ppt-skill) 的 MIT 来源；感谢 [python-pptx](https://github.com/scanny/python-pptx)、[RapidOCR](https://github.com/RapidAI/RapidOCR) / [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR)；闭源版公式与书法字体遵循 [PPT Rebuilder King](https://github.com/frederick-kk/ppt-rebuilder-king)（MIT）与 [Ma Shan Zheng](https://github.com/google/fonts/tree/main/ofl/mashanzheng)（SIL OFL 1.1）许可。
+- SlideMuse 保留了 [codex-ppt-skill](https://github.com/ningzimu/codex-ppt-skill) 与 [image-to-editable-ppt-skill](https://github.com/ningzimu/image-to-editable-ppt-skill) 的 MIT 许可和署名。感谢 [python-pptx](https://github.com/scanny/python-pptx)、[RapidOCR](https://github.com/RapidAI/RapidOCR) / [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR)。
 
 <div align="center">
 
