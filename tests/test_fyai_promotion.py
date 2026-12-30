@@ -254,6 +254,8 @@ def test_static_preview_available_in_both_languages():
     editable = (
         "editable-01-sijian-toc.webp",
         "editable-02-sijian-cost.webp",
+        "editable-03-jinzhi-timeline.webp",
+        "editable-04-juli-duties.webp",
     )
     for asset in featured + more_works + editable:
         path = ROOT / "docs/assets/portfolio" / asset

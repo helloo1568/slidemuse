@@ -125,7 +125,7 @@ Sample pricing is **¥0.02 per image** with GPT rates from **0.08×**. Check the
 
 ## Beautiful slides you can keep editing
 
-Generate high-craft slide artwork first, then reconstruct it into native PPTX. Below are real **Microsoft PowerPoint select-all screenshots** showing every title, paragraph, figure, and framed cutout as an independent editable object:
+SlideMuse turns slide images into editable PPTX files. These screenshots show all objects selected in **Microsoft PowerPoint and WPS Presentation**. The selection boxes show which text and images you can edit or replace separately.
 
 <a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/editable-01-sijian-toc.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/editable-01-sijian-toc.webp" alt="Editable agenda slide in PowerPoint with all objects selected" width="100%"></a>
 
@@ -136,6 +136,18 @@ Generate high-craft slide artwork first, then reconstruct it into native PPTX. B
 <a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/editable-02-sijian-cost.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/editable-02-sijian-cost.webp" alt="Editable cost analysis slide in PowerPoint with all objects selected" width="100%"></a>
 
 <sub>Cost & payback analysis slide: calligraphy headline, six metric cards, and circular photos are cleanly separated for quick edits.</sub>
+
+<br><br>
+
+<a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/editable-03-jinzhi-timeline.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/editable-03-jinzhi-timeline.webp" alt="Nanjing Brocade, slide 4, with timeline icons, dates and text selected in WPS Presentation" width="100%"></a>
+
+<sub>Nanjing Brocade, slide 4 · Replace each of the four timeline icons independently and edit the dates and descriptions in separate text boxes.</sub>
+
+<br><br>
+
+<a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/editable-04-juli-duties.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/editable-04-juli-duties.webp" alt="Annual Review, slide 5, with the photo collage and job descriptions selected in WPS Presentation" width="100%"></a>
+
+<sub>Annual Review, slide 5 · Replace the photo collage on the left as one image. On the right, edit the heading and body text for each of the three responsibilities separately.</sub>
 
 [Editable object types](docs/guide.en.md)
 

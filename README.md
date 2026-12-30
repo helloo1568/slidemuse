@@ -125,7 +125,7 @@
 
 ## 好看，也能继续编辑
 
-先出高完成度视觉稿，再按图还原为原生 PPTX。以下为 **Microsoft PowerPoint 全选对象实拍**，标题、正文、数值与异形图件均可直接修改或替换：
+先生成页面图片，再还原为可编辑的 PPTX。下面是 **Microsoft PowerPoint 和 WPS 演示** 中全选对象的截图。选框标出了可以单独修改的文字和替换的图片。
 
 <a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/editable-01-sijian-toc.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/editable-01-sijian-toc.webp" alt="《丝鉴》路演目录页：PowerPoint 全选可编辑对象实拍" width="100%"></a>
 
@@ -136,6 +136,18 @@
 <a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/editable-02-sijian-cost.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/editable-02-sijian-cost.webp" alt="《丝鉴》成本测算页：PowerPoint 全选可编辑对象实拍" width="100%"></a>
 
 <sub>《丝鉴》成本测算页：书法主标题、6 组数据卡片与圆形插图全部精细拆分，可直接改数换图。</sub>
+
+<br><br>
+
+<a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/editable-03-jinzhi-timeline.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/editable-03-jinzhi-timeline.webp" alt="《锦织金陵》第 4 页，WPS 演示中选中的时间轴图标、年代和正文" width="100%"></a>
+
+<sub>《锦织金陵》第 4 页「南京织锦的变迁」—— 时间轴上的 4 个图标可单独替换，年代和说明文字可分别修改。</sub>
+
+<br><br>
+
+<a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/editable-04-juli-duties.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/editable-04-juli-duties.webp" alt="《聚力攻坚，乘势而上》第 5 页，WPS 演示中选中的组合图和岗位职责文本框" width="100%"></a>
+
+<sub>《聚力攻坚，乘势而上》第 5 页「我的岗位职责」—— 左侧组合图可整体替换，右侧 3 项职责的标题和正文可分别修改。</sub>
 
 [了解可编辑对象](docs/guide.md#每个元素可编辑是什么意思)
 
