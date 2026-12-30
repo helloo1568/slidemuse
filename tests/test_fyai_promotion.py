@@ -252,9 +252,8 @@ def test_static_preview_available_in_both_languages():
         "work-05-juli.webp",
     )
     editable = (
-        "editable-01-sijian-toc.webp",
         "editable-02-sijian-cost.webp",
-        "editable-03-jinzhi-timeline.webp",
+        "editable-03-songjian-brand.webp",
         "editable-04-juli-duties.webp",
     )
     for asset in featured + more_works + editable:

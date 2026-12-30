@@ -127,21 +127,15 @@ Sample pricing is **¥0.02 per image** with GPT rates from **0.08×**. Check the
 
 SlideMuse turns slide images into editable PPTX files. These screenshots show all objects selected in **Microsoft PowerPoint and WPS Presentation**. The selection boxes show which text and images you can edit or replace separately.
 
-<a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/editable-01-sijian-toc.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/editable-01-sijian-toc.webp" alt="Editable agenda slide in PowerPoint with all objects selected" width="100%"></a>
-
-<sub>Roadshow agenda slide: titles, subtitles, four oval image windows, and grouped cards are independently selectable and editable.</sub>
-
-<br><br>
-
 <a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/editable-02-sijian-cost.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/editable-02-sijian-cost.webp" alt="Editable cost analysis slide in PowerPoint with all objects selected" width="100%"></a>
 
 <sub>Cost & payback analysis slide: calligraphy headline, six metric cards, and circular photos are cleanly separated for quick edits.</sub>
 
 <br><br>
 
-<a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/editable-03-jinzhi-timeline.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/editable-03-jinzhi-timeline.webp" alt="Nanjing Brocade, slide 4, with timeline icons, dates and text selected in WPS Presentation" width="100%"></a>
+<a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/editable-03-songjian-brand.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/editable-03-songjian-brand.webp" alt="Pine Retreat, slide 7, with the brand collage, icons and text boxes selected in WPS Presentation" width="100%"></a>
 
-<sub>Nanjing Brocade, slide 4 · Replace each of the four timeline icons independently and edit the dates and descriptions in separate text boxes.</sub>
+<sub>Pine Retreat, slide 7 · Replace the central collage or any of the four icons independently. Each section has separate text boxes for its heading and body.</sub>
 
 <br><br>
 

@@ -127,21 +127,15 @@
 
 先生成页面图片，再还原为可编辑的 PPTX。下面是 **Microsoft PowerPoint 和 WPS 演示** 中全选对象的截图。选框标出了可以单独修改的文字和替换的图片。
 
-<a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/editable-01-sijian-toc.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/editable-01-sijian-toc.webp" alt="《丝鉴》路演目录页：PowerPoint 全选可编辑对象实拍" width="100%"></a>
-
-<sub>《丝鉴》路演目录页：标题、副标题、4 处椭圆图窗与分组图文均为独立可编辑对象。</sub>
-
-<br><br>
-
 <a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/editable-02-sijian-cost.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/editable-02-sijian-cost.webp" alt="《丝鉴》成本测算页：PowerPoint 全选可编辑对象实拍" width="100%"></a>
 
 <sub>《丝鉴》成本测算页：书法主标题、6 组数据卡片与圆形插图全部精细拆分，可直接改数换图。</sub>
 
 <br><br>
 
-<a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/editable-03-jinzhi-timeline.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/editable-03-jinzhi-timeline.webp" alt="《锦织金陵》第 4 页，WPS 演示中选中的时间轴图标、年代和正文" width="100%"></a>
+<a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/editable-03-songjian-brand.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/editable-03-songjian-brand.webp" alt="《松间集》第 7 页，WPS 演示中选中的品牌拼贴图、图标和文本框" width="100%"></a>
 
-<sub>《锦织金陵》第 4 页「南京织锦的变迁」—— 时间轴上的 4 个图标可单独替换，年代和说明文字可分别修改。</sub>
+<sub>《松间集》第 7 页「品牌提案」—— 中央拼贴图和两侧的 4 个图标可单独替换，各栏的标题和正文可分别修改。</sub>
 
 <br><br>
 
