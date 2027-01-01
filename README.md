@@ -55,8 +55,8 @@
 <strong>松间集</strong><br><sub>山居民宿品牌提案 · 14 页</sub>
 </td>
 <td width="33.3%" align="center" valign="top">
-<a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/work-01-jinzhi.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/work-01-jinzhi.webp" alt="锦织金陵 · 南京云锦文化汇报 · 15 页" width="100%"></a><br>
-<strong>锦织金陵</strong><br><sub>南京云锦文化汇报 · 15 页</sub>
+<a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/work-12-yihu.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/work-12-yihu.webp" alt="一湖四时 · 青绿水墨湖畔手记 · 6 页" width="100%"></a><br>
+<strong>一湖四时</strong><br><sub>青绿水墨湖畔手记 · 6 页</sub>
 </td>
 <td width="33.3%" align="center" valign="top">
 <a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/work-06-tide-notes.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/work-06-tide-notes.webp" alt="Tide Notes · 海岸写生手记 · 英文 · 15 页" width="100%"></a><br>
@@ -96,8 +96,8 @@
 <strong>Vesper</strong><br><sub>复古版画作品集 · 英文 · 10 页</sub>
 </td>
 <td width="33.3%" align="center" valign="top">
-<a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/work-12-yihu.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/work-12-yihu.webp" alt="一湖四时 · 青绿水墨湖畔手记 · 6 页" width="100%"></a><br>
-<strong>一湖四时</strong><br><sub>青绿水墨湖畔手记 · 6 页</sub>
+<a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/work-01-jinzhi.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/work-01-jinzhi.webp" alt="锦织金陵 · 南京云锦文化汇报 · 15 页" width="100%"></a><br>
+<strong>锦织金陵</strong><br><sub>南京云锦文化汇报 · 15 页</sub>
 </td>
 </tr>
 </table>

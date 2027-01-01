@@ -55,8 +55,8 @@ Sample pricing is **¥0.02 per image** with GPT rates from **0.08×**. Check the
 <strong>Pine Retreat</strong><br><sub>Hospitality branding · 14 slides</sub>
 </td>
 <td width="33.3%" align="center" valign="top">
-<a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/work-01-jinzhi.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/work-01-jinzhi.webp" alt="Nanjing Brocade · Cultural heritage · 15 slides" width="100%"></a><br>
-<strong>Nanjing Brocade</strong><br><sub>Cultural heritage · 15 slides</sub>
+<a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/work-12-yihu.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/work-12-yihu.webp" alt="A Lake in Four Seasons · Ink landscapes · 6 slides" width="100%"></a><br>
+<strong>A Lake in Four Seasons</strong><br><sub>Ink landscapes · 6 slides</sub>
 </td>
 <td width="33.3%" align="center" valign="top">
 <a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/work-06-tide-notes.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/work-06-tide-notes.webp" alt="Tide Notes · Coastal sketchbook · EN · 15 slides" width="100%"></a><br>
@@ -96,8 +96,8 @@ Sample pricing is **¥0.02 per image** with GPT rates from **0.08×**. Check the
 <strong>Vesper</strong><br><sub>Printmaking portfolio · EN · 10 slides</sub>
 </td>
 <td width="33.3%" align="center" valign="top">
-<a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/work-12-yihu.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/work-12-yihu.webp" alt="A Lake in Four Seasons · Ink landscapes · 6 slides" width="100%"></a><br>
-<strong>A Lake in Four Seasons</strong><br><sub>Ink landscapes · 6 slides</sub>
+<a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/work-01-jinzhi.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/work-01-jinzhi.webp" alt="Nanjing Brocade · Cultural heritage · 15 slides" width="100%"></a><br>
+<strong>Nanjing Brocade</strong><br><sub>Cultural heritage · 15 slides</sub>
 </td>
 </tr>
 </table>
