@@ -1,4 +1,4 @@
-Slidemuse PPT 5.0.0
+Slidemuse PPT 5.0.1
 
 SlideMuse 的原创代码、技能说明和工作流以仓库根目录的 MIT 许可发布。第三方代码和字体各自保留原许可。
 

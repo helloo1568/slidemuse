@@ -56,6 +56,13 @@ def test_manifest_packaged_zip_is_installable(tmp_path):
     )
     assert json.loads(production.stdout)["pages"]["s01"]["status"] == "pending"
     assert not (installed / "examples/.page-spec-production").exists()
+    assert (installed / "references/page-spec-workflow.md").is_file()
+    guide = subprocess.run(
+        [sys.executable, str(installed / "slidemuse.py"), "guide", "write"],
+        check=True, capture_output=True, encoding="utf-8",
+    )
+    note = json.loads(guide.stdout)["task_notes"]
+    assert "默认不生成人物" in note and "](shared/" not in note
     assert (installed / "docs/cli.md").is_file()
     assert (installed / "docs/cli.en.md").is_file()
     assert (installed / "README.md").is_file()

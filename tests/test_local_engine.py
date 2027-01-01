@@ -90,7 +90,7 @@ sys.addaudithook(guard)
 def test_sources_and_guides_are_in_release(tmp_path):
     manifest = yaml.safe_load((ROOT / "manifest.yaml").read_text(encoding="utf8"))
     names = set(manifest["files"])
-    for directory in (ENGINE, ROOT / "scripts/data", ROOT / "references/local"):
+    for directory in (ENGINE, ROOT / "scripts/data", ROOT / "references/local", ROOT / "references/local/shared"):
         for file in directory.iterdir():
             if file.is_file():
                 assert file.relative_to(ROOT).as_posix() in names
@@ -106,8 +106,20 @@ def test_sources_and_guides_are_in_release(tmp_path):
         assert "version: " + VERSION in (ROOT / "manifest.yaml").read_text("utf8").splitlines()
         assert len(g.TOPICS) == 17
         assert set(g.BY_STEP.values()) | set(g.BY_COMMAND.values()) <= set(g.TOPICS)
+        shared = {p.name: p.read_text("utf8").strip() for p in (g.GUIDES / "shared").glob("*.md")}
+        assert shared and all(shared.values())
+        used = set()
         for key in g.TOPICS:
-            assert g.note(key) == (g.GUIDES / (key+".md")).read_text("utf8").strip()
+            raw = (g.GUIDES / (key + ".md")).read_text("utf8").strip()
+            expected = []
+            for line in raw.splitlines():
+                if line.startswith("[") and "](shared/" in line:
+                    name = line.split("](shared/")[1].removesuffix(")")
+                    used.add(name)
+                    line = shared[name]
+                expected.append(line)
+            assert g.note(key) == chr(10).join(expected)
+        assert used == set(shared)
         for platform in ("windows-313", "linux-314"):
             bundle = skill_offline.plan(rt.ROOT, rt.ROOT / "data" / (platform+".lock"))
             assert bundle["models"] == 2
@@ -135,6 +147,19 @@ def test_missing_guide_preserves_task_and_rereads_edits(tmp_path):
             g.attach("workflow", new)
             assert new["task_notes_ready"] and new["task_notes_source"] == "local"
             assert new["task_notes"] == text
+        path.write_text("[共用段落](shared/people.md)", encoding="utf8")
+        missing = {"step": "draft", "receipt": "kept"}
+        g.attach("workflow", missing)
+        assert not missing["task_notes_ready"] and missing["receipt"] == "kept"
+        assert "shared/people.md" in missing["task_notes"]
+        shared = g.GUIDES / "shared/people.md"
+        shared.parent.mkdir()
+        for text in ["first", "edited"]:
+            shared.write_text(text, encoding="utf8")
+            assert g.note("write") == text
+        for link in ("[越界](shared/../../write.md)", "[普通链接](https://example.org)"):
+            path.write_text(link, encoding="utf8")
+            assert g.note("write") == link
         try:
             g.note("../write")
         except g.GuidanceUnavailable:
@@ -143,6 +168,24 @@ def test_missing_guide_preserves_task_and_rereads_edits(tmp_path):
             raise AssertionError("unexpected topic accepted")
     """,
     )
+
+
+def test_shared_scene_checker_preserves_both_formats(tmp_path):
+    import pytest
+    import scene as legacy
+    from engine import scene as local
+
+    sample = ROOT / "examples/merged-table.scene.json"
+    data, warnings = legacy.load_scene(sample)
+    assert local.load_scene(sample) == (data, warnings)
+    heading = data["slides"][0]["elements"][0]
+    heading["soft_breaks"] = [2]
+    assert local.validate_scene(data, tmp_path) == warnings
+    with pytest.raises(ValueError, match="Scene schema"):
+        legacy.validate_scene(data, tmp_path)
+    heading["soft_breaks"] = [len(heading["text"])]
+    with pytest.raises(ValueError, match="soft breaks"):
+        local.validate_scene(data, tmp_path)
 
 
 def test_offline_layout_is_measured_and_respects_fixed_pages(tmp_path):

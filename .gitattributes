@@ -16,3 +16,15 @@
 # Font licenses are hashed byte for byte, including upstream line endings.
 scripts/data/*-OFL.txt -text -whitespace
 scripts/data/*-License.txt -text -whitespace
+
+# Preserve links from older releases without bundling retired homepage media.
+/docs/assets/hero.svg export-ignore
+/docs/assets/hero.webp export-ignore
+/docs/assets/portfolio/editable-blueprint.png export-ignore
+/docs/assets/portfolio/editable-blueprint.webp export-ignore
+/docs/assets/portfolio/editable-cartoon.png export-ignore
+/docs/assets/portfolio/editable-cartoon.webp export-ignore
+/docs/assets/portfolio/editable-luxury.png export-ignore
+/docs/assets/portfolio/editable-luxury.webp export-ignore
+/docs/assets/portfolio/style-coverflow.webp export-ignore
+/showcase/editable/three-styles.pptx export-ignore

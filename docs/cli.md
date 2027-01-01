@@ -8,11 +8,14 @@
 
 ```sh
 python slidemuse.py --help
+python slidemuse.py --list-commands
 python slidemuse.py --version
 python slidemuse.py doctor
 ```
 
 入口优先使用自身目录下的 `.venv/Scripts/python.exe`（Windows）或 `.venv/bin/python`（其他平台），否则使用当前解释器。路径从当前安装位置计算，搬移目录后不依赖旧 `.skill-python` 路径；虚拟环境本身仍需与操作系统及基础 Python 兼容。无需激活环境或安装 uv、pipx、新 Python 库。
+
+`--help` 显示常用任务，`--list-commands` 列出全部命令与别名。输入 `命令 --help` 查看参数。旧项目用 `doctor` 和 `generate`，本地引擎用 `local doctor` 和 `local generate`。
 
 ## 常用命令
 

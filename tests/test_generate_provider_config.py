@@ -9,11 +9,11 @@ import sys
 import textwrap
 import urllib.error
 import urllib.request
-import venv
 from pathlib import Path
 
 import generate_backend
 import pytest
+from offline_runtime import OfflineRuntime
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -27,7 +27,7 @@ OFFICIAL = "https://api.openai.com/v1"
 def offline_api(tmp_path, monkeypatch):
     """Only urllib and the image SDK are fake; setup, doctor and image are real."""
     shared = tmp_path / "runtime"
-    venv.EnvBuilder(with_pip=False, system_site_packages=True).create(shared / ".venv")
+    OfflineRuntime().create(shared / ".venv")
     hooks = tmp_path / "offline-provider"
     hooks.mkdir()
     captured = tmp_path / "provider-calls.jsonl"

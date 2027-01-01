@@ -3,218 +3,29 @@
 
 from __future__ import annotations
 
-import hashlib
-import io
-import posixpath
-import re
-from collections import Counter
 from pathlib import Path
-from xml.etree import ElementTree as ET
-from zipfile import BadZipFile, ZipFile
 
-from chart_style import CHART_TYPES, style_errors
-from json_io import checked_output_path, write_json
-from PIL import Image, ImageOps
-from pptx import Presentation
-from pptx.enum.shapes import MSO_SHAPE_TYPE
-from pptx.util import Inches
-from scene import SHAPE_TYPES, asset_path, load_scene, scene_asset_names, walk
-from speaker_notes import check_notes
-from table_layout import table_errors
-from text_layout import inspect_deck, risk_warning
+import scene_audit
+from scene_audit import (
+    color_hex,
+    expected_geometry,
+    group_transform_matches,
+    kind,
+    objects,
+    pixel_hash,
+    workbook_data_matches,
+)
 
-
-def workbook_data_matches(chart, expected):
-    """Read the cells referenced by the chart, rather than trusting its caches."""
-    part = chart.part.chart_workbook.xlsx_part
-    if part is None:
-        return False
-    ns = {
-        "s": "http://schemas.openxmlformats.org/spreadsheetml/2006/main",
-        "r": "http://schemas.openxmlformats.org/officeDocument/2006/relationships",
-    }
-    try:
-        with ZipFile(io.BytesIO(part.blob)) as archive:
-            workbook = ET.fromstring(archive.read("xl/workbook.xml"))
-            relationships = ET.fromstring(archive.read("xl/_rels/workbook.xml.rels"))
-            targets = {
-                item.get("Id"): item.get("Target")
-                for item in relationships
-                if item.get("TargetMode") != "External"
-            }
-            sheets = {}
-            for sheet in workbook.findall("s:sheets/s:sheet", ns):
-                target = targets[sheet.get("{" + ns["r"] + "}id")]
-                path = (
-                    target.lstrip("/")
-                    if target.startswith("/")
-                    else posixpath.normpath("xl/" + target)
-                )
-                sheets[sheet.get("name")] = ET.fromstring(archive.read(path))
-            shared = []
-            if "xl/sharedStrings.xml" in archive.namelist():
-                strings = ET.fromstring(archive.read("xl/sharedStrings.xml"))
-                shared = ["".join(item.itertext()) for item in strings]
-
-            def cells(formula, count):
-                match = re.fullmatch(
-                    r"(?:'((?:[^']|'')+)'|([^'!]+))!\$?([A-Z]+)\$?(\d+)(?::\$?([A-Z]+)\$?(\d+))?",
-                    formula or "",
-                )
-                if match is None:
-                    raise ValueError("Unsupported chart workbook reference")
-                quoted, plain, col, row, last_col, last_row = match.groups()
-                sheet = sheets[quoted.replace("''", "'") if quoted else plain]
-                row, last_row = int(row), int(last_row or row)
-                if (last_col or col) != col or last_row - row + 1 != count:
-                    raise ValueError("Chart workbook range differs")
-                addresses = {
-                    cell.get("r"): cell
-                    for cell in sheet.findall("s:sheetData/s:row/s:c", ns)
-                }
-                values = []
-                for number in range(row, last_row + 1):
-                    cell = addresses[f"{col}{number}"]
-                    # Scene-generated data are literal editable cells; stale formula
-                    # results cannot establish data equivalence.
-                    if cell.find("s:f", ns) is not None:
-                        raise ValueError("Unverified formula in chart workbook")
-                    value = cell.findtext("s:v", namespaces=ns)
-                    if cell.get("t") == "s":
-                        value = shared[int(value)]
-                    elif cell.get("t") == "inlineStr":
-                        value = "".join(cell.find("s:is", ns).itertext())
-                    elif cell.get("t") in ("b", "e"):
-                        raise ValueError("Non-data cell in chart workbook")
-                    elif cell.get("t") != "str":
-                        value = float(value)
-                    values.append(value)
-                return values
-
-            series = chart._chartSpace.xpath(".//c:ser")
-            if len(series) != len(expected["series"]):
-                return False
-            for actual, wanted in zip(series, expected["series"]):
-
-                def reference(path, actual=actual):
-                    nodes = actual.xpath(path)
-                    if len(nodes) != 1:
-                        raise ValueError("Missing or ambiguous chart reference")
-                    return nodes[0].text
-
-                if (
-                    cells(reference("./c:tx/c:strRef/c:f"), 1) != [wanted["name"]]
-                    or cells(reference("./c:cat/*/c:f"), len(expected["categories"]))
-                    != expected["categories"]
-                    or cells(reference("./c:val/c:numRef/c:f"), len(wanted["values"]))
-                    != wanted["values"]
-                ):
-                    return False
-            return True
-    except (
-        BadZipFile,
-        ET.ParseError,
-        KeyError,
-        ValueError,
-        TypeError,
-        IndexError,
-        AttributeError,
-    ):
-        return False
-
-
-def objects(shapes):
-    for shape in shapes:
-        yield shape
-        if shape.shape_type == MSO_SHAPE_TYPE.GROUP:
-            yield from objects(shape.shapes)
-
-
-def kind(shape):
-    if shape.shape_type == MSO_SHAPE_TYPE.GROUP:
-        return "group"
-    if shape.has_table:
-        return "table"
-    if shape.has_chart:
-        return "chart"
-    if shape.shape_type == MSO_SHAPE_TYPE.PICTURE:
-        return "image"
-    if shape.shape_type == MSO_SHAPE_TYPE.LINE:
-        return "line"
-    if shape.shape_type == MSO_SHAPE_TYPE.TEXT_BOX:
-        return "text"
-    return "shape"
-
-
-def color_hex(color):
-    try:
-        return f"#{color.rgb}"
-    except (AttributeError, ValueError):
-        return None
-
-
-def pixel_hash(source):
-    with Image.open(source) as im:
-        im = ImageOps.exif_transpose(im).convert("RGBA")
-        return hashlib.sha256(str(im.size).encode() + im.tobytes()).hexdigest()
-
-
-def expected_geometry(element, base, sx, sy):
-    """Return the unrotated OOXML box and image crop from Scene coordinates."""
-    kind = element["type"]
-    crop = (0, 0, 0, 0)  # left, top, right, bottom
-    if kind == "group":
-        boxes = [
-            expected_geometry(child, base, sx, sy)[0] for child in element["children"]
-        ]
-        left, top = min(b[0] for b in boxes), min(b[1] for b in boxes)
-        right, bottom = max(b[0] + b[2] for b in boxes), max(b[1] + b[3] for b in boxes)
-        return (left, top, right - left, bottom - top), crop
-    if kind == "line":
-        x1, y1, x2, y2 = (
-            round(element[key] * scale)
-            for key, scale in zip(("x1", "y1", "x2", "y2"), (sx, sy, sx, sy))
-        )
-        return (min(x1, x2), min(y1, y2), abs(x2 - x1), abs(y2 - y1)), crop
-    x, y, w, h = (
-        round(element[key] * scale)
-        for key, scale in zip(("x", "y", "w", "h"), (sx, sy, sx, sy))
-    )
-    if kind == "image":
-        with Image.open(asset_path(base, element["path"])) as image:
-            iw, ih = ImageOps.exif_transpose(image).size
-        fit = element.get("fit", "contain")
-        if fit == "contain":
-            scale = min(w / iw, h / ih)
-            fitted_w, fitted_h = round(iw * scale), round(ih * scale)
-            x, y = x + (w - fitted_w) // 2, y + (h - fitted_h) // 2
-            w, h = fitted_w, fitted_h
-        elif fit == "cover":
-            if iw / ih > w / h:
-                margin = (1 - (w / h) / (iw / ih)) / 2
-                crop = (margin, 0, margin, 0)
-            else:
-                margin = (1 - (iw / ih) / (w / h)) / 2
-                crop = (0, margin, 0, margin)
-    return (x, y, w, h), crop
-
-
-def group_transform_matches(shape, box):
-    # Scene groups use absolute child coordinates and have no extra transform.
-    # Inspect both coordinate spaces; checking child boxes alone misses a moved group.
-    transform = shape._element.grpSpPr.xfrm
-    if transform is None:
-        return False
-    for offset, extent in (
-        (transform.off, transform.ext),
-        (transform.chOff, transform.chExt),
-    ):
-        if offset is None or extent is None:
-            return False
-        actual = (offset.x, offset.y, extent.cx, extent.cy)
-        if any(abs(a - b) > 4 for a, b in zip(actual, box)):
-            return False
-    return not (transform.flipH or transform.flipV)
+__all__ = [
+    "audit",
+    "color_hex",
+    "expected_geometry",
+    "group_transform_matches",
+    "kind",
+    "objects",
+    "pixel_hash",
+    "workbook_data_matches",
+]
 
 
 def audit(
@@ -224,16 +35,14 @@ def audit(
     output_path: Path | None = None,
     legacy_fonts=False,
 ) -> dict:
-    prs = Presentation(pptx)
-    scene, warnings = load_scene(scene_path) if scene_path else (None, [])
-    if scene:
+    def font_audit(prs, scene):
         from skill_brush import audit as check_brush
 
         check_brush(prs, scene)
         import skill_font_embed
 
         if legacy_fonts:
-            font_report = {
+            return {
                 "legacy": True,
                 "embedded": [],
                 "replacements": [],
@@ -245,282 +54,32 @@ def audit(
                     }
                 ],
             }
-        else:
-            font_report = skill_font_embed.audit(prs, skill_font_embed.prepare(scene))
-    output = None
-    if output_path is not None:
-        paths = [pptx, scene_path]
-        if scene:
-            paths.extend(
-                scene_path.resolve().parent / name
-                for slide in scene["slides"]
-                for name in scene_asset_names(slide)
-            )
-        output = checked_output_path(output_path, paths)
-    errors, pages = [], []
-    text_layout = inspect_deck(
-        prs, [s["id"] for s in scene["slides"]] if scene else None
-    )
-    warnings.extend(
-        risk_warning(finding) for finding in text_layout if finding["status"] == "risk"
-    )
-    if scene:
-        errors.extend(check_notes(prs, scene["slides"], scene=True))
-    if scene and len(prs.slides) != len(scene["slides"]):
-        errors.append("Slide count differs from scene")
-    if scene:
-        canvas = scene["canvas"]
-        expected_width = Inches(canvas.get("width_inches", 13.333333))
-        expected_height = round(expected_width * canvas["height"] / canvas["width"])
-        if (prs.slide_width, prs.slide_height) != (expected_width, expected_height):
-            errors.append("Slide dimensions differ from scene")
-        sx, sy = expected_width / canvas["width"], expected_height / canvas["height"]
-    for index, slide in enumerate(prs.slides):
-        flat = list(objects(slide.shapes))
-        counts = Counter(kind(s) for s in flat)
-        expected = (
-            scene["slides"][index] if scene and index < len(scene["slides"]) else None
-        )
-        by_id = {}
-        for shape in flat:
-            eid = shape.name.split(" | ", 1)[0]
-            if eid in by_id:
-                errors.append(f"Slide {index + 1}: duplicate object name/id {eid}")
-            by_id[eid] = shape
-            if kind(shape) == "image":
-                try:
-                    with Image.open(io.BytesIO(shape.image.blob)) as im:
-                        im.verify()
-                except OSError:
-                    errors.append(f"Slide {index + 1}/{eid}: corrupt image")
-                if (
-                    shape.width * shape.height
-                    >= prs.slide_width * prs.slide_height * 0.8
-                ):
-                    warnings.append(
-                        f"Slide {index + 1}/{eid}: large raster requires visual layer inspection"
-                    )
-        if expected:
-            expected_elements = list(walk(expected["elements"]))
-            expected_ids = {e["id"] for e in expected_elements}
-            extra = set(by_id) - expected_ids
-            if extra:
-                errors.append(f"Slide {index + 1}: unexpected objects {sorted(extra)}")
-            for e in expected_elements:
-                label = f"Slide {index + 1}/{e['id']}"
-                shape = by_id.get(e["id"])
-                if shape is None:
-                    errors.append(f"{label}: missing object")
-                    continue
-                if kind(shape) != e["type"]:
-                    errors.append(f"{label}: expected {e['type']}, got {kind(shape)}")
-                    continue
-                wanted_box, wanted_crop = expected_geometry(
-                    e, scene_path.resolve().parent, sx, sy
-                )
-                if e["type"] not in ("group", "line"):
-                    actual_box = [shape.left, shape.top, shape.width, shape.height]
-                    if any(abs(a - b) > 4 for a, b in zip(wanted_box, actual_box)):
-                        errors.append(f"{label}: geometry differs from scene")
-                if e["type"] == "line":
-                    wanted_points = [
-                        round(e[k] * scale)
-                        for k, scale in zip(("x1", "y1", "x2", "y2"), (sx, sy, sx, sy))
-                    ]
-                    if any(
-                        abs(a - b) > 4
-                        for a, b in zip(
-                            wanted_points,
-                            (shape.begin_x, shape.begin_y, shape.end_x, shape.end_y),
-                        )
-                    ):
-                        errors.append(f"{label}: line endpoints differ")
-                if (
-                    e["type"] != "line"
-                    and abs(shape.rotation - e.get("rotation", 0) % 360) > 0.001
-                ):
-                    errors.append(f"{label}: rotation differs from scene")
-                if e["type"] == "image":
-                    original = asset_path(scene_path.resolve().parent, e["path"])
-                    if pixel_hash(original) != pixel_hash(io.BytesIO(shape.image.blob)):
-                        errors.append(f"{label}: image pixels differ from asset")
-                    actual_crop = (
-                        shape.crop_left,
-                        shape.crop_top,
-                        shape.crop_right,
-                        shape.crop_bottom,
-                    )
-                    # OOXML stores crops at 1/100000 resolution.
-                    if any(
-                        abs(a - b) > 1.1e-5 for a, b in zip(actual_crop, wanted_crop)
-                    ):
-                        errors.append(f"{label}: image crop differs from scene")
-                    transform = shape._element.spPr.xfrm
-                    if transform is not None and (transform.flipH or transform.flipV):
-                        errors.append(f"{label}: image flip differs from scene")
-                if e["type"] == "text":
-                    expected_text = e["text"]
-                    for offset in sorted(e.get("soft_breaks", []), reverse=True):
-                        if (
-                            0 < offset < len(e["text"])
-                            and "\n" not in e["text"][offset - 1 : offset + 1]
-                        ):
-                            expected_text = (
-                                expected_text[:offset] + "\v" + expected_text[offset:]
-                            )
-                    from skill_native import validate_text
+        return skill_font_embed.audit(prs, skill_font_embed.prepare(scene))
 
-                    validate_text(shape, e, expected_text, errors, warnings, label)
-                    if not legacy_fonts and not skill_font_embed.matches_text(shape, e):
-                        errors.append(label + " 字体或字重与确认的排版不同")
-                if e["type"] == "line" and "ends" in e:
-                    from skill_native import read_ends, sizes_match
+    def native_check(shape, e, errors, warnings, label):
+        if e["type"] == "text":
+            expected_text = e["text"]
+            for offset in sorted(e.get("soft_breaks", []), reverse=True):
+                if 0 < offset < len(e["text"]) and "\n" not in e["text"][offset - 1 : offset + 1]:
+                    expected_text = expected_text[:offset] + "\v" + expected_text[offset:]
+            import skill_font_embed
+            from skill_native import validate_text
 
-                    if read_ends(shape) != e["ends"]:
-                        errors.append(label + " 线端样式不同")
-                    if "end_sizes" in e and not sizes_match(shape, e):
-                        errors.append(label + " 箭头尺寸不同")
-                if e["type"] == "shape":
-                    if (
-                        shape.shape_type != MSO_SHAPE_TYPE.AUTO_SHAPE
-                        or shape.auto_shape_type != SHAPE_TYPES[e["shape"]]
-                    ):
-                        errors.append(
-                            f"{label}: shape type differs from scene (expected {e['shape']})"
-                        )
-                    elif (
-                        "corner_radius" in e
-                        and abs(shape.adjustments[0] - e["corner_radius"]) > 1.1e-5
-                    ):
-                        errors.append(f"{label}: corner radius differs from scene")
-                if e["type"] == "group":
-                    if not group_transform_matches(shape, wanted_box):
-                        errors.append(f"{label}: group transform differs from scene")
-                    child_ids = [s.name.split(" | ", 1)[0] for s in shape.shapes]
-                    if child_ids != [child["id"] for child in e["children"]]:
-                        errors.append(f"{label}: group membership/order differs")
-                if e["type"] == "table":
-                    errors.extend(
-                        f"{label}: {error}"
-                        for error in table_errors(
-                            shape.table, e, wanted_box[2], wanted_box[3]
-                        )
-                    )
-                if e["type"] == "chart":
-                    chart = shape.chart
-                    expected_type = CHART_TYPES[e["chart_type"]]
-                    if len(chart.plots) != 1 or chart.chart_type != expected_type:
-                        errors.append(
-                            f"{label}: chart type differs from scene (expected {expected_type.name})"
-                        )
-                        continue
-                    actual = [
-                        {"name": s.name, "values": list(s.values)} for s in chart.series
-                    ]
-                    wanted = [
-                        {"name": s["name"], "values": s["values"]} for s in e["series"]
-                    ]
-                    if (
-                        actual != wanted
-                        or [c.label for c in chart.plots[0].categories]
-                        != e["categories"]
-                    ):
-                        errors.append(f"{label}: chart data differs")
-                    if chart.part.chart_workbook.xlsx_part is None:
-                        errors.append(
-                            f"{label}: chart has no embedded editable workbook"
-                        )
-                    elif not workbook_data_matches(chart, e):
-                        errors.append(
-                            f"{label}: embedded chart workbook data differs or cannot be verified"
-                        )
-                    style_differs = False
-                    if "data_label_color" in e:
-                        style_differs |= (
-                            not chart.plots[0].has_data_labels
-                            or color_hex(chart.plots[0].data_labels.font.color)
-                            != e["data_label_color"].upper()
-                        )
-                    if e["chart_type"] not in ("pie", "doughnut"):
-                        value_axis = chart.value_axis
-                        for field, actual_scale in (
-                            ("value_axis_min", value_axis.minimum_scale),
-                            ("value_axis_max", value_axis.maximum_scale),
-                        ):
-                            if field in e:
-                                style_differs |= actual_scale != e[field]
-                        if "major_gridlines" in e or "major_gridline_color" in e:
-                            style_differs |= value_axis.has_major_gridlines != e.get(
-                                "major_gridlines", True
-                            )
-                        if (
-                            "major_gridline_color" in e
-                            and value_axis.has_major_gridlines
-                        ):
-                            style_differs |= (
-                                color_hex(value_axis.major_gridlines.format.line.color)
-                                != e["major_gridline_color"].upper()
-                            )
-                        if "tick_label_color" in e:
-                            style_differs |= any(
-                                color_hex(axis.tick_labels.font.color)
-                                != e["tick_label_color"].upper()
-                                for axis in (chart.category_axis, value_axis)
-                            )
-                    if style_differs:
-                        errors.append(f"{label}: chart style differs from scene")
-                    errors.extend(
-                        f"{label}: chart style differs from scene ({finding})"
-                        for finding in style_errors(chart, e)
-                    )
-                if e["type"] == "image" and e.get("role") == "reference":
-                    errors.append(f"{label}: reference image packaged as slide content")
-            if [s.name.split(" | ", 1)[0] for s in slide.shapes] != [
-                e["id"] for e in expected["elements"]
-            ]:
-                errors.append(f"Slide {index + 1}: top-level stacking order differs")
-            if expected.get("source_image"):
-                source_hash = pixel_hash(
-                    asset_path(scene_path.resolve().parent, expected["source_image"])
-                )
-                if any(
-                    kind(s) == "image"
-                    and pixel_hash(io.BytesIO(s.image.blob)) == source_hash
-                    for s in flat
-                ):
-                    errors.append(
-                        f"Slide {index + 1}: original reference pixels remain in slide media"
-                    )
-        native = sum(counts[k] for k in ("text", "shape", "line", "chart", "table"))
-        pages.append(
-            {
-                "slide": index + 1,
-                "objects": dict(counts),
-                "native_objects": native,
-                "movable_raster_objects": counts["image"],
-                "elements": [
-                    {
-                        "id": s.name.split(" | ", 1)[0],
-                        "name": s.name,
-                        "type": kind(s),
-                        "shape_id": s.shape_id,
-                    }
-                    for s in flat
-                ],
-            }
-        )
-    report = {
-        "pptx": str(pptx.resolve()),
-        "scene_compared": bool(scene),
-        "fonts": font_report if scene else None,
-        "slides": pages,
-        "errors": errors,
-        "warnings": sorted(set(warnings)),
-        "text_layout": text_layout,
-        "text_layout_scope": "Conservative estimates of explicit native text/table styles; no_obvious_risk is not proof of fit. Fonts, shaping, word breaking and Office layout still require actual rendering.",
-        "visual_review": "not performed by this script",
-        "scope": "Checks declared objects, not recovery of every source pixel or visual fidelity.",
-    }
-    if output is not None:
-        write_json(output, report, ensure_ascii=True)
-    return report
+            validate_text(shape, e, expected_text, errors, warnings, label)
+            if not legacy_fonts and not skill_font_embed.matches_text(shape, e):
+                errors.append(label + " 字体或字重与确认的排版不同")
+        if e["type"] == "line" and "ends" in e:
+            from skill_native import read_ends, sizes_match
+
+            if read_ends(shape) != e["ends"]:
+                errors.append(label + " 线端样式不同")
+            if "end_sizes" in e and not sizes_match(shape, e):
+                errors.append(label + " 箭头尺寸不同")
+
+    return scene_audit.audit(
+        pptx,
+        scene_path,
+        output_path=output_path,
+        font_audit=font_audit,
+        native_check=native_check,
+    )

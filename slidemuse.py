@@ -60,15 +60,27 @@ def runtime_python(root: Path) -> Path:
 
 
 def main(argv=None) -> int:
-    descriptions = "\n".join(f"  {name:10} {entry[2]}" for name, entry in COMMANDS.items())
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter,
-        epilog=descriptions + "\n\nUse <command> --help for the original tool's options.",
+        epilog="""Common tasks:
+  install (安装)                    Prepare local components after registration
+  workflow --work ./deck --advance  Start or resume a deck
+  scan INPUT ./scan                 Read pages for reconstruction
+  object-list INPUT.pptx            Inspect editable objects
+  local --help                      Browse local tools, including local doctor and local generate
+
+Page Spec / Scene: init, validate, generate, produce, rebuild, run, render, audit.
+Use <command> --help for options or --list-commands for all commands and aliases.""",
     )
     parser.add_argument("--version", action="version", version="SlideMuse " + skill_version(ROOT))
-    parser.add_argument("command", nargs="?", choices=COMMANDS)
+    parser.add_argument("--list-commands", action="store_true", help="show every command and alias")
+    parser.add_argument("command", nargs="?", choices=COMMANDS, metavar="command")
     parser.add_argument("arguments", nargs=argparse.REMAINDER)
     args = parser.parse_args(argv)
+    if args.list_commands:
+        for name, (_, _, description) in COMMANDS.items():
+            print(f"  {name:18} {description}")
+        return 0
     if args.command is None:
         parser.print_help()
         return 0

@@ -43,6 +43,39 @@ def test_help_preserves_chinese_alias_on_western_windows():
     assert "安装" in result.stdout
 
 
+def test_short_help_and_complete_command_list(capsys):
+    with pytest.raises(SystemExit) as result:
+        slidemuse.main(["--help"])
+    assert result.value.code == 0
+    help_text = capsys.readouterr().out
+    assert "--list-commands" in help_text and "workflow" in help_text
+    assert "Alias for local" not in help_text
+    assert slidemuse.main(["--list-commands"]) == 0
+    names = [line.split()[0] for line in capsys.readouterr().out.splitlines()]
+    assert names == list(slidemuse.COMMANDS)
+    assert {"安装", "install", "batch-edit", "doctor", "generate", "local"} <= set(names)
+
+
+def test_local_aliases_preserve_command_and_arguments(monkeypatch):
+    calls = []
+
+    def run(command, **kwargs):
+        calls.append(command)
+        return SimpleNamespace(returncode=0)
+
+    monkeypatch.setattr(slidemuse.subprocess, "run", run)
+    for name, (path, extra, _) in slidemuse.COMMANDS.items():
+        if path == "scripts/slidemuse.py" and extra:
+            assert slidemuse.main([name, "材料", "--help"]) == 0
+            assert slidemuse.main(["local", name, "材料", "--help"]) == 0
+            assert calls[-2] == calls[-1]
+            assert calls[-1][2:] == [name, "材料", "--help"]
+    for name in ("doctor", "generate"):
+        slidemuse.main([name, "--help"])
+        slidemuse.main(["local", name, "--help"])
+        assert calls[-2][1] != calls[-1][1]
+
+
 def test_validate_matches_direct_script_from_another_directory(tmp_path):
     spec = ROOT / "examples/page-spec.example.json"
     direct = subprocess.run([sys.executable, str(ROOT / "scripts/validate_page_spec.py"), str(spec), "--strict"],

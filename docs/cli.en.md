@@ -8,11 +8,14 @@
 
 ```sh
 python slidemuse.py --help
+python slidemuse.py --list-commands
 python slidemuse.py --version
 python slidemuse.py doctor
 ```
 
 The launcher prefers `.venv/Scripts/python.exe` on Windows or `.venv/bin/python` elsewhere, relative to its own directory, and otherwise uses the current interpreter. It computes the path after relocation rather than trusting stale `.skill-python` contents. The environment must still match the OS and base Python. No activation, uv, pipx, or new library is required.
+
+Use `--help` for common tasks, `--list-commands` for the complete list and `<command> --help` for options. Page Spec projects use `doctor` and `generate`. The local engine uses `local doctor` and `local generate`.
 
 ## Common commands
 

@@ -8,6 +8,7 @@ import venv
 from pathlib import Path
 
 import generate_backend
+from offline_runtime import OfflineRuntime
 from PIL import Image
 
 
@@ -39,9 +40,7 @@ def test_core_install_uses_runtime_prepared_by_fyai_setup(tmp_path, monkeypatch)
     def offline_run(command, **kwargs):
         calls.append(command)
         if command[1:3] == [str(runtime), "bootstrap"]:
-            # Bootstrap only needs a local test SDK; inherit existing core image
-            # packages so this regression never installs or downloads anything.
-            venv.EnvBuilder(with_pip=False, system_site_packages=True).create(shared / ".venv")
+            OfflineRuntime().create(shared / ".venv")
             site = real_run([str(shared_python), "-c",
                              "import sysconfig; print(sysconfig.get_path('purelib'))"],
                             check=True, capture_output=True, text=True).stdout.strip()

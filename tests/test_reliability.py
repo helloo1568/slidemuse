@@ -67,6 +67,20 @@ def test_command_error_contains_stderr_and_is_not_silently_successful():
         execute([sys.executable, "-c", "import sys;sys.stderr.write('specific failure');sys.exit(4)"], label="test")
 
 
+@pytest.mark.parametrize("encoding", ["utf-8-sig", "gb18030"])
+def test_both_renderers_report_chinese_paths(encoding):
+    from engine import render_process as local
+
+    message = "未找到文件：材料/演示文稿.pptx"
+    command = [sys.executable, "-c",
+               f"import sys;sys.stderr.buffer.write({message.encode(encoding)!r});sys.exit(1)"]
+    for run in (execute, local.execute):
+        with pytest.raises(RuntimeError) as failure:
+            run(command, label="renderer", retry_safe=False)
+        assert message in str(failure.value)
+        assert "Attempts: 1" in str(failure.value)
+
+
 def test_font_file_replacement_invalidates_environment_without_manual_refresh(tmp_path, monkeypatch):
     font = tmp_path / "font.ttf"
     font.write_bytes(b"font-a")

@@ -316,18 +316,17 @@ def test_json_install_separates_dependency_and_validation_logs(tmp_path: Path) -
     harness = """
 import subprocess
 import sys
-import venv
 import install as installer
 
+sys.path.insert(0, "tests")
+from offline_runtime import OfflineRuntime
+
 real_run = subprocess.run
-real_builder = venv.EnvBuilder
-def offline_builder(**kwargs):
-    return real_builder(with_pip=False, system_site_packages=True)
 def offline_pip(command, **kwargs):
     if command[1:4] == ['-m', 'pip', 'install']:
         return real_run([sys.executable, '-c', 'print("offline dependency progress")'], **kwargs)
     return real_run(command, **kwargs)
-installer.venv.EnvBuilder = offline_builder
+installer.venv.EnvBuilder = OfflineRuntime
 installer.subprocess.run = offline_pip
 sys.argv = ['install.py', '--client', 'codex', '--home', sys.argv[1], '--json']
 installer.main()

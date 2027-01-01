@@ -1,5 +1,6 @@
 """Load the instructions for the current task from editable Markdown files."""
 
+import re
 from pathlib import Path
 
 GUIDES = Path(__file__).resolve().parents[2] / "references" / "local"
@@ -56,19 +57,29 @@ class GuidanceUnavailable(RuntimeError):
     pass
 
 
-def note(topic, *, args=None, report=None):
-    if topic not in TOPICS:
-        raise GuidanceUnavailable("没有这项操作说明")
+# Only standalone links to a single local Markdown file are expanded. No nesting.
+_SHARED = re.compile(r"^\[[^\]\n]+\]\((shared/[a-z-]+\.md)\)$", re.MULTILINE)
+
+
+def _read(name, report):
     try:
-        value = (GUIDES / (topic + ".md")).read_text(encoding="utf-8-sig").strip()
+        value = (GUIDES / name).read_text(encoding="utf-8-sig").strip()
         if not value:
             raise ValueError("empty guide")
     except (OSError, ValueError) as exc:
         if report is not None:
             report["task_notes_error"] = "local_file"
         raise GuidanceUnavailable(
-            f"请恢复本地说明 references/local/{topic}.md，保留已完成的文件，按原进度继续。"
+            f"请恢复本地说明 references/local/{name}，保留已完成的文件，按原进度继续。"
         ) from exc
+    return value
+
+
+def note(topic, *, args=None, report=None):
+    if topic not in TOPICS:
+        raise GuidanceUnavailable("没有这项操作说明")
+    text = _read(topic + ".md", report)
+    value = _SHARED.sub(lambda link: _read(link[1], report), text)
     if report is not None:
         report["task_notes_source"] = "local"
     return value
