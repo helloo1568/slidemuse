@@ -15,7 +15,6 @@
 
 **简体中文** · [English](README.en.md)
 
-[优秀作品](#showcase) · [可编辑展示](#editable) · [竞赛答辩](#competition) · [快速开始](#quick-start) · [使用指南](docs/guide.md)
 
 </div>
 

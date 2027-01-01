@@ -15,7 +15,6 @@ Already have slides? Rebuild text, tables, and visual cutouts as editable PowerP
 
 [简体中文](README.md) · **English**
 
-[Showcase](#showcase) · [Editable slides](#editable) · [Competition](#competition) · [Quick start](#quick-start) · [Guide](docs/guide.en.md)
 
 </div>
 
