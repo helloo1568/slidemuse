@@ -231,12 +231,11 @@ def selection_ready(spec, report, draft, gallery):
             raise ValueError("文稿风格和用户实际选择不同。")
     elif not style_decided(style):
         return False
-    elif style["decision"] == "locked-reference":
-        if (
-            not style.get("reference")
-            or not child(Path(draft).resolve().parent, style["reference"]).is_file()
-        ):
-            raise ValueError("请提供已指定的实际参考页。")
+    elif style["decision"] == "locked-reference" and (
+        not style.get("reference")
+        or not child(Path(draft).resolve().parent, style["reference"]).is_file()
+    ):
+        raise ValueError("请提供已指定的实际参考页。")
     return bool(
         isinstance(style.get("visual_spec"), str) and style["visual_spec"].strip()
     )
