@@ -91,4 +91,8 @@ def main(argv=None) -> int:
 
 
 if __name__ == "__main__":
+    # The Chinese install alias is included in argparse help and error output.
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
     raise SystemExit(main())

@@ -32,6 +32,17 @@ def test_help_and_version_work_without_dependencies(tmp_path):
         assert "SlideMuse" in result.stdout
 
 
+def test_help_preserves_chinese_alias_on_western_windows():
+    result = subprocess.run(
+        [sys.executable, str(ROOT / "slidemuse.py"), "--help"],
+        capture_output=True,
+        encoding="utf-8",
+        env=dict(os.environ, PYTHONIOENCODING="cp1252"),
+        check=True,
+    )
+    assert "安装" in result.stdout
+
+
 def test_validate_matches_direct_script_from_another_directory(tmp_path):
     spec = ROOT / "examples/page-spec.example.json"
     direct = subprocess.run([sys.executable, str(ROOT / "scripts/validate_page_spec.py"), str(spec), "--strict"],

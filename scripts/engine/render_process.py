@@ -73,7 +73,8 @@ def cleanup_powerpoint(shell, marker):
 
 
 def diagnostics(raw):
-    for charset in ("utf-8-sig", "mbcs", "gb18030"):
+    # Try the renderer's encodings before a permissive Windows code page.
+    for charset in ("utf-8-sig", "gb18030", "mbcs"):
         try:
             return raw.decode(charset)
         except (UnicodeDecodeError, LookupError):

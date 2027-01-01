@@ -302,3 +302,11 @@ def test_renderer_diagnostics():
     s = "中文路径没有足够内存"
     assert diagnostics(s.encode("utf8")) == s
     assert diagnostics(s.encode("gb18030")) == s
+
+    class WesternWindowsOutput(bytes):
+        def decode(self, encoding="utf-8", errors="strict"):
+            # A single-byte system code page can silently consume Chinese text.
+            return super().decode("cp1252" if encoding == "mbcs" else encoding, errors)
+
+    assert diagnostics(WesternWindowsOutput(s.encode("gb18030"))) == s
+    assert diagnostics(WesternWindowsOutput(b"Caf\xe9 file")) == "Café file"
