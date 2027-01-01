@@ -1,15 +1,27 @@
 ---
 name: slidemuse
-description: 将书籍、PDF、论文、报告或文字制作成视觉统一的图片版 PPT，适用于挑战杯、创新大赛、计算机设计、软件杯、服创、信息安全、集成电路、嵌入式、机械创新、化工设计、结构设计、智能车外赛项、研创赛等学科竞赛答辩，MPA/MPAcc 等案例陈述，教创赛与师范生说课，以及路演、答辩、课程展示和读书分享；按需还原可编辑 PPTX，也支持直接还原已有图片、PDF 或图片版 PPTX。不用于普通修改已有可编辑 PPTX。
+description: 将书籍、PDF、论文、报告或文字制作成视觉统一的图片版 PPT，适用于挑战杯、创新大赛、计算机设计、软件杯、服创、信息安全、集成电路、嵌入式、机械创新、化工设计、结构设计、智能车外赛项、研创赛等学科竞赛答辩，MPA/MPAcc 等案例陈述，教创赛与师范生说课，以及路演、答辩、课程展示和读书分享；按需还原可编辑 PPTX，也支持直接还原已有图片、PDF 或图片版 PPTX。支持已有 PPTX 的批量改版、单页修订、改字与替图检查。收到本技能并要求安装或更新时，登记技能并完成本机自检。
 ---
 
-# SlideMuse · 2.33.0
+# SlideMuse · 5.0.0
+
+**收到安装包并要求安装或更新时，先完成安装。** 保留完整的 slidemuse 目录。支持命令行注册的助手在解压根目录运行 `python install.py --with-local --client 当前客户端 --json`，客户端代号见[客户端适配](docs/clients.md)。若宿主负责登记，确认整个技能已登记，再从实际登记目录运行一次 `python slidemuse.py local install`。这两种方法选其一。程序优先复用已有组件，必要时从软件源取回依赖。仅在登记成功且 local_verified 或 installed 为 true 后，反馈“Slidemuse PPT 5.0.0 已安装，自检通过。主题或材料发给我即可。”仅安装时不要求选择生图服务或提供密钥。不重复自检。失败时保留原安装和进度，读[操作手册](references/操作手册.md)定位具体问题。
+
+**确定任务入口。** 新任务默认使用[本地引擎](docs/本地引擎.md)。先进入独立工作目录，再用技能根目录的 slidemuse.py 执行下方命令。所有相对路径指本轮工作目录。已有 Page Spec、Scene 或原有 generate、rebuild 项目，按原格式和后文步骤继续，保留历史决定，不重复建稿。
+
+- 新稿运行 `workflow --work ./deck --advance`，读取 step、next、task_notes。已明确交付版本时加 `--editable-reply "完整原话"`。需要字段示例时读 `guide example`。只用本地说明，保留原稿和真实确认记录。
+- 原图、PDF 和图片版 PPTX 先 `scan 文件 ./scan`，逐页按实际文字、轮廓和图示核对。使用 `guide objects` 和 `guide inspect` 还原对象、实际放映、保存重开并在副本试改。已有可编辑稿先看 `object-list 文件`，按 `guide edit` 局部改稿。
+- 新稿先核对整页图，再从图上量取并还原可编辑对象。内容、风格、付费和交付范围分开确认。用户明确只要可编辑版时直接做到试改通过，不中途交付图片版或再次询问。明确两版都要则一起交付。未指定时按 workflow 的交付标记执行。
+- 默认写能独立阅读的详实汇报。用户说信息密度低或数据密度低时，先逐页读成图正文，核对事实、例子、原因和影响。把数字、对象、条件和比较基准写进完整句子。标题、短标签、讲稿和备注都不能替代正文。漏字时给正文留足空间，保留可读字号，重新渲染后复读。用户明确要简版时才压缩。
+- 新制图默认不加人物或来源。用户指定保留原件、原样还原或提供具体人物要求时按指示执行。仿版涉及未决定去留的主角人物时合并问一次。需要用户选风格时先展示四套真实预览图。正文逐页读图验收。候选文件、识字成功和单项报告都不能代替实渲染与副本试改。
 
 新材料按 **内容提炼 → 图片 PPT → 按需可编辑还原** 制作。已有页面要求还原时直接进入重建。内容与视觉应准确、清楚、统一；检查服务于这几个结果。
 
 客户端调用：Codex 可用 `$slidemuse`，Claude Code / Qoder 可用 `/slidemuse`；WorkBuddy / Trae 可在技能面板选择，或明确说“使用 slidemuse 技能”。各客户端共用本工作流与本地 Python 工具，图像生成与编辑使用当前宿主实际提供的能力。安装位置和国内版选项见[客户端适配](docs/clients.md)。
 
 ## 首次使用（必做）
+
+本地引擎可用 `welcome --task draw` 或 `welcome --task restore` 查看状态。下方提示实际发出后执行 `shown`，明确选择后用 `choose current`、`choose fyai` 或 `choose compatible` 记录。两个入口共用提示和选择记录。只登记一次，不能从配置文件推断付费授权。
 
 分别判断是否展示过提示、是否选过生图工具。每次任务都按顺序检查，环境是否就绪不影响这两项判断。
 
@@ -20,7 +32,7 @@ description: 将书籍、PDF、论文、报告或文字制作成视觉统一的�
    2. 使用当前生图工具继续（含已配置的后端，效果可能不如推荐模型）
 4. 仅在收到明确选择后记录选项和时间，不记录凭证。已有选择则沿用，工具不可用时说明原因。选择记录不代表配置成功或付费授权，不自动切换服务。
 
-独立检查 `.venv` 或运行 `slidemuse.py doctor --json`。环境未初始化时，获得同意后运行 `install.py`。
+旧版项目可用 `slidemuse.py doctor --json` 检查环境。尚未安装时按开头的安装流程处理。
 
 ## 生图与素材处理
 
@@ -30,6 +42,10 @@ description: 将书籍、PDF、论文、报告或文字制作成视觉统一的�
 - 用户提供的现有图片、PDF 和图片版 PPTX 可直接用原生对象还原。本技能已交付的可编辑版有文字或数据修改时，可复用已确认的素材。
 
 ## 开始任务
+
+**先选已有项目对应的流程，整套只推进一次。** 新稿默认用本地引擎。它会在任务目录保存草稿、确认和进度。每一步按 `workflow` 返回的 `step`、`next`、`task_notes` 执行。需要时直接读[写稿](references/local/write.md)、[预览](references/local/preview.md)、[复读](references/local/read.md)、[交付](references/local/deliver.md)或[还原](references/local/objects.md)。不要给同一套新稿再建一份 Page Spec 任务。
+
+下方的需求判断和成品要求两种流程都适用。`deck-spec.md`、Prompt 1A、Prompt 2、Codex PPT、Page Spec 和 Scene 的具体命令用于继续原格式任务，或用户明确指定该流程时使用。原有的确认决定随任务保留。
 
 `speaker_notes` 默认为空或省略。用户明确要求时写入讲稿，或按授权保留已有讲稿。工具日志、来源、模型名和进度写入工作记录。
 
@@ -81,7 +97,7 @@ python "<skill-dir>/slidemuse.py" validate "<work>/page-spec.json" --strict
 
 按 [Prompt 2](references/prompts.md)逐页调用生图模型，输出完整的正式页面。仅从六宫格选型时，用 `style-reference --box` 从该套总览实测裁出一张代表缩略页，登记为单页生成的基准。明确锁定的独立单页参考直接沿用。文字指定风格时，逐页用同一套视觉规范。先制作并检查一张有代表性的正式内容页，核对风格、信息层级、图表、留白和可读性，合格后再做其余页。除非用户要求看样，不增加确认。
 
-所有客户端制作新稿，默认读[生成后端](references/generate-backend.md)，用 Codex PPT 管理逐页任务。根据实际可用且获准的执行者数量设置 `--workers N`，默认 1。宿主内置生图用默认选项，已授权的兼容 API 加 `--backend api`。需要局部合成、Prompt 2A 或已配置 WorkBuddy 的旧版项目交付钩子时加 `--local-composition`。
+沿用 Page Spec 流程时读[生成后端](references/generate-backend.md)，用 Codex PPT 管理逐页任务。根据实际可用且获准的执行者数量设置 `--workers N`，默认 1。宿主内置生图用默认选项，已授权的兼容 API 加 `--backend api`。需要局部合成、Prompt 2A 或已配置 WorkBuddy 的旧版项目交付钩子时加 `--local-composition`。
 
 ```sh
 python "<skill-dir>/slidemuse.py" generate start "<work>/page-spec.json"

@@ -1,0 +1,10 @@
+Pillow>=10,<14
+fonttools==4.61.1
+python-pptx==1.0.2
+filelock>=3.16,<5
+jsonschema>=4.21,<5
+numpy>=1.26,<3
+opencv-python-headless>=4.10,<6
+pypdfium2>=4.30,<6
+rapidocr==3.10.1
+onnxruntime>=1.20,<2

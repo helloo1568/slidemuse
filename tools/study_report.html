@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>本地 PPT 样稿索引</title>
+<style>
+*{box-sizing:border-box}body{color:#172e33;background:#f7f6f0;font:15px/1.6 "Microsoft YaHei",sans-serif;margin:0;overflow-wrap:anywhere}header{background:#123d3e;color:white;padding:34px 0 28px}main,header>div{width:min(1300px,92%);margin:auto}
+h1{font-weight:700;letter-spacing:-.05em;font-size:clamp(24px,3.6vw,40px);margin:3px 0}header p{margin:0;font-size:15px;color:#e4efe8}small{font-size:13px;color:#455c5c}
+section{margin:22px 0}label{display:flex;flex-direction:column;gap:4px;font-weight:600}select,input,button{font:inherit;color:inherit;border:1px solid #aec0ba;border-radius:4px;padding:.49em .8em;background:#fff;max-width:100%;min-width:0}
+input:focus,select:focus,button:focus,a:focus{outline:3px solid #ce7b33;outline-offset:1px}button:hover{background:#e2efec;cursor:pointer}
+#filters{display:grid;grid-template-columns:1fr 1fr 1fr 2fr;gap:13px}
+#mainline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 0;border-bottom:2px solid #0f6259}
+#chart{display:grid;grid-template-columns:repeat(4,1fr);gap:15px}#chart div{display:flex;flex-direction:column;line-height:1.4}#chart b{font-size:24px;font-weight:600;color:#034d48}
+#chart span{font-size:13px;color:#405c59}#results article{display:grid;grid-template-columns:minmax(0,2.5fr) minmax(0,1fr) minmax(0,1.45fr) auto;gap:20px;border-bottom:1px solid #d0d7d0;padding:16px 0;align-items:center}
+article div{display:flex;flex-direction:column;min-width:0;gap:3px}article b{font-size:15px}article i{font-style:normal;color:#98431f;font-size:13px}a{color:#005a56;text-decoration-thickness:1px;text-underline-offset:4px}#more{margin:20px 0}
+details{border-top:1px solid #c4cdc9;padding:16px 0}summary{cursor:pointer;font-weight:600;color:#014d48}details p{max-width:80em}
+#fontlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}#fontlist div{padding:8px;background:#eeefe9}
+#notice{color:#83401a}button[hidden]{display:none}#copied{display:block;white-space:pre-wrap;color:#0a6053}
+@media(max-width:850px){#filters,#chart{grid-template-columns:1fr 1fr}#results article{grid-template-columns:1fr 1fr;gap:10px}article>div:first-child{grid-column:1/-1}article button{justify-self:start}}
+@media(max-width:510px){#filters{grid-template-columns:1fr}#results article{grid-template-columns:1fr}#chart b{font-size:21px}header{padding:22px 0}}
+</style></head>
+<body>
+<header><div><small style="color:#ffce8b">本机参考资料</small><h1>按版式找一页样稿</h1><p>在原文件中打开对应页。这里仅记录位置、文字量和字体名称。</p></div></header>
+<main><section id="filters">
+<label>样稿目录<select id="dir"></select></label>
+<label>主要图片的位置<select id="position"></select></label>
+<label>段落汉字数<select id="band"><option value="all">至少 120 字</option><option value="low">120 至 179 字</option><option value="mid">180 至 240 字</option><option value="high">241 字以上</option></select></label>
+<label>搜索文件名或字体<input id="query" type="search" placeholder="例如  行楷、标题黑、农业"></label>
+</section>
+<section id="chart"></section>
+<details id="fontBox"><summary>查找筛选结果中使用的字体</summary><p>只匹配本地字体名称。有同名字体文件时，展开查看目录。程序没有安装、打包或分发字体。</p><div id="fontlist"></div></details>
+<div id="mainline"><b id="hits" aria-live="polite"></b><button id="reset">重置筛选</button></div>
+<small>按标题与正文字体是否可辨、字号和正文量排列。点文件名可打开原文件。若浏览器拦截，用复制的路径定位原文件。</small>
+<output id="copied"></output>
+<div id="results"></div><button id="more">再看 24 页</button>
+<details><summary>统计范围与局限</summary><p id="scope"></p><p>统计直接写在 PPTX 页内的可编辑文字。排除首末页、常见占位词、标题、少于 12 个汉字的文本框和图表。仅保留剩余汉字数至少为 120 的内页。图里烘焙的字和继承自母版的样式没有计入。未识别的占位文仍可能混入。</p>
+<p>主要图片指面积占整页 3.5% 至 84% 的图片对象。按位置归类，仅作为找图线索。无大图也可能包含图表、细小图件及手工形状。字号为有显式字号的原生文字框的近似中位数，不同画布间不直接比较。</p>
+<p>用有序幻灯片 XML 的长度、CRC 与画布尺寸去重，仅对文件结构做近似比较。样稿按文件夹粗分。没有对各作品的来源、获奖情况或设计水平作判定。</p></details>
+</main>
+<script type="application/json" id="source">__LOCAL_DATA__</script>
+<script>
+"use strict";
+const $=k=>document.getElementById(k);
+const db=JSON.parse($("source").textContent);
+const el=(p,tag,text)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;p.append(n);return n};
+const add=(which,val)=>el($(which),"option",val).value=val;
+
+add("dir","全部目录");Object.keys(db.summary.groups).forEach(g=>add("dir",g));add("position","全部位置");[...new Set(db.pages.map(r=>r[2]))].sort().forEach(v=>add("position",v));
+const s=db.summary.totals;
+$("scope").textContent="共 "+s.files+" 份 PPTX。按结构去重后读取 "+s.unique+" 份，共 "+s.pages.toLocaleString("zh-CN")+" 页。"+s.duplicate+" 份结构重复，"+s.unreadable+" 份无法读取。";
+let found=[],shown=0;
+function draw(){
+ const q=$("query").value.toLowerCase().trim(),folder=$("dir").value,pos=$("position").value,band=$("band").value;
+ found=db.pages.filter(r=>{
+ const [file,uri,key]=db.docs[r[0]];
+ return (folder==="全部目录"||key===folder)&&(pos==="全部位置"||r[2]===pos)&&(band==="all"||band==="low"&&r[3]<180||band==="mid"&&r[3]>=180&&r[3]<=240||band==="high"&&r[3]>240)&&(!q||[file,r[6],r[7]].join(" ").toLowerCase().includes(q))
+ });
+ const n=found.length,docs=new Set(found.map(v=>v[0])).size;
+ $("results").replaceChildren();$("chart").replaceChildren();$("fontlist").replaceChildren();$("copied").textContent="";
+ $("hits").textContent=docs+" 份样稿 · "+n+" 个匹配页";
+ const metric=(k,v)=>{let d=el($("chart"),"div");el(d,"span",k);el(d,"b",v)};
+ metric("文件数",docs);metric("内页数",n);metric("横向多图",found.filter(r=>r[2]==="横向多图").length);metric("标题与正文字体不同",found.filter(r=>r[6]&&r[7]&&r[6]!==r[7]).length);
+ let fonts={};
+ for(const r of found)for(const k of [6,7])if(r[k]){if(!Object.hasOwn(fonts,r[k]))Object.defineProperty(fonts,r[k],{value:[0,0],enumerable:true});fonts[r[k]][k-6]++}
+ for(const [name,c]of Object.entries(fonts).sort((a,b)=>b[1][0]+b[1][1]-a[1][0]-a[1][1]).slice(0,50)){
+  const d=el($("fontlist"),"div"),list=db.fonts[name]||[];el(d,"b",name);el(d,"p","标题 "+c[0]+" 页，正文 "+c[1]+" 页");
+  if(list.length){const t=el(d,"details");el(t,"summary","找到同名字体");for(const rel of list)el(t,"small",db.home+db.separator+rel)}
+  else el(d,"small","字体目录未找到同名项")
+ }
+ if(!n)el($("results"),"p","没有符合这组条件的页面，可以换个关键词或取消位置筛选。");
+ shown=0;more();
+}
+function more(){
+ for(const r of found.slice(shown,shown+24)){
+  const [relative,url,group]=db.docs[r[0]],source=db.home+db.separator+relative;
+  const doc=el($("results"),"article"),one=el(doc,"div"),two=el(doc,"div"),three=el(doc,"div");
+  el(one,"i",group+" ／ 第 "+r[1]+" 页");const link=el(one,"a",relative.split(db.separator).pop());link.href=url;link.title=source;
+  el(two,"b",r[2]);el(two,"small",r[3]+" 字 · "+r[4]+" 段 · "+r[5]+" 幅图");
+  el(three,"span","标题　"+(r[6]||"未识别"));el(three,"small","正文　"+(r[7]||"未识别")+(r[8]?"　"+r[8]+" pt":""));
+  const button=el(doc,"button","复制路径");button.onclick=async()=>{try{await navigator.clipboard.writeText(source);$("copied").textContent="已复制路径，请查看第 "+r[1]+" 页。"}catch{$("copied").textContent=source+"　 第 "+r[1]+" 页"}};
+ }
+ shown+=24;$("more").hidden=shown>=found.length;
+}
+$("more").onclick=more;
+$("reset").onclick=()=>{for(const name of ["dir","position","band"])$(name).selectedIndex=0;$("query").value="";draw()};
+for(const field of ["dir","position","band","query"])$(field).addEventListener("input",draw);
+draw();
+</script></body></html>

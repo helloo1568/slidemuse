@@ -1,5 +1,7 @@
 # Usage & technical guide
 
+**5.0** · Use `python install.py --with-local` for the integrated engine. Run `python slidemuse.py local --help` for commands. The instructions below also support existing projects.
+
 [← Back to home](../README.en.md) · [中文指南](guide.md)
 
 ## Current workflow contract

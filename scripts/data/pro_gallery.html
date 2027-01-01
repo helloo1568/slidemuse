@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline';">
+<title><!--TITLE--> · Slidemuse PPT</title>
+<style>
+:root{font-family:"Microsoft YaHei UI","PingFang SC",system-ui,sans-serif;color:#192735;background:#eef1f3;--ink:#193146;--blue:#125cca;--paper:#fff}
+*{box-sizing:border-box}body{margin:0}main{max-width:1760px;margin:auto;padding:clamp(16px,2.2vw,42px)}
+@media(min-width:960px){main{max-width:clamp(940px,calc((100dvh - 260px) * 1.7778 + 72px),1760px);padding-block:20px}header{margin-bottom:12px}}
+header,.cap,nav,.tools{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{margin:0 0 1.35rem;flex-wrap:wrap}header b{color:var(--blue);font:italic 750 16px Georgia,serif}
+h1{font-size:clamp(21px,2.25vw,36px);margin:5px 0;letter-spacing:-.04em;line-height:1.35;overflow-wrap:anywhere}
+p{font-size:15px;color:#52687b;margin:0;line-height:1.8}
+#all{display:grid;grid-template-columns:1fr 1fr;gap:clamp(14px,1.5vw,24px)}
+button{cursor:pointer;border:none;font:inherit;color:inherit;background:transparent;padding:0}
+.look{display:flex;flex-direction:column;min-width:0;background:var(--paper);text-align:left;box-shadow:0 2px 8px #10223c0c}
+.cap{width:100%;font-size:clamp(15px,1.3vw,21px);font-weight:650;padding:12px 16px;line-height:1.25}
+.cap span:first-child{overflow-wrap:anywhere}.cap b{padding-right:13px;color:var(--blue);font-variant-numeric:tabular-nums}
+.cap span+span{font-size:13px;font-weight:500;flex-shrink:0;color:#52687b}.look:hover .cap span:last-child{color:var(--blue)}
+button:focus-visible{outline:3px solid #006fdd;outline-offset:4px}
+.look img{width:100%;display:block;object-fit:contain;margin:auto 0}
+dialog{padding:0;background:#101923;color:#f6f9fe;border:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0}
+dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#101923}
+nav{padding:14px clamp(12px,2.5vw,36px);background:#152536;flex-wrap:wrap}nav strong{font-size:18px;overflow-wrap:anywhere}
+.tools{flex-wrap:wrap}#pick{background:#165ed0;color:white}#reply{margin:0;padding:10px 16px;color:#e7effe;text-align:center;background:#1b344c;user-select:all;overflow-wrap:anywhere}
+.tools{gap:6px;flex-wrap:wrap}nav button{font-size:15px;padding:9px 15px;background:#273b50;border-radius:6px}
+nav button:hover{background:#335276}#close{background:#f4f8fd;color:var(--ink)}
+#viewport{flex:1;display:flex;overflow:auto;overscroll-behavior:contain;min-height:0}
+#large{display:block;max-width:100%;max-height:100%;margin:auto;cursor:zoom-in;object-fit:contain}
+#viewport.zoom #large{max-width:none;max-height:none;cursor:zoom-out;flex:none;width:max(155vw,1500px)}
+body:has(dialog[open]){overflow:hidden}noscript{display:block;padding:1em 0}
+@media(max-width:720px){#all{grid-template-columns:1fr}header{gap:4px;margin-bottom:14px}
+p{font-size:14px}nav strong{width:100%;font-size:16px}nav button{font-size:14px;padding:8px 10px}.tools{justify-content:flex-start}.cap{padding:10px 12px}}
+@media print{dialog,.cap span+span,header p{display:none!important}.look{break-inside:avoid}#all{grid-template-columns:1fr 1fr}}
+</style>
+<main><header><div><b>Slidemuse PPT</b><h1><!--TITLE--></h1></div><p><!--ORDER-->。点图可放大，回到对话发送喜欢的编号或名称。</p></header>
+<noscript>四张大图已嵌入本页。可用浏览器缩放查看。</noscript>
+<section id="all" aria-label="四套风格"><!--CARDS--></section></main>
+<dialog aria-labelledby="now"><nav><strong id="now"></strong><div class="tools">
+<button id="prev">上一套</button><button id="next">下一套</button><button id="zoom">放大</button><button id="pick">复制选择</button><button id="close">返回总览</button>
+</div></nav><div id="viewport" tabindex="0"><img id="large" alt=""></div><p id="reply" role="status" hidden></p></dialog>
+<script>
+const $=q=>document.querySelector(q), images=[...document.querySelectorAll(".look img")], win=$("dialog"),view=$("#viewport"),large=$("#large");
+let i=0;
+function show(n){i=(n+4)%4;const card=images[i];large.src=card.src;large.alt=card.alt;$("#now").textContent=card.alt;$("#reply").hidden=true;$("#pick").textContent="复制选择";
+view.classList.remove("zoom");$("#zoom").textContent="放大";if(!win.open)win.showModal();view.scrollTo(0,0)}
+function zoom(e){const x=e.target===large?e.offsetX/large.width:.5,y=e.target===large?e.offsetY/large.height:.5;
+const big=view.classList.toggle("zoom");$("#zoom").textContent=big?"适应窗口":"放大";view.scrollTo(large.width*x-view.clientWidth/2,large.height*y-view.clientHeight/2)}
+images.forEach((img,n)=>img.parentNode.onclick=()=>show(n));$("#prev").onclick=()=>show(i-1);$("#next").onclick=()=>show(i+1);
+$("#zoom").onclick=large.onclick=zoom;$("#close").onclick=()=>win.close();
+$("#pick").onclick=async()=>{const item=i,reply="看到了风格图，我选 "+images[i].alt+"。",bar=$("#reply");
+if(!large.complete||!large.naturalWidth)return;
+try{await navigator.clipboard.writeText(reply);if(item!==i)return;$("#pick").textContent="已复制，回对话粘贴"}
+catch{if(item!==i)return;$("#pick").textContent="请复制下方文字"}
+bar.textContent=reply;bar.hidden=false};
+document.addEventListener("keydown",e=>{if(!win.open||view.classList.contains("zoom"))return;
+if(e.key==="ArrowLeft")show(i-1);if(e.key==="ArrowRight")show(i+1)});
+</script></html>

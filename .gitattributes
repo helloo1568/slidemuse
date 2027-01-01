@@ -9,3 +9,10 @@
 *.jpeg binary
 *.webp binary
 *.pdf binary
+
+*.ttf binary
+*.xz binary
+*.bin binary
+# Font licenses are hashed byte for byte, including upstream line endings.
+scripts/data/*-OFL.txt -text -whitespace
+scripts/data/*-License.txt -text -whitespace

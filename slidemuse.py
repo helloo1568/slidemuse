@@ -11,6 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 COMMANDS = {
+    "local": ("scripts/slidemuse.py", (), "Local layout, OCR, editing, guides and real render checks. See local --help"),
     "workbuddy": ("scripts/workbuddy_delivery.py", (), "Set up and check WorkBuddy's preview and delivery hooks"),
     "style-overview": ("scripts/build_style_overview.py", (), "Label style cards or compare four in one image"),
     "style-reference": ("scripts/style_reference.py", (), "Bind a single-page visual reference to the selected style"),
@@ -26,6 +27,20 @@ COMMANDS = {
     "rebuild": ("scripts/editable_backend.py", (), "Complete image-to-editable backend; see references/editable-backend.md"),
     "generate": ("scripts/generate_backend.py", (), "Default slide production: generate start <page-spec>; see references/generate-backend.md"),
 }
+
+
+# Keep original Page Spec/Scene command names. Commands shared by both engines
+# (e.g. doctor, generate) use the local prefix to select the new implementation.
+for _name in (
+    "install", "安装", "workflow", "guide", "density", "draft", "plan", "prepare",
+    "scan", "images", "build", "probe", "objects", "verify", "fonts", "reference-map",
+    "batch-edit", "chapter-links", "compare-page", "layer-check", "probe-length",
+    "inherit-style", "split-picture", "replace-picture", "revise-page", "queue",
+    "fix-word", "welcome", "shown", "choose", "intake", "gallery", "preview",
+    "display", "select", "image-check", "inspect", "publish", "paragraph-plan",
+    "render-proof", "stabilize", "font-check", "object-list", "refresh-preview", "poster",
+):
+    COMMANDS[_name] = ("scripts/slidemuse.py", (_name,), f"Alias for local {_name}")
 
 
 def skill_version(root: Path) -> str:
@@ -61,7 +76,11 @@ def main(argv=None) -> int:
     script = ROOT / relative
     if not script.is_file():
         parser.exit(2, f"slidemuse: missing packaged tool: {relative}. Reinstall SlideMuse.\n")
-    command = [str(runtime_python(ROOT)), str(script), *args.arguments, *extra]
+    command = [str(runtime_python(ROOT)), str(script)]
+    if relative == "scripts/slidemuse.py":
+        command.extend([*extra, *args.arguments])
+    else:
+        command.extend([*args.arguments, *extra])
     try:
         # Keep cwd, stdin/stdout/stderr and exit codes identical to direct scripts.
         return subprocess.run(command, check=False).returncode

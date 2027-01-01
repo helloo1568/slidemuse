@@ -1,5 +1,7 @@
 # Client setup
 
+**5.0** · Use `python install.py --with-local` for the integrated engine. Run `python slidemuse.py local --help` for commands. The instructions below also support existing projects.
+
 [← Back to home](../README.en.md) · [简体中文](clients.md)
 
 SlideMuse uses a standard `SKILL.md` and shared Python tools. The installer copies the complete runtime into the chosen client's skill directory, installs isolated dependencies, and validates it. The client discovers and invokes the skill.

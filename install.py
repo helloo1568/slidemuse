@@ -221,7 +221,10 @@ def legacy_installs(home: Path, client: str, skill_name: str) -> list[Path]:
 def install_skill(
     root: Path, target: Path, client: str, skill_name: str, force: bool, skip_deps: bool,
     with_editable: bool = False, with_generate: bool = False, with_local_ocr: bool = False,
+    with_local: bool = False,
 ) -> Path:
+    if with_local and skip_deps:
+        raise ValueError("Local engine verification requires dependency installation.")
     with_editable = with_editable or with_local_ocr
     target = install_destination(target)
     check_target(target, force)
@@ -231,6 +234,21 @@ def install_skill(
     activated = False
     try:
         copy_runtime(root, staging)
+        if with_local:
+            # Full source checkouts include the optional font packs. Install only
+            # catalogued files so local development artifacts stay out of the skill.
+            library = root / "resources" / "fonts"
+            if library.is_dir():
+                catalog = json.loads((root / "scripts/data/font-cloud.json").read_bytes())
+                destination = staging / "resources" / "fonts"
+                for entry in catalog.values():
+                    digest = entry["sha256"]
+                    if not re.fullmatch("[0-9a-f]{64}", digest):
+                        raise ValueError("Invalid font digest")
+                    source = library / (digest + ".bin")
+                    if source.is_file() and not source.is_symlink():
+                        destination.mkdir(parents=True, exist_ok=True)
+                        shutil.copy2(source, destination / source.name)
         python = Path(sys.executable)
         if not skip_deps:
             python = install_dependencies(staging, target)
@@ -249,6 +267,7 @@ def install_skill(
             "source": str(root),
             "editable_backend": with_editable,
             "local_ocr": with_local_ocr,
+            "local_engine": with_local,
             "generate_backend": with_generate,
         }
         (staging / ".skill-install.json").write_text(
@@ -281,6 +300,11 @@ def install_skill(
                                      "import pptx, PIL, openai, filelock"])
                 run_install_command([str(final_python), str(target / "slidemuse.py"),
                                      "generate", "capabilities", "--verify-source"])
+            if with_local:
+                # Run after relocating the skill so we verify its actual registered paths.
+                # Any failure takes the same rollback path as the original installer.
+                run_install_command([str(final_python), str(target / "slidemuse.py"),
+                                     "local", "install"])
     except BaseException:
         failed: Path | None = None
         if activated:
@@ -325,7 +349,12 @@ def emit(result: dict[str, object], as_json: bool) -> None:
     if result.get("dry_run"):
         print(f"{BRAND_NAME} installer dry run")
     else:
-        print(f"[OK] {BRAND_NAME} installed successfully")
+        if result.get("verified") is False:
+            print(f"{BRAND_NAME} registered. Dependency verification was skipped.")
+        else:
+            print(f"[OK] {BRAND_NAME} installed successfully")
+        if result.get("local_verified"):
+            print(f"  Slidemuse PPT {result['version']} local checks passed.")
     print(f"  Client: {result['client']}")
     print(f"  Skill:  {result['skill']}")
     invocation = result.get("invocation") or skill_invocation(str(result["client"]), str(result["skill"]))
@@ -371,6 +400,10 @@ def main() -> None:
         help="Register the skill without creating its isolated Python environment.",
     )
     parser.add_argument(
+        "--with-local", action="store_true",
+        help="Prepare and verify the local layout, OCR, font, image and PPTX engine.",
+    )
+    parser.add_argument(
         "--with-editable", action="store_true",
         help="Also install dependencies for the complete image-to-editable backend.",
     )
@@ -398,6 +431,8 @@ def main() -> None:
         help="Emit machine-readable JSON output.",
     )
     args = parser.parse_args()
+    if args.skip_deps and args.with_local:
+        parser.error("--with-local requires dependency installation; omit --skip-deps")
     if args.skip_deps and (args.with_editable or args.with_generate or args.with_local_ocr):
         parser.error("--with-editable, --with-generate and --with-local-ocr require dependency installation; omit --skip-deps")
 
@@ -428,12 +463,15 @@ def main() -> None:
 
     try:
         python = install_skill(root, target, client, skill_name, args.force, args.skip_deps,
-                               args.with_editable, args.with_generate, args.with_local_ocr)
+                               args.with_editable, args.with_generate, args.with_local_ocr, args.with_local)
     except (OSError, RuntimeError, subprocess.CalledProcessError) as exc:
         parser.exit(2, f"install: error: {exc}\n")
 
     result["python"] = str(python)
     result["verified"] = not args.skip_deps
+    result["local_verified"] = args.with_local
+    from slidemuse import skill_version
+    result["version"] = skill_version(root)
     result["image_backend_tip"] = IMAGE_BACKEND_TIP
     emit(result, args.json)
 

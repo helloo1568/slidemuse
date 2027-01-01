@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Slidemuse PPT · 逐页核对正文与插图</title>
+<style>
+:root{--ink:#112b42;--hint:#536678;--line:#cbd8df;--paper:#f4f7f9;--ocean:#11599d;--accent:#ffcd58;--navy:#0b2038;font-family:"Microsoft YaHei UI","PingFang SC",system-ui,sans-serif;color:var(--ink);background:var(--paper);color-scheme:light}
+*{box-sizing:border-box}body,p,h1,h2,figure{margin:0}body{border-top:4px solid #164879}main{max-width:1860px;margin:0 auto;padding:18px clamp(14px,2.8vw,52px) 26px}
+header,.row,.actions,.pager,.tabs,figcaption,footer,.zoomHead{display:flex;align-items:center;gap:12px}header,.row,footer,figcaption,.zoomHead{justify-content:space-between}header,.row,footer{flex-wrap:wrap}
+header{padding-bottom:16px;border-bottom:1px solid var(--line)}.brand{font:italic bold 18px Georgia,serif;color:var(--ocean);margin-bottom:5px}
+h1{font-size:clamp(20px,1.9vw,32px);letter-spacing:-.035em}h2{font-size:clamp(17px,1.25vw,21px);line-height:1.5}
+button{font:inherit;font-size:14px;color:inherit;cursor:pointer;background:#fff;border:1px solid var(--line);border-radius:5px;padding:8px 14px;min-height:38px}button:hover{border-color:var(--ocean);color:var(--ocean)}button:focus-visible{outline:3px solid #2885df;outline-offset:3px}button:disabled{opacity:.45;cursor:default}button[aria-pressed=true]{background:var(--ocean);color:white;border-color:var(--ocean)}
+.pager{font-variant-numeric:tabular-nums}.count{min-width:68px;text-align:center}.row{padding:12px 0}.actions{gap:10px;flex-wrap:wrap}.tabs{gap:2px;padding:3px;background:#e2eaf0;border-radius:6px}.tabs button{border-color:transparent;background:transparent;min-height:32px;padding:6px 13px}.tabs button[aria-pressed=true]{background:white;color:var(--ocean);box-shadow:0 1px 2px #172c4221;font-weight:bold}
+#workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(275px,24%);align-items:start;gap:clamp(16px,2vw,36px)}#workspace.both{grid-template-columns:1fr}#workspace.both #pictures{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}#pictures{min-width:0}
+figcaption{padding:8px 12px;background:white;color:var(--hint);font-size:13px}figcaption strong{color:var(--ink);font-size:14px}figcaption button{border:0;padding:0 2px;min-height:25px;color:var(--ocean)}.bitmap{position:relative;overflow:hidden;background:var(--navy);cursor:zoom-in}.bitmap img{display:block;width:100%;height:auto;pointer-events:none;user-select:none}.mask,.hit{position:absolute;pointer-events:none}.mask{display:none;background:#364a61;border:1px solid #8397ad80;border-radius:3px}.blind .mask{display:block}.hit{border:2px solid var(--accent);box-shadow:0 0 0 1800px #05172585;z-index:2;border-radius:4px}.editing{cursor:crosshair;touch-action:none}
+aside{padding:3px 0 0;line-height:1.7;min-width:0;overflow-wrap:anywhere}#message{font-size:15px;margin-top:8px;color:#344e67}#caption{font-size:13px;color:var(--hint);margin:18px 0 5px}#points{display:grid;grid-template-columns:1fr;gap:0}#points button{display:block;width:100%;text-align:left;line-height:1.65;border-width:1px 0 0;border-radius:0;background:transparent;padding:10px 4px;font-size:14px}#points b{display:block;font-weight:650}#points span{color:#445c70}#points button[aria-pressed=true]{background:#dfeef9;color:var(--ocean);box-shadow:inset 3px 0 var(--ocean);padding-left:12px}
+.both #points{grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}.both #points button{align-self:start}#warn{color:#974907;line-height:1.6;font-size:14px;margin:8px 0}.small,footer{font-size:13px;color:var(--hint);line-height:1.65}
+#film{display:flex;gap:clamp(8px,1vw,16px);padding:6px 4px 9px;overflow:auto;margin:14px 0 6px;scrollbar-width:thin}#film button{flex:1 0 82px;max-width:144px;position:relative;min-width:0;background:var(--navy);padding:0;border:0;border-radius:1px}#film img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}#film span{position:absolute;left:0;bottom:0;padding:2px 6px;font-variant-numeric:tabular-nums;font-size:12px;color:white;background:#081d35e8}#film button[aria-current=true]{outline:2px solid var(--ocean);outline-offset:2px}#film button[aria-current=true] span{background:var(--ocean)}
+#boxTools{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 0}#box{font-variant-numeric:tabular-nums;font-size:14px;margin-right:auto}footer{padding-top:10px;border-top:1px solid var(--line)}[hidden]{display:none!important}
+dialog{padding:0;max-width:99vw;max-height:99dvh;border:0;background:var(--navy);color:white;border-radius:5px}dialog::backdrop{background:#001123ee}.zoomHead{padding:8px 14px;font-size:14px}.zoomHead button{background:transparent;border-color:#7091ac;color:white;padding:5px 10px;min-height:32px}.zoomHead button[aria-pressed=true]{background:#346ea2}#large{overflow:auto;max-height:calc(97dvh - 64px);max-width:97vw}#large .bitmap{width:min(97vw,calc(170dvh - 105px))}#large.big .bitmap{width:max(1360px,150vw);cursor:zoom-out}body:has(dialog[open]){overflow:hidden}
+@media(max-width:1050px){#workspace{grid-template-columns:1fr;gap:12px}#points{grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:12px}#caption{margin-top:10px}}
+@media(max-width:760px){#workspace.both #pictures{grid-template-columns:1fr;gap:10px}.row{gap:8px}.row .small{display:none}.pager{justify-content:space-between;width:100%}header{padding-bottom:10px}main{padding-top:14px}.actions{gap:6px;width:100%}.actions button{font-size:13px;padding-inline:9px}.tabs{flex:1}.tabs button{flex:1;padding:5px 3px}#points,.both #points{gap:0;grid-template-columns:1fr}.zoomHead{padding:8px;gap:6px}.zoomHead button{padding:4px 6px}footer{gap:5px}#boxTools{gap:6px}#box{font-size:13px}}
+#amount{font-size:14px;color:var(--ocean);margin-top:7px;font-variant-numeric:tabular-nums}#amount.problem{color:#992d19;font-weight:bold}
+details{border-block:1px solid var(--line);margin:10px 0;padding:7px 2px;font-size:14px}summary{cursor:pointer;font-weight:600}summary:hover{color:var(--ocean)}#copyText{max-height:42vh;overflow:auto;padding:4px 14px 8px 0;line-height:1.75;white-space:pre-line}#copyText b{display:block;color:var(--ocean);margin-top:8px}#copyText p{margin-top:4px}.both #copyText{max-width:68em}
+#space{font-size:14px;color:var(--hint);line-height:1.7;margin:4px 0 12px}
+#space strong{color:var(--ink)}
+#spots{margin:8px 0 16px;padding:12px 14px;border-left:3px solid #b96921;background:#fff4e7;color:#412809;line-height:1.65;font-size:14px;overflow-wrap:anywhere}
+#spots p{margin:6px 0}#spots .sample{max-width:100%;overflow:auto;background:#fff;margin:4px 0 8px}
+#spots canvas{max-width:none;display:block;height:52px}
+</style>
+</head><body>
+<main>
+<header><div><div class="brand">Slidemuse PPT</div><h1 id="title">逐页看图</h1></div><div class="pager"><button id="prev">← 上一页</button><strong class="count" id="num"></strong><button id="next">下一页 →</button></div></header>
+<div class="row"><div class="actions"><div id="tabs" class="tabs"><button data-mode="now">新图</button><button data-mode="old">旧图</button><button data-mode="both">并排看</button></div><button id="mask" aria-pressed="false">遮住文字</button><button id="mark" aria-pressed="false">框选图件</button></div><p class="small" id="hint">逐段核对事实、条件和解释，再检查图示</p></div>
+<div id="workspace">
+<section id="pictures" aria-label="幻灯片预览"></section>
+<aside>
+<h2 id="headline"></h2><p id="amount" aria-live="polite"></p>
+<div id="spots" hidden></div><div id="space"></div>
+<p id="layoutAlert" style="color:#974907" hidden></p>
+<details id="transcript"><summary id="expand">查看正文原稿</summary><div id="copyText" tabindex="0"></div></details>
+<p id="message"></p>
+<p id="warn"></p><div id="boxTools"><output id="box">拖动框选实际图件</output><button id="copy" disabled>复制位置</button></div>
+<p id="caption"></p><div id="points"></div>
+</aside>
+</div>
+<nav id="film" aria-label="选择页面"></nav>
+<footer><span id="foot"></span><span>遮罩按文字识别框显示，原图保持不变。用 ← → 翻页。</span></footer>
+</main>
+<dialog id="zoom" aria-label="大图预览"><div class="zoomHead"><b id="zoomTitle"></b><div class="actions"><button id="zoomMask">遮住文字</button><button id="zoomIn">放大</button><button id="close">关闭</button></div></div><div id="large"></div></dialog>
+<script>
+const {pages,compare,start,layout_alerts=[]}=/*VISUAL*/null;
+const get=id=>document.getElementById(id);
+get("layoutAlert").textContent=layout_alerts.join(" ");
+get("layoutAlert").hidden=layout_alerts.length===0;
+const fmt=v=>String(v).padStart(2,'0');
+let idx=start,mode="now",blind=false,annotate=false,active=-1,box=null;
+function make(tag,text,cls){const el=document.createElement(tag);if(text)el.textContent=text;if(cls)el.className=cls;return el}
+get("title").textContent=compare?"逐页对照改前与改后":"逐页核对正文与插图";
+get("foot").textContent=compare?"正文统计对应改后原稿，识别匹配度仅供核对。":"识别匹配度仅供核对。检查后将实际观察与位置记入 review.json。";
+get("mark").hidden=get("boxTools").hidden=compare;get("tabs").hidden=!compare;
+get("prev").disabled=get("next").disabled=pages.length<2;
+function setArea(el,b){["left","top","width","height"].forEach((p,i)=>el.style[p]=b[i]+"%")}
+function graphic(frame,full,label){
+  const wrap=make("div","","bitmap"), img=make("img");
+  img.src=frame.img;img.alt=label+" · "+pages[idx].title;wrap.append(img);
+  for(const rect of frame.boxes){const block=make("i","","mask");setArea(block,rect);wrap.append(block)}
+  if(!full)wrap.onclick=()=>{if(!annotate)enlarge(frame,label)};
+  else wrap.onclick=()=>get("zoomIn").click();
+  if(!compare&&!full)bindDraw(wrap);
+  return wrap;
+}
+function enlarge(frame,label){
+  get("zoomTitle").textContent=label;
+  get("large").replaceChildren(graphic(frame,true,label));
+  get("large").classList.remove("big");get("zoomIn").textContent="放大";get("zoom").showModal();
+}
+function panel(frame,label,now){
+  const f=make("figure"),c=make("figcaption"),b=make("button","放大查看 ↗");
+  b.onclick=()=>enlarge(frame,label);c.append(make("strong",label),b);
+  const area=graphic(frame,false,label);if(now)area.id="now";
+  f.append(c,area);get("pictures").append(f);
+}
+function focusPoint(rect){
+  const canvas=get("now");if(!canvas)return;
+  canvas.querySelectorAll(".hit").forEach(e=>e.remove());
+  if(rect){const hit=make("i","","hit");setArea(hit,rect);canvas.append(hit)}
+}
+function resetBox(){
+  box=null;get("box").textContent="拖动框选实际图件";get("copy").disabled=true;get("copy").textContent="复制位置";focusPoint(null);
+}
+function highlight(i){
+  const row=pages[idx].points[i];
+  if(!compare){
+    if(!annotate)get("mark").click();
+    resetBox();
+  }
+  active=active===i?-1:i;
+  [...get("points").children].forEach((el,k)=>el.setAttribute("aria-pressed",String(k===active)));
+  focusPoint(active<0?null:row.box);
+  if(innerWidth<1050)get("now").scrollIntoView({block:"center"});
+}
+function bindDraw(el){
+  let begin=null;
+  const point=e=>{const r=el.getBoundingClientRect();return [(e.clientX-r.x)/r.width,(e.clientY-r.y)/r.height].map(x=>Math.max(0,Math.min(100,Math.round(x*1000)/10)))};
+  el.onpointerdown=e=>{if(!annotate||e.button!==0)return;e.preventDefault();el.setPointerCapture(e.pointerId);begin=point(e);resetBox()};
+  el.onpointermove=e=>{
+    if(!begin)return;
+    const end=point(e);
+    box=[Math.min(begin[0],end[0]),Math.min(begin[1],end[1]),Math.abs(end[0]-begin[0]),Math.abs(end[1]-begin[1])].map(x=>Math.round(x*10)/10);
+    focusPoint(box);get("box").textContent=JSON.stringify(box);get("copy").disabled=box[2]<=0||box[3]<=0;
+  };
+  el.onpointerup=e=>{if(begin)el.onpointermove(e);begin=null};
+  el.onpointercancel=()=>{begin=null;resetBox()};
+}
+function center(){
+  const node=get("film").children[idx];
+  get("film").scrollLeft=node.offsetLeft-get("film").offsetLeft-(get("film").clientWidth-node.clientWidth)/2;
+}
+function show(n){
+  const row=pages[idx=(n+pages.length)%pages.length];active=-1;resetBox();
+  get("num").textContent=fmt(idx+1)+" / "+fmt(pages.length);
+  get("pictures").replaceChildren();
+  document.querySelectorAll("[data-mode]").forEach(el=>el.setAttribute("aria-pressed",String(mode===el.dataset.mode)));
+  get("workspace").classList.toggle("both",mode==="both");
+  if(mode!=="now")panel(row.previous,"改前 · 原图",false);
+  if(mode!=="old")panel(row.current,compare?"改后 · 整页生图":row.key+" · 实际出图",true);
+  if(get("now"))get("now").classList.toggle("editing",annotate);
+  get("headline").textContent=row.title;get("message").textContent=row.message;
+  const spots=get("spots");
+  spots.replaceChildren();spots.hidden=!row.spots?.length;
+  if(!spots.hidden){
+    spots.append(make("strong","核对原图中的单字"));
+    const source=new Image();
+    source.onload=()=>{
+      if(pages[idx]!==row)return;
+      for(const item of row.spots){
+        const [x,y,w,h]=item.box, line=make("div","","sample"), cut=make("canvas");
+        cut.width=w;cut.height=h;
+        cut.getContext("2d").drawImage(source,x,y,w,h,0,0,w,h);
+        cut.setAttribute("aria-label",item.line+" 原图行，左右滑动查看");
+        line.append(cut);
+        spots.append(make("p",item.line+" 第 "+item.index+" 字，识别为“"+item.observed+"”，原稿为“"+item.approved+"”。"),line);
+        const extent=Math.max(1,Array.from(item.context).length);
+        const target=Math.max(0,item.index-.5)/Math.max(extent,item.length||extent);
+        line.scrollLeft=Math.max(0,target*line.scrollWidth-line.clientWidth/2);
+      }
+      spots.append(make("p","图上文字正确就记录识别差异。真有错字只修局部一次，其余页继续。"));
+    };
+    source.src=row.current.img;
+  }
+  const audit=row.audit,stats=[];
+  if(row.han)stats.push("正文 "+row.han+" 个汉字");
+  if(audit)stats.push("识别匹配度 "+(audit.coverage*100).toFixed(1).replace(/\.0$/,"")+"%");
+  if(audit?.blocked)stats.push("需返修，检查漏段或小字");
+  get("amount").classList.toggle("problem",!!audit?.blocked);
+  get("amount").textContent=(stats.length&&compare?"改后 · ":"")+stats.join(" · ");
+  const zone=get("space"),s=row.space;zone.replaceChildren();zone.hidden=!s;
+  if(s){
+    zone.append(make("strong",s.status));
+    if(s.median_height_960!==null){
+      zone.append(make("p","按图宽 960 像素看，正文框的中位高度为 "+s.median_height_960+" 像素。"+s.body_rows+" 行正文占全页 "+(s.body_area*100).toFixed(1)+"%。"));
+    }
+    const flagged=[...new Set([...(s.small_ids||[]),...(s.tight_pairs||[]).flat(),...(s.low_contrast_ids||[])])];
+    if(flagged.length)zone.append(make("p","请复核 "+flagged.join("、")));
+    if(row.type){
+      zone.append(make("p","标题建议用"+row.type.local_name+"，"+row.type.effect_name+"。"));
+      if(row.type.lettering){
+        zone.append(make("p","题字核对　"+row.type.lettering+"。"));
+        if(!row.type.accent_range)zone.append(make("p","看真实字形和材质，把所见写入 title_observed。"));
+      }
+    }
+  }
+  get("transcript").hidden=!row.paragraphs.length;
+  get("expand").textContent=compare?"查看改后正文原稿":"查看正文原稿";
+  const copyText=get("copyText");copyText.replaceChildren();
+  for(const [role,words] of row.paragraphs)copyText.append(make(role==="subheading"?"b":"p",words));
+  copyText.scrollTop=0;
+  get("warn").textContent=row.attention.join("。");get("warn").hidden=!row.attention.length;
+  get("caption").textContent=compare?"点击查看新图中的位置":"逐项对照计划，点击后在图上框选";
+  get("points").replaceChildren();
+  row.points.forEach((p,j)=>{
+    const b=make("button");b.setAttribute("aria-pressed","false");b.append(make("b",p.name),make("span",p.text));
+    b.onclick=()=>{if(mode==="old")showMode("now");highlight(j)};
+    get("points").append(b);
+  });
+  [...get("film").children].forEach((node,i)=>node.setAttribute("aria-current",String(i===idx)));
+  center();
+}
+function showMode(v){mode=v;show(idx)}
+function toggle(){
+  document.body.classList.toggle("blind",blind=!blind);
+  for(const button of [get("mask"),get("zoomMask")]){button.setAttribute("aria-pressed",String(blind));button.textContent=blind?"恢复文字":"遮住文字"}
+}
+get("mark").onclick=()=>{annotate=!annotate;get("mark").setAttribute("aria-pressed",String(annotate));get("mark").textContent=annotate?"结束框选":"框选图件";get("now").classList.toggle("editing",annotate);if(!annotate)resetBox()};
+get("copy").onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(box));get("copy").textContent="已复制"}catch{let r=document.createRange();r.selectNodeContents(get("box"));getSelection().removeAllRanges();getSelection().addRange(r);get("copy").textContent="请手动复制"}};
+pages.forEach((p,i)=>{const b=make("button"),im=make("img");im.alt="";im.src=p.current.img;b.append(im,make("span",fmt(i+1)));b.setAttribute("aria-label",fmt(i+1)+" "+p.title);b.onclick=()=>show(i);get("film").append(b)});
+document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>showMode(b.dataset.mode));
+get("next").onclick=()=>show(idx+1);get("prev").onclick=()=>show(idx-1);
+get("mask").onclick=get("zoomMask").onclick=toggle;
+get("close").onclick=()=>get("zoom").close();
+get("zoomIn").onclick=()=>{const big=get("large").classList.toggle("big");get("zoomIn").textContent=big?"适应窗口":"放大"};
+document.addEventListener("keydown",e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey||get("zoom").open)return;
+  if(["ArrowLeft","ArrowRight"].includes(e.key)){e.preventDefault();show(idx+(e.key==="ArrowLeft"?-1:1))}
+});
+window.addEventListener("resize",center);show(start);
+</script></body></html>

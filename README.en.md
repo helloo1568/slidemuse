@@ -7,13 +7,17 @@
 Start with a PDF, paper, or notes to create a consistent image deck.<br>
 Already have slides? Rebuild text, tables, and visual cutouts as editable PowerPoint objects.
 
-[![Version](https://img.shields.io/badge/version-2.33.0-79e9d1?labelColor=14243c)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-5.0.0-79e9d1?labelColor=14243c)](CHANGELOG.md)
 [![CI](https://github.com/helloo1568/slidemuse/actions/workflows/ci.yml/badge.svg)](https://github.com/helloo1568/slidemuse/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-f2c98a?labelColor=14243c)](LICENSE)
 
 **Listed in [Agentic Awesome Skills](https://github.com/sickn33/agentic-awesome-skills) · [VoltAgent / Claude Code Skills](https://github.com/VoltAgent/claude-code-skills) · [Awesome AI for Science](https://github.com/ai4s-research/awesome-ai-for-science).**
 
 [简体中文](README.md) · **English**
+
+**5.0 is fully open source** · [Install ZIP](https://github.com/helloo1568/slidemuse/releases/latest) · [Local layout code](scripts/engine/layout_selection.py) · [Maintenance tracker](docs/待更新清单.md)
+
+This repository now includes the former 4.23.0 engine. Layout scoring, reading checks, all 17 guides, OCR and editable reconstruction run locally. No activation or proprietary layout service is required.
 
 [Showcase](#showcase) · [Editable slides](#editable) · [Competition](#competition) · [Quick start](#quick-start) · [Guide](docs/guide.en.md)
 
@@ -205,11 +209,15 @@ Bring your proposal, paper, research report, and competition brief to SlideMuse 
 
 ## Quick start
 
+Download the Slidemuse PPT ZIP from [Releases](https://github.com/helloo1568/slidemuse/releases/latest) and ask your skill-enabled assistant to install it. First-time setup may fetch Python dependencies. The full checkout provides 60 additional fonts locally. The compact ZIP can fetch selected fonts as needed. Image generation uses the tool you choose.
+
+Run `python slidemuse.py workflow --work ./deck --advance` for a new deck or `python slidemuse.py local --help` to list the integrated tools. Use `SLIDEMUSE_OFFLINE=1` for the local engine with preinstalled dependencies. Existing Page Spec, Scene, generate and rebuild commands still work.
+
 Send this to **Codex / Claude Code / OpenCode / WorkBuddy / Trae / Qoder**:
 
 ```text
 Install SlideMuse from https://github.com/helloo1568/slidemuse .
-Run the repository's install.py to register the skill, install isolated dependencies, and verify the setup.
+Run the repository's install.py --with-local to register the skill, install isolated dependencies, and verify the setup.
 If multiple clients are detected, pass --client for the one I am using.
 ```
 
@@ -239,7 +247,7 @@ Requires **Python 3.10+**, plus Git for the clone command below.
 
 ```sh
 git clone https://github.com/helloo1568/slidemuse.git slidemuse
-python slidemuse/install.py
+python slidemuse/install.py --with-local
 ```
 
 If multiple clients are detected, specify the current one (e.g. `--client codex`, `workbuddy`, `trae`, `qoder`, or `trae-cn` / `qoder-cn`). See [client setup](docs/clients.en.md) and the [installation guide](docs/guide.en.md).

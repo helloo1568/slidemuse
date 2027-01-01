@@ -1,9 +1,9 @@
 name: slidemuse
 display_name: SlideMuse
-version: 2.33.0
+version: 5.0.0
 description: >-
   SlideMuse 是视觉优先的 AI PPT Skill，重点适用于挑战杯（大挑/小挑）、中国国际大学生创新大赛、中国大学生计算机设计大赛、中国软件杯、中国大学生服务外包创新创业大赛、全国大学生信息安全竞赛、全国大学生集成电路创新创业大赛、嵌入式芯片与系统设计竞赛、机械创新设计大赛、化工设计竞赛、结构设计竞赛、全国大学生交通运输科技大赛（交科赛）、三创赛、正大杯、全国大学生生命科学竞赛、节能减排社会实践与科技竞赛、工程实践与创新能力大赛（工创赛）、全国三维数字化创新设计大赛、大广赛、睿抗、中国研究生创新实践系列大赛、MPA 与 MPAcc 案例大赛、IMA、CFA Research Challenge、iGEM、全国高校教师教学创新大赛等竞赛与答辩 PPT，同时适用于电影质感 PPT、比赛答辩、创新创业路演、学术汇报、论文答辩、项目汇报、课程展示、教学说课和图片转可编辑 PPT。
-  按固定三阶段流程将材料制作成图片版 PPT，并在明确授权后还原为可编辑 PPTX：
+  合并版在本地完成新稿排版、图文测量、选版、文字识别、分步操作说明、批量改稿与副本验证，无需选版服务器或激活码。按三阶段流程将材料制作成图片版 PPT，并在明确授权后还原为可编辑 PPTX：
   需求判断与逐页内容稿自检/确认 → 沿用指定风格或四套预览选型 → Page Spec 驱动的逐页图片生成 →
   Scene v1 可编辑重建。
   未指定的风格、页数和交付采用合理默认值；只询问影响结果的缺失信息，已有授权直接继续。最佳推荐 Codex + GPT Image 2.6；
@@ -99,6 +99,8 @@ platforms:
   - Claude Code, OpenCode, WorkBuddy, Trae, and Qoder with native or connected image tools
   - Other agents with document reading, vision, native or connected image generation, and Python
 security_notes: >-
+  Layout selection, guides and OCR run locally. Setup may access package indexes.
+  Extra fonts can be read from the repository or fetched from its tagged archive.
   Core Scene tools are offline. The optional complete reconstruction backend can use
   configured OCR or image services; rebuild --offline isolates credentials and configs.
   Credentials remain in user-level configuration, never project manifests or prompts.
@@ -142,7 +144,6 @@ files:
   - docs/acceptance-2026-09-18.md
   - docs/acceptance-2026-09-30.md
   - docs/acceptance-2026-10-01.md
-  - docs/assets/hero.webp
   - CHANGELOG.md
   - LICENSE
   - requirements.txt
@@ -353,3 +354,221 @@ files:
   - tests/test_generate_provider_config.py
   - tests/test_generation_recovery.py
   - tests/test_rebuild_contract_guards.py
+  - scripts/slidemuse.py
+  - references/组件许可.txt
+  - references/操作手册.md
+  - docs/本地引擎.md
+  - docs/技能更新日志.md
+  - docs/待更新清单.md
+  - docs/改进计划.md
+  - docs/开发说明.md
+  - scripts/engine/audit_editability.py
+  - scripts/engine/build_editable_ppt.py
+  - scripts/engine/build_style_overview.py
+  - scripts/engine/layout_selection.py
+  - scripts/engine/overlay_text.py
+  - scripts/engine/pro_artwork.py
+  - scripts/engine/pro_cli.py
+  - scripts/engine/pro_common.py
+  - scripts/engine/pro_compose.py
+  - scripts/engine/pro_content.py
+  - scripts/engine/pro_fit.py
+  - scripts/engine/pro_gallery.py
+  - scripts/engine/pro_ghost.py
+  - scripts/engine/pro_images.py
+  - scripts/engine/pro_layer.py
+  - scripts/engine/pro_ocr.py
+  - scripts/engine/pro_plan.py
+  - scripts/engine/pro_probe.py
+  - scripts/engine/pro_qa.py
+  - scripts/engine/pro_rebuild.py
+  - scripts/engine/pro_report.py
+  - scripts/engine/pro_scan.py
+  - scripts/engine/pro_space.py
+  - scripts/engine/pro_type.py
+  - scripts/engine/pro_visual.py
+  - scripts/engine/pro_words.py
+  - scripts/engine/render_deck.py
+  - scripts/engine/render_environment.py
+  - scripts/engine/render_process.py
+  - scripts/engine/scene.py
+  - scripts/engine/skill_art.py
+  - scripts/engine/skill_batch.py
+  - scripts/engine/skill_board.py
+  - scripts/engine/skill_brush.py
+  - scripts/engine/skill_compare.py
+  - scripts/engine/skill_composition.py
+  - scripts/engine/skill_contours.py
+  - scripts/engine/skill_contrast.py
+  - scripts/engine/skill_density.py
+  - scripts/engine/skill_design.py
+  - scripts/engine/skill_direction.py
+  - scripts/engine/skill_edit.py
+  - scripts/engine/skill_equations.py
+  - scripts/engine/skill_export.py
+  - scripts/engine/skill_fetch.py
+  - scripts/engine/skill_fidelity.py
+  - scripts/engine/skill_fineart.py
+  - scripts/engine/skill_font_catalog.py
+  - scripts/engine/skill_font_check.py
+  - scripts/engine/skill_font_cloud.py
+  - scripts/engine/skill_font_embed.py
+  - scripts/engine/skill_fonts.py
+  - scripts/engine/skill_framing.py
+  - scripts/engine/skill_graphics.py
+  - scripts/engine/skill_grid.py
+  - scripts/engine/skill_growth.py
+  - scripts/engine/skill_guidance.py
+  - scripts/engine/skill_guides.py
+  - scripts/engine/skill_hairline.py
+  - scripts/engine/skill_handoff.py
+  - scripts/engine/skill_image.py
+  - scripts/engine/skill_ink.py
+  - scripts/engine/skill_interpreter.py
+  - scripts/engine/skill_isolation.py
+  - scripts/engine/skill_layout.py
+  - scripts/engine/skill_letterfit.py
+  - scripts/engine/skill_native.py
+  - scripts/engine/skill_navigation.py
+  - scripts/engine/skill_objects.py
+  - scripts/engine/skill_office.py
+  - scripts/engine/skill_offline.py
+  - scripts/engine/skill_optical.py
+  - scripts/engine/skill_package.py
+  - scripts/engine/skill_pagefit.py
+  - scripts/engine/skill_painted.py
+  - scripts/engine/skill_pairing.py
+  - scripts/engine/skill_panels.py
+  - scripts/engine/skill_people.py
+  - scripts/engine/skill_picture_checks.py
+  - scripts/engine/skill_pilot.py
+  - scripts/engine/skill_poster.py
+  - scripts/engine/skill_preview.py
+  - scripts/engine/skill_probe_batch.py
+  - scripts/engine/skill_provider.py
+  - scripts/engine/skill_queue.py
+  - scripts/engine/skill_reading.py
+  - scripts/engine/skill_recovery.py
+  - scripts/engine/skill_reference.py
+  - scripts/engine/skill_reference_map.py
+  - scripts/engine/skill_reference_review.py
+  - scripts/engine/skill_regions.py
+  - scripts/engine/skill_relations.py
+  - scripts/engine/skill_report.py
+  - scripts/engine/skill_residue.py
+  - scripts/engine/skill_review.py
+  - scripts/engine/skill_runtime.py
+  - scripts/engine/skill_scene_parts.py
+  - scripts/engine/skill_sheets.py
+  - scripts/engine/skill_spine.py
+  - scripts/engine/skill_stability.py
+  - scripts/engine/skill_steps.py
+  - scripts/engine/skill_transfer.py
+  - scripts/engine/skill_typeset.py
+  - scripts/engine/skill_typo.py
+  - scripts/engine/skill_workflow.py
+  - scripts/data/MaShanZheng-OFL.txt
+  - scripts/data/MaShanZheng-Regular.ttf.xz
+  - scripts/data/SlidemuseArc-OFL.txt
+  - scripts/data/SlidemuseArmor-OFL.txt
+  - scripts/data/SlidemuseAtlas-OFL.txt
+  - scripts/data/SlidemuseAutumn-OFL.txt
+  - scripts/data/SlidemuseBanner-OFL.txt
+  - scripts/data/SlidemuseBay-OFL.txt
+  - scripts/data/SlidemuseBitmap-OFL.txt
+  - scripts/data/SlidemuseBook-OFL.txt
+  - scripts/data/SlidemuseBreeze-OFL.txt
+  - scripts/data/SlidemuseBubble-OFL.txt
+  - scripts/data/SlidemuseCalm-OFL.txt
+  - scripts/data/SlidemuseCandy-OFL.txt
+  - scripts/data/SlidemuseCircle-OFL.txt
+  - scripts/data/SlidemuseClassic-OFL.txt
+  - scripts/data/SlidemuseCloud-OFL.txt
+  - scripts/data/SlidemuseCursive-OFL.txt
+  - scripts/data/SlidemuseDot-License.txt
+  - scripts/data/SlidemuseDragon-OFL.txt
+  - scripts/data/SlidemuseDuo-OFL.txt
+  - scripts/data/SlidemuseFlair-OFL.txt
+  - scripts/data/SlidemuseFluid-OFL.txt
+  - scripts/data/SlidemuseGrace-OFL.txt
+  - scripts/data/SlidemuseGrid-OFL.txt
+  - scripts/data/SlidemuseHarbor-OFL.txt
+  - scripts/data/SlidemuseHei-OFL.txt
+  - scripts/data/SlidemuseHei-Regular.ttf.xz
+  - scripts/data/SlidemuseHorizon-OFL.txt
+  - scripts/data/SlidemuseInk-OFL.txt
+  - scripts/data/SlidemuseKai-OFL.txt
+  - scripts/data/SlidemuseKai-Regular.ttf.xz
+  - scripts/data/SlidemuseLeaf-OFL.txt
+  - scripts/data/SlidemuseLegacy-OFL.txt
+  - scripts/data/SlidemuseLeisure-OFL.txt
+  - scripts/data/SlidemuseMach-OFL.txt
+  - scripts/data/SlidemuseMarker-OFL.txt
+  - scripts/data/SlidemuseMini-OFL.txt
+  - scripts/data/SlidemuseMist-OFL.txt
+  - scripts/data/SlidemuseMix-OFL.txt
+  - scripts/data/SlidemuseNib-OFL.txt
+  - scripts/data/SlidemusePearl-OFL.txt
+  - scripts/data/SlidemusePen-OFL.txt
+  - scripts/data/SlidemusePill-OFL.txt
+  - scripts/data/SlidemusePixel-License.txt
+  - scripts/data/SlidemusePop-OFL.txt
+  - scripts/data/SlidemusePress-OFL.txt
+  - scripts/data/SlidemusePrint-OFL.txt
+  - scripts/data/SlidemuseReed-OFL.txt
+  - scripts/data/SlidemuseRiver-OFL.txt
+  - scripts/data/SlidemuseRound-OFL.txt
+  - scripts/data/SlidemuseRunning-OFL.txt
+  - scripts/data/SlidemuseScript-OFL.txt
+  - scripts/data/SlidemuseSerif-OFL.txt
+  - scripts/data/SlidemuseSerif-Regular.ttf
+  - scripts/data/SlidemuseShop-OFL.txt
+  - scripts/data/SlidemuseSign-OFL.txt
+  - scripts/data/SlidemuseSilk-OFL.txt
+  - scripts/data/SlidemuseSlab-OFL.txt
+  - scripts/data/SlidemuseSong-OFL.txt
+  - scripts/data/SlidemuseSong-Regular.ttf.xz
+  - scripts/data/SlidemuseSprint-OFL.txt
+  - scripts/data/SlidemuseStone-OFL.txt
+  - scripts/data/SlidemuseSummer-OFL.txt
+  - scripts/data/SlidemuseTall-OFL.txt
+  - scripts/data/SlidemuseTech-Bold.ttf
+  - scripts/data/SlidemuseTech-OFL.txt
+  - scripts/data/SlidemuseTech-Regular.ttf
+  - scripts/data/SlidemuseTile-OFL.txt
+  - scripts/data/SlidemuseUnit-OFL.txt
+  - scripts/data/SlidemuseWheat-OFL.txt
+  - scripts/data/SlidemuseWide-OFL.txt
+  - scripts/data/SlidemuseWind-OFL.txt
+  - scripts/data/cleanup_powerpoint.ps1
+  - scripts/data/components.json
+  - scripts/data/font-cloud.json
+  - scripts/data/font-list.json
+  - scripts/data/linux-314.lock
+  - scripts/data/pro_gallery.html
+  - scripts/data/pro_plan.html
+  - scripts/data/pro_report.html
+  - scripts/data/pro_visual.html
+  - scripts/data/render_powerpoint.ps1
+  - scripts/data/render_series.ps1
+  - scripts/data/requirements.txt
+  - scripts/data/scene.schema.json
+  - scripts/data/skill_compare.html
+  - scripts/data/windows-313.lock
+  - references/local/composition.md
+  - references/local/deliver.md
+  - references/local/detail.md
+  - references/local/edit.md
+  - references/local/example.md
+  - references/local/inspect.md
+  - references/local/objects.md
+  - references/local/paint.md
+  - references/local/preview.md
+  - references/local/provider.md
+  - references/local/read.md
+  - references/local/resume.md
+  - references/local/retry.md
+  - references/local/scan.md
+  - references/local/select.md
+  - references/local/visual.md
+  - references/local/write.md

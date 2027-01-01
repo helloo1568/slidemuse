@@ -7,13 +7,17 @@
 给一份 PDF、论文或笔记，生成风格统一的图片版 PPT。<br>
 已有幻灯片截图？可将文字、表格与独立图件还原为能在 PowerPoint 里直接修改的对象。
 
-[![Version](https://img.shields.io/badge/version-2.33.0-79e9d1?labelColor=14243c)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-5.0.0-79e9d1?labelColor=14243c)](CHANGELOG.md)
 [![CI](https://github.com/helloo1568/slidemuse/actions/workflows/ci.yml/badge.svg)](https://github.com/helloo1568/slidemuse/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-f2c98a?labelColor=14243c)](LICENSE)
 
 **已被 [Agentic Awesome Skills](https://github.com/sickn33/agentic-awesome-skills) · [VoltAgent / Claude Code Skills](https://github.com/VoltAgent/claude-code-skills) · [Awesome AI for Science](https://github.com/ai4s-research/awesome-ai-for-science) 收录。**
 
 **简体中文** · [English](README.en.md)
+
+**5.0 全面开源**　[下载安装包](https://github.com/helloo1568/slidemuse/releases/latest) · [本地使用](docs/本地引擎.md) · [选版源码](scripts/engine/layout_selection.py) · [全部操作指引](https://github.com/helloo1568/slidemuse/tree/main/references/local) · [待更新清单](docs/待更新清单.md)
+
+原 4.23.0 的制作能力已并入本仓库。写稿指引、选版、识字和可编辑还原都在本机运行，无需激活或连接专用服务。
 
 [优秀作品](#showcase) · [可编辑展示](#editable) · [竞赛答辩](#competition) · [快速开始](#quick-start) · [使用指南](docs/guide.md)
 
@@ -205,11 +209,15 @@
 
 ## 快速开始
 
+**直接发 ZIP 安装**　从[发行页](https://github.com/helloo1568/slidemuse/releases/latest)下载 Slidemuse PPT 安装 ZIP，把原包发给支持注册技能并运行 Python 的助手，说“安装”即可。首次安装缺少依赖时会从软件源下载。扩展字库可按需取用，生图工具由你选择。
+
+**从源码安装**　完整仓库还提供 60 款扩展字体和开发工具。装好后可用 `python slidemuse.py workflow --work ./deck --advance` 开始新稿。已有 Page Spec 和 Scene 项目可继续使用原命令。
+
 将下面的话发给 **Codex / Claude Code / OpenCode / WorkBuddy / Trae / Qoder**：
 
 ```text
 安装 SlideMuse，仓库是 https://github.com/helloo1568/slidemuse 。
-请运行仓库自带的 install.py，注册 Skill、安装隔离依赖并完成自检。
+请运行仓库自带的 install.py --with-local，注册 Skill、安装隔离依赖并完成自检。
 如果检测到多个客户端，请用 --client 指定当前客户端。
 ```
 
@@ -239,7 +247,7 @@
 
 ```sh
 git clone https://github.com/helloo1568/slidemuse.git slidemuse
-python slidemuse/install.py
+python slidemuse/install.py --with-local
 ```
 
 同时检测到多个客户端时，指定当前客户端，例如 `--client codex` / `workbuddy` / `trae` / `qoder`（国内版用 `trae-cn` / `qoder-cn`）。详见[客户端适配](docs/clients.md)与[使用指南](docs/guide.md#快速开始)。

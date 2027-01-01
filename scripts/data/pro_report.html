@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: 'self' file:; style-src 'unsafe-inline'; script-src 'unsafe-inline';">
+<title>还原对照 · Slidemuse PPT</title>
+<style>
+:root{color-scheme:light;--ink:#142637;--blue:#125ab6;--muted:#52687a;--line:#cdd6db;--canvas:#f1f4f5;--panel:#fff;font-family:"Microsoft YaHei UI","PingFang SC",system-ui,sans-serif;background:var(--canvas);color:var(--ink)}
+*{box-sizing:border-box}body,p,h1,h2{margin:0}body{border-top:4px solid #174879}
+main{max-width:1820px;margin:auto;padding:22px clamp(16px,2.4vw,44px) 36px}
+header,nav,.row,.tabs,.fig,figure button,.screen,.film,dialog header{display:flex;align-items:center;gap:12px}
+header,nav,.fig{justify-content:space-between}header{flex-wrap:wrap}
+h1{font-size:clamp(21px,2.1vw,32px);letter-spacing:-.03em;line-height:1.45}
+.brand{color:var(--blue);font:italic bold 17px Georgia,serif;margin-bottom:6px}
+.tag{color:var(--muted);font-size:14px;line-height:1.7}
+#summary{max-width:52%;text-align:right;color:var(--muted);font-size:14px;line-height:1.8}#summary strong{color:var(--ink);font-size:16px}
+button{border:1px solid transparent;background:none;font:inherit;color:inherit;cursor:pointer;border-radius:5px;padding:8px 14px}
+button:focus-visible{outline:3px solid #1670e0;outline-offset:2px}
+nav{margin:20px 0 13px;padding-top:15px;border-top:1px solid var(--line);flex-wrap:wrap}
+.tabs{gap:3px;padding:3px;background:#e0e6ea;border-radius:8px;flex-wrap:wrap}
+.tabs button{font-size:14px;min-height:36px;line-height:1.3;font-weight:550}
+.tabs button[aria-pressed=true]{background:#fff;box-shadow:0 1px 3px #10263b1c;color:var(--blue)}
+.tabs button:hover,.arrow:hover{color:var(--blue);background:#f9fafc}.arrow{font-size:14px;background:#fff;border-color:var(--line);min-height:38px}
+#pos{font-size:16px;font-weight:650;font-variant-numeric:tabular-nums;min-width:62px;text-align:center}
+#comparison{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,1.25vw,22px)}
+figure{min-width:0;overflow:hidden;margin:0;background:#fff;box-shadow:0 1px 4px #071d2a0d}
+.fig{line-height:1.4;padding:10px 15px;font-size:15px;font-weight:650}.fig span+span{font-weight:400;color:var(--muted);font-size:13px}
+figure button{cursor:zoom-in;display:block;width:100%;padding:0;border:none;border-radius:0}
+figure button:focus-visible{outline-offset:-3px}figure img{width:100%;height:auto;display:block}
+.film{margin:16px 0 18px;gap:10px;overflow-x:auto;padding:3px 2px 7px;scroll-padding:3px}
+.film button{position:relative;flex:0 0 clamp(85px,calc((100% - 110px)/12),145px);overflow:hidden;border:2px solid transparent;padding:2px;background:transparent;border-radius:3px}
+.film img{width:100%;display:block}.film b{position:absolute;bottom:3px;left:3px;font-size:12px;line-height:1;padding:4px;color:white;background:#0c1a2adb;font-weight:500;font-variant-numeric:tabular-nums}
+.film button[aria-current=true]{border-color:var(--blue)}.film button[aria-current=true] b{background:var(--blue)}
+#detail{border-left:3px solid var(--blue);padding:0 0 0 16px}h2{font-size:15px;margin-bottom:4px}#detail p{font-size:15px;line-height:1.8}
+#counters{font-size:14px;color:var(--muted);line-height:2}details{margin-top:16px;padding:14px 0 4px;border-top:1px solid var(--line);font-size:14px;line-height:1.8;color:var(--muted)}summary{cursor:pointer;width:fit-content;font-weight:600}details p{max-width:90ch;margin-top:6px}
+dialog{margin:0;padding:0;background:#0d1924;color:#fff;width:100vw;height:100dvh;max-width:none;max-height:none;border:0}
+dialog[open]{display:flex;flex-direction:column}dialog header{padding:12px 20px}dialog button{border-color:#49627b;font-size:14px;padding:8px 12px}
+.screen{flex:1;min-height:0;overflow:auto;justify-content:center}
+.screen img{width:100%;max-height:100%;object-fit:contain;cursor:zoom-in}.screen.zoom{display:block}.screen.zoom img{width:max(160%,1440px);max-height:none;cursor:zoom-out}
+@media(max-width:820px){main{padding:16px 12px}#comparison{grid-template-columns:1fr}#summary{max-width:100%;text-align:left}.tabs{width:100%;flex-wrap:nowrap}.tabs button{flex:1;padding:6px 2px;font-size:13px}.row{gap:8px}nav{margin:14px 0 10px;gap:9px}.fig{padding:7px 12px}header{gap:6px}.film{margin:10px 0}dialog header{padding:12px}.tag{font-size:13px}}
+img[data-board="true"]{background:repeating-conic-gradient(#dde4ec 0% 25%,#f8fafc 0% 50%) 0 0/24px 24px}
+.screen img[data-board="true"]{background:#263348}
+.tabs button[hidden]{display:none}
+@media(max-width:820px){.tabs{flex-wrap:wrap}.tabs button{min-width:75px}}
+</style>
+<main>
+<header><div><p class="brand">Slidemuse PPT</p><h1></h1></div><div id="summary"></div></header>
+<nav><div class="tabs" aria-label="对照版本"></div><div class="row"><button class="arrow" id="prev">← 上一页</button><span id="pos" aria-live="polite"></span><button class="arrow" id="next">下一页 →</button></div></nav>
+<section id="comparison">
+<figure><div class="fig"><span id="a">原始图片</span><span>点击放大</span></div><button id="openA"><img id="left" alt="左图"></button></figure>
+<figure><div class="fig"><span id="b"></span><span>点击放大</span></div><button id="openB"><img id="right" alt="右图"></button></figure>
+</section>
+<div class="film" aria-label="各页缩略图"></div>
+<section id="detail"><h2>本页核对</h2><p id="note"></p><div id="counters"></div></section>
+<details><summary>怎样看这些结果</summary>
+<p id="method"></p>
+<p>去字底图保留原有背景。可更换的图件已经从底图拿走，底图应没有能读出的旧字或旧图。试改副本用于检查能否真的改动并保存，里面的替换图案和测试文字不会放进交付稿。</p>
+<p id="review"></p>
+</details></main>
+<dialog><header><strong id="zoomTitle"></strong><div class="row"><button id="other">切换对照</button><button id="zoom">放大</button><button id="close">关闭</button></div></header><div class="screen"><img id="large" alt="放大查看"></div></dialog>
+<script>
+const model=/*DATA*/null,rows=model.data,$=s=>document.querySelector(s),win=$("dialog"),screenView=$(".screen");
+const names={orig:"原始图片",new:"可编辑版",old:"旧版可编辑稿",plate:"去字底图",edits:"试改副本"};
+const buttons={new:"可编辑版",old:"旧版对照",plate:"去字底图",edits:"试改副本"};
+for(const row of rows)for(const k of Object.keys(row.src)){
+ if(/^isolate\d+$/.test(k)){names[k]="单独试改 "+k.slice(7);buttons[k]=names[k]}
+ if(/^hair\d+$/.test(k)){names["ref"+k]="原图细丝";names[k]="还原细丝";buttons[k]="细丝 "+k.slice(4)}
+ if(/^board\d+$/.test(k)){names[k]="透明组件板 "+k.slice(5); buttons[k]=names[k]}
+}
+let index=0,mode="new",side=1;
+const fmt=i=>String(i).padStart(2,"0"),avg=key=>rows.reduce((v,r)=>v+r[key],0)/rows.length;
+$("h1").textContent=model.title;document.title=model.title+" · Slidemuse PPT";
+const sum=k=>rows.reduce((v,r)=>v+(r.objects[k]||0),0),summary=$("#summary"),strong=document.createElement("strong");
+strong.textContent=rows.length+" 页　"+sum("text")+" 个文本框　"+rows.reduce((s,r)=>s+r.edits,0)+" 次试改";
+summary.append(strong,document.createElement("br"));
+summary.append(document.createTextNode((rows[0].src.old?"平均画面差值　旧版 "+avg("old").toFixed(2)+"　当前 "+avg("new").toFixed(2)+"　":"")+ "左右方向键翻页"));
+$("#method").textContent="实际渲染由 "+(model.renderer==="powerpoint"?"PowerPoint":model.renderer)+" 完成。将每一页与同尺寸原图逐像素对齐，分别计算红、绿、蓝三种颜色的绝对差，再求平均。0 表示相同，最大值为 255。数值越小，整体画面越接近。小字、数字、图注和移动后的背景仍要放大看。这里用压缩预览，计算使用原始渲染文件。";
+for(const [id,label] of Object.entries(buttons)){if(!rows.some(r=>r.src[id]))continue;const t=document.createElement("button");t.textContent=label;t.dataset.mode=id;t.onclick=()=>{mode=id;draw()};$(".tabs").append(t)}
+rows.forEach((r,i)=>{const t=document.createElement("button"),im=new Image(),n=document.createElement("b");im.alt="第 "+r.page+" 页";im.src=r.thumb;n.textContent=fmt(i+1);t.append(im,n);t.onclick=()=>{index=i;draw()};$(".film").append(t)});
+function draw(){
+if(!rows[index].src[mode])mode="new";
+document.querySelectorAll(".tabs button").forEach(b=>b.hidden=!rows[index].src[b.dataset.mode]);
+$("#right").dataset.board=String(mode.startsWith("board"));
+const r=rows[index],pair=mode==="edits"||mode.startsWith("isolate")?["new",mode]:mode.startsWith("hair")?["ref"+mode,mode]:["orig",mode];
+for(const [j,k] of pair.entries()){const im=$(j?"#right":"#left");im.alt=names[k]+" · 第 "+r.page+" 页";im.src=r.src[k];$(j?"#b":"#a").textContent=names[k]}
+$("#pos").textContent=fmt(index+1)+" / "+fmt(rows.length);
+document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===mode));
+const tracks=[...document.querySelectorAll(".film button")];tracks.forEach((b,j)=>b.setAttribute("aria-current",j===index));const track=$(".film"),item=tracks[index];if(item.offsetLeft<track.scrollLeft+track.offsetLeft||item.offsetLeft+item.offsetWidth>track.scrollLeft+track.offsetLeft+track.clientWidth)track.scrollLeft=item.offsetLeft-track.offsetLeft-track.clientWidth/2+item.offsetWidth/2;
+$("#note").textContent=r.hints[mode]||r.notes||r.errors.concat(r.review).join("。")||"对照原图逐项核对用字、数字、单位、图件与背景。";
+const count=[(r.objects.text||0)+" 个文本框", Math.max(0,(r.objects.image||0)-1)+" 个独立图片",r.edits+" 次试改"];if(r.objects.chart)count.push(r.objects.chart+" 张图表");if(r.objects.table)count.push(r.objects.table+" 张表格");
+$("#counters").textContent=count.join("　")+"　·　画面差值　"+(r.old!==null?"旧版 "+r.old.toFixed(2)+"　":"")+"当前 "+r.new.toFixed(2);
+$("#review").textContent="自动提示　"+(r.errors.concat(r.review).join("。")||"本页无额外提示。");
+if(win.open)show(side)
+}
+function go(step){index=(index+step+rows.length)%rows.length;draw()}
+function show(s){side=s;const src=$(s?"#right":"#left");$("#large").src=src.src;$("#large").dataset.board=src.dataset.board||"false";$("#large").alt=$("#zoomTitle").textContent=src.alt;if(!win.open){screenView.classList.remove("zoom");$("#zoom").textContent="放大";win.showModal()}}
+function zoom(e){const im=$("#large"),x=e.target===im?e.offsetX/im.width:.5,y=e.target===im?e.offsetY/im.height:.5,big=screenView.classList.toggle("zoom");$("#zoom").textContent=big?"适应":"放大";screenView.scrollTo(x*im.width-screenView.clientWidth/2,y*im.height-screenView.clientHeight/2)}
+$("#openA").onclick=()=>show(0);$("#openB").onclick=()=>show(1);$("#zoom").onclick=$("#large").onclick=zoom;$("#other").onclick=()=>show(1-side);$("#close").onclick=()=>win.close();
+$("#prev").onclick=()=>go(-1);$("#next").onclick=()=>go(1);document.addEventListener("keydown",e=>{if(win.open&&screenView.classList.contains("zoom"))return;if(e.key==="ArrowRight")go(1);if(e.key==="ArrowLeft")go(-1)});draw();
+</script></html>

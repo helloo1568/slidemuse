@@ -2,6 +2,8 @@
 
 欢迎改进提示词、文档、Page Spec / Scene 协议、导出脚本与测试，也欢迎分享获准公开的作品。
 
+先查[待更新清单](docs/待更新清单.md)，包括已完成项。复发时使用原编号，新问题附上最小复现步骤和验收方法。合并版的代码入口、本地测试、字库和离线组件构建见[开发说明](docs/开发说明.md)。
+
 ## 报告问题
 
 可复现故障请使用 [Bug 报告表单](https://github.com/helloo1568/slidemuse/issues/new?template=bug_report.yml)，功能建议使用[功能建议表单](https://github.com/helloo1568/slidemuse/issues/new?template=feature_request.yml)；使用咨询继续通过 [GitHub Discussions](https://github.com/helloo1568/slidemuse/discussions) 交流。问题报告提供：

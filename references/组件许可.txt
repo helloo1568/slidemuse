@@ -1,0 +1,187 @@
+Slidemuse PPT 5.0.0
+
+SlideMuse 的原创代码、技能说明和工作流以仓库根目录的 MIT 许可发布。第三方代码和字体各自保留原许可。
+
+以下声明适用于沿用的开源基础组件。标准环境下载的第三方组件清单见 scripts/data/components.json。组件随附的许可和声明位于安装后对应组件目录和 dist-info 目录内，保留原文。
+
+书法字库采用 Ma Shan Zheng，保留 SIL Open Font License 1.1。字形修改版 SMBrush 同样适用该许可。见 scripts/data/MaShanZheng-OFL.txt。
+
+各字体的版权声明和完整许可保存在 scripts/data 目录。字体及其修改版沿用各自原许可。
+以下三套字体按 SIL Open Font License 1.1 分发。
+Slidemuse Hei 由 Noto Sans SC 取常用字和符号，固定为常规字重并更名。见 SlidemuseHei-OFL.txt。
+Slidemuse Tech 采用 Barlow 常规与粗体，改用独立字族名，去除旧签名占位表。见 SlidemuseTech-OFL.txt。
+Slidemuse Serif 由 Lora 固定为常规字重并更名。见 SlidemuseSerif-OFL.txt。
+
+扩展中文字体和随包宋体、楷体均选取常用字或扩充汉字集，另取字族名，固定字重。部分字体的轮廓已转为静态 TrueType。部分字体同时使用原有圆点字形显示间隔号。原字体名称仅供追溯来源。每套字体以对应文件内的完整授权为准。
+Slidemuse Song（随包宋体，15,438 个汉字，随包）取自 Noto Serif SC。许可原文见 SlidemuseSong-OFL.txt。
+https://github.com/google/fonts/tree/main/ofl/notoserifsc
+Slidemuse Kai（随包楷体，15,438 个汉字，随包）取自 LXGW WenKai GB。许可原文见 SlidemuseKai-OFL.txt。
+https://github.com/lxgw/LxgwWenkaiGB/tree/v1.530
+Slidemuse Round（柔和圆体，6,766 个汉字，按需下载）取自 LXGW 975 Yuan SC 500W。许可原文见 SlidemuseRound-OFL.txt。
+https://github.com/lxgw/975Yuan/tree/26.07.26
+Slidemuse Sprint（动感斜黑，6,766 个汉字，按需下载）取自 Smiley Sans Oblique。许可原文见 SlidemuseSprint-OFL.txt。
+https://github.com/atelier-anchor/smiley-sans/tree/v2.0.1
+Slidemuse Banner（创意标题黑，6,766 个汉字，按需下载）取自 ZCOOL QingKe HuangYou。许可原文见 SlidemuseBanner-OFL.txt。
+https://github.com/google/fonts/tree/main/ofl/zcoolqingkehuangyou
+Slidemuse Print（古典标题宋，6,763 个汉字，按需下载）取自 ZCOOL XiaoWei。许可原文见 SlidemusePrint-OFL.txt。
+https://github.com/google/fonts/tree/main/ofl/zcoolxiaowei
+Slidemuse Pop（童趣标题体，6,765 个汉字，按需下载）取自 ZCOOL KuaiLe。许可原文见 SlidemusePop-OFL.txt。
+https://github.com/google/fonts/tree/main/ofl/zcoolkuaile
+Slidemuse Marker（手绘马克体，6,766 个汉字，按需下载）取自 LXGW Marker Gothic。许可原文见 SlidemuseMarker-OFL.txt。
+https://github.com/lxgw/LxgwMarkerGothic/tree/v1.016
+Slidemuse Slab（方笔楷体，6,766 个汉字，按需下载）取自 LXGW ZhenKai Slab GB。许可原文见 SlidemuseSlab-OFL.txt。
+https://github.com/lxgw/LxgwZhenKai/tree/v0.828
+Slidemuse Running（奔放行书，6,763 个汉字，按需下载）取自 Zhi Mang Xing。许可原文见 SlidemuseRunning-OFL.txt。
+https://github.com/google/fonts/tree/main/ofl/zhimangxing
+Slidemuse Pen（硬笔行楷，6,763 个汉字，按需下载）取自 Long Cang。许可原文见 SlidemusePen-OFL.txt。
+https://github.com/google/fonts/tree/main/ofl/longcang
+Slidemuse Cursive（手书草体，6,763 个汉字，按需下载）取自 Liu Jian Mao Cao。许可原文见 SlidemuseCursive-OFL.txt。
+https://github.com/google/fonts/tree/main/ofl/liujianmaocao
+Slidemuse Dot（精细点阵体，6,766 个汉字，按需下载）取自 ChillBitmap 16px。许可原文见 SlidemuseDot-License.txt。
+https://github.com/Warren2060/ChillBitmap/releases/tag/v2.502
+Slidemuse Pixel（复古像素体，6,766 个汉字，按需下载）取自 ConcisePixel 10。许可原文见 SlidemusePixel-License.txt。
+https://github.com/yzdnn/ConcisePixel-10
+Slidemuse Atlas（广字粗黑，20,992 个汉字，按需下载）取自 LXGW 975 Hei SC 700W。许可原文见 SlidemuseAtlas-OFL.txt。
+https://github.com/lxgw/975Hei/tree/6e0e1cb9387699381099d7a8ae79591b2f6c4ad7
+Slidemuse Mach（工造黑体，6,766 个汉字，按需下载）取自 Frex Sans GB Medium。许可原文见 SlidemuseMach-OFL.txt。
+https://github.com/maoken-fonts/frex-sans/tree/24ce50c8327866a1555ab6cd791f282c628761fd
+Slidemuse Unit（通用工程黑，6,765 个汉字，按需下载）取自 IBM Plex Sans SC Medium。许可原文见 SlidemuseUnit-OFL.txt。
+https://github.com/IBM/plex/tree/63f350c122ddcf6d36be39d1a363bb623e45533a
+Slidemuse Fluid（流线标题黑，6,766 个汉字，按需下载）取自 WDXL Lubrifont SC。许可原文见 SlidemuseFluid-OFL.txt。
+https://github.com/google/fonts/tree/main/ofl/wdxllubrifontsc
+Slidemuse Horizon（开阔标题黑，6,766 个汉字，按需下载）取自 Unbounded Sans。许可原文见 SlidemuseHorizon-OFL.txt。
+https://github.com/maoken-fonts/unbounded-sans/tree/935ec138e3ca2877c3b984f5eaa2113c23216b2a
+Slidemuse Candy（糖果标题体，6,766 个汉字，按需下载）取自 Black Sugar Plum Candy。许可原文见 SlidemuseCandy-OFL.txt。
+https://github.com/lxgw/BlackSugarPlumCandy/tree/c9258372b2a0cef8a6bd49e2275336c27eb0bc82
+Slidemuse Grace（清雅书宋，6,766 个汉字，按需下载）取自 MaoKenWang FengYaSong。许可原文见 SlidemuseGrace-OFL.txt。
+https://github.com/maoken-fonts/fengyasong/tree/43824008186cfbe83286611911cca50758f1941a
+Slidemuse Bubble（泡泡手绘黑，6,766 个汉字，按需下载）取自 KN Bobohei。许可原文见 SlidemuseBubble-OFL.txt。
+https://github.com/maoken-fonts/KNBobohei/tree/3218fbf0078541ff6bc0b7811e6e5e4d5e90d352
+Slidemuse Wheat（麦穗手写圆，6,766 个汉字，按需下载）取自 KN Maiyuan。许可原文见 SlidemuseWheat-OFL.txt。
+https://github.com/maoken-fonts/KNMaiyuan/tree/580b2bb873828122f7816f1c5c4caf2667cba62f
+Slidemuse Shop（招牌标题体，6,766 个汉字，按需下载）取自 KN Yuanmo SC。许可原文见 SlidemuseShop-OFL.txt。
+https://github.com/maoken-fonts/KNYuanmo/tree/8c118162ee5809fbb3e0d54348aa62172677d44d
+Slidemuse Dragon（跳跃标题体，6,766 个汉字，按需下载）取自 LongZhuTi。许可原文见 SlidemuseDragon-OFL.txt。
+https://github.com/maoken-fonts/LongZhuTi/tree/1feb36648eeabfd310faf19ab6eca355d3b9f9d9
+Slidemuse Mix（趣味拼贴黑，6,766 个汉字，按需下载）取自 Maoken Assorted Sans。许可原文见 SlidemuseMix-OFL.txt。
+https://github.com/maoken-fonts/MaokenAssortedSans/tree/a7881a4e250d717614cac225a7408bd5feedb3b1
+Slidemuse Nib（清秀硬笔楷，6,765 个汉字，按需下载）取自 Maoken YingBiKaiShu J 0.20。许可原文见 SlidemuseNib-OFL.txt。
+https://github.com/maoken-fonts/MaokenYingBiKaiShuJ/tree/862082834f1f8686db122f20bebc69d2bd787467
+Slidemuse Calm（自在手书，6,763 个汉字，按需下载）取自 SlideFont 佛系体。许可原文见 SlidemuseCalm-OFL.txt。
+https://github.com/maoken-fonts/slidefont/tree/e6a0d2bcef0501849178b8c55047d80e26c6fedb
+Slidemuse Script（悠然小楷体，6,764 个汉字，按需下载）取自 SlideFont 悠然小楷。许可原文见 SlidemuseScript-OFL.txt。
+https://github.com/maoken-fonts/slidefont/tree/e6a0d2bcef0501849178b8c55047d80e26c6fedb
+Slidemuse Breeze（春风楷书，6,762 个汉字，按需下载）取自 SlideFont 春风楷。许可原文见 SlidemuseBreeze-OFL.txt。
+https://github.com/maoken-fonts/slidefont/tree/e6a0d2bcef0501849178b8c55047d80e26c6fedb
+Slidemuse Summer（夏日行楷，6,763 个汉字，按需下载）取自 SlideFont 夏行楷。许可原文见 SlidemuseSummer-OFL.txt。
+https://github.com/maoken-fonts/slidefont/tree/e6a0d2bcef0501849178b8c55047d80e26c6fedb
+Slidemuse Autumn（秋韵题楷，6,762 个汉字，按需下载）取自 SlideFont 秋鸿楷。许可原文见 SlidemuseAutumn-OFL.txt。
+https://github.com/maoken-fonts/slidefont/tree/e6a0d2bcef0501849178b8c55047d80e26c6fedb
+Slidemuse Sign（浓墨手写体，6,766 个汉字，按需下载）取自 BaoCanMou HuiTing。许可原文见 SlidemuseSign-OFL.txt。
+https://github.com/baocanmou/baocanmou-huiting/tree/0df0f3e7daf8a18cf8668276720a1b8c8e9fa651
+Slidemuse Reed（自然手书体，6,762 个汉字，按需下载）取自 Zhiyong Datong。许可原文见 SlidemuseReed-OFL.txt。
+https://github.com/Joker9-Create/ZhiyongDatongFont
+Slidemuse Leisure（闲逸手写体，6,766 个汉字，按需下载）取自 Yozai Regular。许可原文见 SlidemuseLeisure-OFL.txt。
+https://github.com/lxgw/yozai-font/releases/tag/v0.868
+Slidemuse Legacy（传承文楷，6,766 个汉字，按需下载）取自 LXGW WenKai TC。许可原文见 SlidemuseLegacy-OFL.txt。
+https://github.com/google/fonts/tree/main/ofl/lxgwwenkaitc
+Slidemuse Circle（全圆标题体，6,766 个汉字，按需下载）取自 ChillRoundF。许可原文见 SlidemuseCircle-OFL.txt。
+https://github.com/Warren2060/ChillRound/tree/46dda1602729b58de96e3fdee9f918d7aaa64727
+Slidemuse Pill（温润圆黑，6,766 个汉字，按需下载）取自 Chill Round Gothic Medium。许可原文见 SlidemusePill-OFL.txt。
+https://github.com/Warren2060/ChillRoundGothic/tree/53505f0818983d2fcdda00dc66e051ad13e81ffb
+Slidemuse Ink（清韵毛笔楷，6,766 个汉字，按需下载）取自 ChillKai。许可原文见 SlidemuseInk-OFL.txt。
+https://github.com/Warren2060/Chillkai/releases/tag/v2.000
+Slidemuse Duo（端正黑宋，6,766 个汉字，按需下载）取自 Chill Duan Hei Song Pro。许可原文见 SlidemuseDuo-OFL.txt。
+https://github.com/Warren2060/ChillDuanHeiSong/tree/39c03ffb1f5c563165539e06d234db8e3b784a29
+Slidemuse Silk（锦笺书宋，6,765 个汉字，按需下载）取自 Chill Jinshu Song CC。许可原文见 SlidemuseSilk-OFL.txt。
+https://github.com/Warren2060/ChillJinshuSong/tree/58b387e4a2c49c38c9113bbccdc64d2486e45829
+Slidemuse Tall（高挑黑体，6,766 个汉字，按需下载）取自 Chill G Sans。许可原文见 SlidemuseTall-OFL.txt。
+https://github.com/Warren2060/ChillGSans/tree/978b488cdf266ddb9c7e3084140449a0920b5f8e
+Slidemuse Wide（宽隶黑体，6,766 个汉字，按需下载）取自 Chill K Sans。许可原文见 SlidemuseWide-OFL.txt。
+https://github.com/Warren2060/ChillKSans/tree/29563b97ee95d8ea5119f18324638eb96cd14e5b
+Slidemuse Mist（云笔墨黑，6,766 个汉字，按需下载）取自 Chill Yunmo Gothic。许可原文见 SlidemuseMist-OFL.txt。
+https://github.com/Warren2060/ChillYunmoGothic/tree/ff148aa15663dcfc52f91724cc1017d95a6da45d
+Slidemuse Wind（墨韵题字，6,765 个汉字，按需下载）取自 Chill Calligraphy ChunQiu ChenFeng。许可原文见 SlidemuseWind-OFL.txt。
+https://github.com/Warren2060/ChillCalligraphy/tree/a657f3cdd2f493692c5d38cf0ac40aa590478a73
+Slidemuse Harbor（港式正黑，6,766 个汉字，按需下载）取自 Chiron Hei HK。许可原文见 SlidemuseHarbor-OFL.txt。
+https://github.com/google/fonts/tree/main/ofl/chironheihk
+Slidemuse Bay（港式书宋，6,766 个汉字，按需下载）取自 Chiron Sung HK。许可原文见 SlidemuseBay-OFL.txt。
+https://github.com/google/fonts/tree/main/ofl/chironsunghk
+Slidemuse Arc（传统圆黑，6,766 个汉字，按需下载）取自 Chiron GoRound TC。许可原文见 SlidemuseArc-OFL.txt。
+https://github.com/google/fonts/tree/main/ofl/chirongoroundtc
+Slidemuse Book（经典铅印宋，6,766 个汉字，按需下载）取自 Cactus Classical Serif。许可原文见 SlidemuseBook-OFL.txt。
+https://github.com/google/fonts/tree/main/ofl/cactusclassicalserif
+Slidemuse Classic（经典铅印黑，6,766 个汉字，按需下载）取自 Chocolate Classical Sans。许可原文见 SlidemuseClassic-OFL.txt。
+https://github.com/google/fonts/tree/main/ofl/chocolateclassicalsans
+Slidemuse Flair（饰尾点阵体，6,766 个汉字，按需下载）取自 BaDingShiWeiTi 16。许可原文见 SlidemuseFlair-OFL.txt。
+https://github.com/yzdnn/BaDingShiWeiTi-16/tree/4ded6872fb6efda826db506e99c5dd2cfc40509b
+Slidemuse Tile（复古点阵宋，6,766 个汉字，按需下载）取自 ChangBanDianSong 16 SC。许可原文见 SlidemuseTile-OFL.txt。
+https://github.com/yzdnn/ChangBanDianSong-16/tree/d5c59dbdbe43003a2639516f17c7c016c04c3660
+Slidemuse Leaf（圆角像素体，6,766 个汉字，按需下载）取自 QiuYeYuanTi 16。许可原文见 SlidemuseLeaf-OFL.txt。
+https://github.com/yzdnn/QiuYeYuanTi-16/tree/45d831c5cf2e27c19907a7edf02fc2aa1183ce7d
+Slidemuse Grid（点阵仿宋体，6,766 个汉字，按需下载）取自 RenOuFangSong 16。许可原文见 SlidemuseGrid-OFL.txt。
+https://github.com/yzdnn/RenOuFangSong-16/tree/2ca3a3fe73684d1d3852a1e9f9a37d95992647eb
+Slidemuse Armor（铠甲像素黑，6,766 个汉字，按需下载）取自 ShanWeiZhouHei 16。许可原文见 SlidemuseArmor-OFL.txt。
+https://github.com/yzdnn/ShanWeiZhouHei-16/tree/0c8af9d066641c0519919df2974af33cfbc9c84d
+Slidemuse Mini（袖珍像素字，6,766 个汉字，按需下载）取自 XiuZhenXiangSuTi。许可原文见 SlidemuseMini-OFL.txt。
+https://github.com/yzdnn/XiuZhenXiangSuTi/tree/41fc94c12ff63913bc1913ef9de1b290957594bb
+Slidemuse Bitmap（正格点阵黑，6,766 个汉字，按需下载）取自 ZhengGeDianHei 16。许可原文见 SlidemuseBitmap-OFL.txt。
+https://github.com/yzdnn/ZhengGeDianHei-16/tree/ac81e4b58c34fd38ad1ab7ffe3cae9e0cd3ccd5f
+Slidemuse Press（书刊明体，6,766 个汉字，按需下载）取自 GenYo Serif TW。许可原文见 SlidemusePress-OFL.txt。
+https://github.com/ButTaiwan/genyo-font/tree/880b7c9721b62ae813b737cdeca23fccba7d665b
+Slidemuse Stone（刻石黑体，6,766 个汉字，按需下载）取自 GenSeki Gothic TW。许可原文见 SlidemuseStone-OFL.txt。
+https://github.com/ButTaiwan/genseki-font/tree/a262f8b764078353bbfa4f1124c46dd585594601
+Slidemuse Pearl（珍珠圆体，6,766 个汉字，按需下载）取自 GenSen Rounded TW。许可原文见 SlidemusePearl-OFL.txt。
+https://github.com/ButTaiwan/gensen-font/tree/d347d3fffcb45e08857052433a0b432ed4f7ace8
+Slidemuse River（流韵明体，6,766 个汉字，按需下载）取自 GenRyuMin TW。许可原文见 SlidemuseRiver-OFL.txt。
+https://github.com/ButTaiwan/genryu-font/tree/030cd4fa3dd6b0607c5e7f35f13977a2e0a10522
+Slidemuse Cloud（柔笔明体，6,766 个汉字，按需下载）取自 GenWanMin TW。许可原文见 SlidemuseCloud-OFL.txt。
+https://github.com/ButTaiwan/genwan-font/tree/25e718615173a3b51099ecc9a6bf4fa558c03fbc
+
+MIT License
+
+Copyright (c) 2026 风清云影
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+PPT Rebuilder King — equations.py (parser and OMML writer)
+https://raw.githubusercontent.com/frederick-kk/ppt-rebuilder-king/74229df6086050657c54bf5ea4a2ab963ee38ed9/compat-runtime/newpath/equations.py
+
+MIT License
+
+Copyright (c) 2026 FrederikKK / frederick-kk
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

@@ -1,5 +1,7 @@
 # 使用与技术指南
 
+**5.0 合并版**　安装完整本地引擎用 `python install.py --with-local`。新稿、原样还原、改稿与断网用法见[本地引擎](本地引擎.md)。下文保留原有项目的操作方法。
+
 [← 返回首页](../README.md) · [English guide](guide.en.md)
 
 ## 当前流程契约

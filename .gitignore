@@ -11,3 +11,10 @@ outputs/
 /local-templates/
 dist/
 /portrait-models/
+
+# User output, dependency stores and local installation state
+/.skill-*
+/scripts/offline/
+/scripts/data/*.tmp
+/.slidemuse-ppt/
+/.venv-*/

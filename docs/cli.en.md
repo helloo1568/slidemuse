@@ -1,5 +1,7 @@
 # Unified CLI and runtime diagnosis
 
+**5.0** · Use `python install.py --with-local` for the integrated engine. Run `python slidemuse.py local --help` for commands. The instructions below also support existing projects.
+
 [Homepage](../README.en.md) · [简体中文](cli.md)
 
 `slidemuse.py` provides one entry point for existing local tools on Python 3.10+. Run it from the repository or installed skill root, or supply its full path from another directory. Task paths remain relative to your working directory.

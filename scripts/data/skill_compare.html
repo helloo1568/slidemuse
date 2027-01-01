@@ -1,0 +1,130 @@
+﻿<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Slidemuse PPT · 局部对照</title>
+<style>
+:root{font-family:"Microsoft YaHei UI","PingFang SC",sans-serif;color:#132f40;background:#e6eef2;line-height:1.55}
+*{box-sizing:border-box}body{margin:0}main{max-width:1600px;margin:auto;padding:22px clamp(12px,3vw,54px) 55px}
+header,nav,.tools{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1,h2,p,figure{margin:0}h1{font-size:clamp(20px,2vw,30px);font-weight:650}h2{font-size:18px}
+p,li{max-width:74em}button,summary{cursor:pointer}button,input{font:inherit}button{background:#fff;color:#123e53;border:1px solid #a0b9c4;border-radius:5px;padding:6px 14px}
+button:hover{border-color:#0a6574}button:focus-visible,summary:focus-visible,canvas:focus-visible{outline:3px solid #19639f;outline-offset:3px}
+button[aria-pressed=true]{background:#104a5d;color:white;border-color:#104a5d}
+button:disabled{opacity:.55;cursor:default}
+#tip{font-size:15px;color:#395668;margin:8px 0 15px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+figcaption{padding:6px 11px;background:#1c4558;color:#f5fafc;font-size:15px;display:flex;align-items:center;justify-content:space-between}
+figcaption span{font-size:13px;color:#d5e7ee;font-variant-numeric:tabular-nums}
+canvas{width:100%;display:block;cursor:crosshair;touch-action:none}
+nav{margin:18px 0 10px}#areas{display:flex;gap:6px;flex-wrap:wrap}#areas button{padding:4px 13px}
+.tools{gap:7px}#zoom{display:flex;align-items:center;justify-content:center;gap:14px;min-height:138px;padding:14px;background:#d6e2e9}
+#zoom canvas{width:auto;max-width:calc(50% - 7px);max-height:440px;cursor:auto;touch-action:auto}
+#coords{display:flex;gap:14px;align-items:center;margin-top:10px;font-size:14px;color:#365464}
+input{padding:6px 10px;border:1px solid #b7cbd5;background:#f6fafb;min-width:0;flex:1;font-variant-numeric:tabular-nums}
+section{margin-top:22px;background:#f9fcfd;padding:20px 26px;border-left:4px solid #14847e}
+li{margin:6px 0}li::marker{color:#16726e}ul{margin:8px 0;padding-left:22px}details{margin-top:10px;padding-top:12px;border-top:1px solid #cfdee4}
+summary{font-weight:600}details p{margin:8px 0;line-height:1.8}.dot{display:inline-block;width:10px;height:10px;background:#fa4775;margin-right:7px}
+[hidden]{display:none!important}
+@media(max-width:660px){main{padding-top:14px}.pair{grid-template-columns:1fr;gap:6px}figcaption{padding:3px 9px}#zoom{padding:5px;gap:6px}section{padding:15px}
+header{align-items:flex-start}button{padding:6px 9px;font-size:14px}#tip{font-size:14px}}
+</style>
+<main>
+<header><h1 id="headline">局部对照</h1><div class="tools"><button id="heat" aria-pressed="false"><i class="dot"></i>显示框外变化</button><button id="reset">恢复初始选区</button></div></header>
+<p id="tip">在任一图上拖动框选，两边同步放大。红色标记只提示明显变化，文字和图案请逐处复核。</p>
+<div class="pair">
+<figure><figcaption>修改前<span id="sizes"></span></figcaption><canvas id="left" aria-label="修改前原图"></canvas></figure>
+<figure><figcaption>修改后<span id="newSizes"></span></figcaption><canvas id="right" aria-label="修订后的画面"></canvas></figure>
+</div>
+<nav><h2>局部放大</h2><div id="areas"></div><div class="tools"><button id="remove">移除选区</button><button id="clear">清空</button></div></nav>
+<div id="zoom"><p id="empty">拖动选择图中一处细节</p><canvas id="z1" aria-label="原图局部"></canvas><canvas id="z2" aria-label="修改后局部"></canvas></div>
+<label id="coords">原图坐标<input id="values" aria-label="选区坐标，左上角和宽高" readonly></label>
+<section><h2>逐项核对</h2><ul id="items"></ul><details id="text"><summary>展开本页原文</summary></details></section>
+</main>
+<script id="context" type="application/json">__REVIEW_DATA__</script>
+<script>
+const el=id=>document.getElementById(id), rec=JSON.parse(el('context').textContent);
+const [W,H]=rec.size,views=[el('left'),el('right')],zoom=[el('z1'),el('z2')];
+let regions=rec.regions.slice(),current=regions.length?0:-1,heat=false,draft=null,images;
+el('headline').textContent=rec.title+' · 修订对照';
+el('sizes').textContent=rec.size.join(' × ');el('newSizes').textContent=rec.new_size.join(' × ');
+function append(node,tag,text){const child=document.createElement(tag);child.textContent=text;node.append(child);return child}
+for(const s of rec.details.length?rec.details:['逐字复读两边原文，核对修订位置旁的线条和图案。'])append(el('items'),'li',s);
+for(const s of rec.words)append(el('text'),'p',s);
+el('text').hidden=!rec.words.length;
+function paint(){
+ if(!images)return;
+ views.forEach((canvas,i)=>{
+   const ctx=canvas.getContext('2d');ctx.drawImage(images[i],0,0,W,H);
+   if(i&&heat){
+     ctx.drawImage(images[2],0,0,W,H);
+     for(const [x,y,w,h] of regions){
+       ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();ctx.drawImage(images[1],0,0,W,H);ctx.restore();
+     }
+   }
+   const scale=Math.max(1,W/Math.max(canvas.clientWidth,1));
+   const list=draft?[...regions,draft]:regions;
+   list.forEach(([x,y,w,h],j)=>{
+      ctx.lineWidth=scale*(j===current||j===regions.length?3:1.75);
+      ctx.strokeStyle=j===current||j===regions.length?'#00847c':'#195679';
+      ctx.strokeRect(x,y,w,h);
+      ctx.fillStyle=ctx.strokeStyle;ctx.fillRect(x,Math.max(0,y-20*scale),22*scale,20*scale);
+      ctx.font='bold '+13*scale+'px sans-serif';ctx.fillStyle='#fff';ctx.textAlign='center';
+      ctx.fillText(j+1,x+11*scale,Math.max(0,y-20*scale)+15*scale);
+   });
+ });
+}
+function render(){
+ paint();
+ const r=regions[current],list=el('areas');
+ list.replaceChildren();
+ regions.forEach((box,i)=>{
+   const btn=append(list,'button','选区 '+(i+1));btn.setAttribute('aria-pressed',i===current);
+   btn.onclick=()=>{current=i;render();list.children[i].focus()};
+ });
+ el('remove').disabled=el('clear').disabled=!r;
+ el('empty').hidden=!!r;el('coords').hidden=!r;
+ el('values').value=regions.map(b=>'--region '+b.join(' ')).join(' ');
+ zoom.forEach((canvas,i)=>{
+    canvas.hidden=!r;
+    if(!r||!images)return;
+    const [x,y,w,h]=r,p=Math.max(12,Math.round(Math.max(w,h)*.18)),l=Math.max(0,x-p),t=Math.max(0,y-p);
+    const width=Math.min(W,x+w+p)-l,height=Math.min(H,y+h+p)-t;
+    const k=Math.min(1100/width,760/height),sx=images[i].width/W,sy=images[i].height/H;
+    canvas.width=Math.round(k*width);canvas.height=Math.round(k*height);
+    canvas.getContext('2d').drawImage(images[i],l*sx,t*sy,width*sx,height*sy,0,0,canvas.width,canvas.height);
+ });
+}
+function point(e){
+ const b=e.currentTarget.getBoundingClientRect();
+ return [Math.round(W*Math.min(1,Math.max(0,(e.clientX-b.x)/b.width))),Math.round(H*Math.min(1,Math.max(0,(e.clientY-b.y)/b.height)))];
+}
+for(const canvas of views){
+ canvas.width=W;canvas.height=H;
+ let start=null;
+ canvas.onpointerdown=e=>{if(!images||e.button!==0||!e.isPrimary)return;start=point(e);canvas.setPointerCapture(e.pointerId)};
+ canvas.onpointermove=e=>{
+   if(!start||!e.isPrimary)return;
+   const [a,b]=start,[x,y]=point(e);
+   draft=[Math.min(x,a),Math.min(y,b),Math.abs(x-a),Math.abs(y-b)];paint()
+ };
+ canvas.onpointerup=e=>{
+   if(!start||!e.isPrimary)return;
+   canvas.onpointermove(e);
+   if(draft[2]>2&&draft[3]>2){
+     if(regions.length>=32)el('tip').textContent='最多保留 32 处，请先移除旧选区。';
+     else current=regions.push(draft)-1;
+   }else{
+     const [x,y]=point(e),n=regions.findIndex(([a,b,w,h])=>x>=a&&x<=a+w&&y>=b&&y<=b+h);
+     if(n>=0)current=n;
+   }
+   draft=start=null;render();
+ };
+ canvas.onpointercancel=()=>{draft=start=null;paint()};
+}
+el('values').onclick=e=>e.target.select();
+el('heat').onclick=()=>{heat=!heat;el('heat').setAttribute('aria-pressed',heat);el('heat').lastChild.textContent=heat?'隐藏框外变化':'显示框外变化';paint()};
+el('reset').onclick=()=>{regions=rec.regions.slice();current=regions.length?0:-1;render()};
+el('clear').onclick=()=>{regions=[];current=-1;render()};
+el('remove').onclick=()=>{regions.splice(current,1);current=Math.min(current,regions.length-1);render()};
+window.addEventListener('resize',paint);
+Promise.all(['before','after','marks'].map(file=>new Promise((ok,fail)=>{const img=new Image();img.onload=()=>ok(img);img.onerror=fail;img.src=file+'.png'}))).then(data=>{images=data;render()}).catch(()=>{el('tip').textContent='未能读取对照图，请将本页与三张原始文件保存在同一文件夹。'});
+</script></html>

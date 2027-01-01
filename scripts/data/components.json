@@ -1,0 +1,111 @@
+{
+  "build": "9876aee0d1436a2e1ef33953db81abfa1921c1fd130bbc1c7673790adf89e94d",
+  "format": 1,
+  "parts": {
+    "common": {
+      "bytes": 28887424,
+      "components": [
+        "attrs==26.1.0",
+        "certifi==2026.11.20",
+        "colorlog==6.12.0",
+        "filelock==4.7.0",
+        "flatbuffers==26.12.11",
+        "fonttools==4.61.1",
+        "idna==3.22",
+        "jsonschema-specifications==2025.9.1",
+        "jsonschema==4.26.0",
+        "omegaconf==2.4.0",
+        "packaging==26.4",
+        "python-pptx==1.0.2",
+        "rapidocr==3.10.1",
+        "referencing==0.37.0",
+        "requests==2.34.2",
+        "six==1.17.0",
+        "tqdm==4.70.2",
+        "typing_extensions==4.16.0",
+        "urllib3==2.8.1",
+        "xlsxwriter==3.3.7"
+      ],
+      "contents": "6d9614072fd9178e1e97f622502ccadf677421855b6337bfd34115ece6d36781",
+      "file": "common.tar.xz",
+      "files": 1101,
+      "license_files": 28,
+      "omitted_optional_video": [],
+      "sha256": "5427912b4bd4da4a7effdcf89383e36a9732c130b428e3ed6d8783e1f1094483",
+      "unpacked": 44531376
+    },
+    "linux-314": {
+      "bytes": 83216984,
+      "components": [
+        "PyYAML==6.0.5",
+        "charset-normalizer==3.5.3",
+        "lxml==6.2.1",
+        "numpy==2.5.5",
+        "onnxruntime==1.32.0",
+        "opencv-python-headless==5.1.0.95",
+        "pillow==13.0.0",
+        "protobuf==7.37.1",
+        "pyclipper==1.4.0",
+        "pypdfium2==5.15.2",
+        "rpds-py==2026.9.1",
+        "shapely==2.2.0"
+      ],
+      "contents": "0f185ec0b481d3dcff44a7fe0c2634bc9055a04c75f441f12e9d8c513c2b2738",
+      "file": "linux-314.tar.xz",
+      "files": 1986,
+      "license_files": 73,
+      "omitted_optional_video": [],
+      "sha256": "cdbe424b6c79bbbd4b9e7bc26f744f8369a65b9b1280d2a3e75e00b187ae5fb8",
+      "unpacked": 367440648
+    },
+    "windows-313": {
+      "bytes": 46232916,
+      "components": [
+        "PyYAML==6.0.5",
+        "charset-normalizer==3.5.3",
+        "colorama==0.4.6",
+        "lxml==6.2.1",
+        "numpy==2.5.5",
+        "onnxruntime==1.32.0",
+        "opencv-python-headless==5.1.0.95",
+        "pillow==13.0.0",
+        "protobuf==7.37.1",
+        "pyclipper==1.4.0",
+        "pypdfium2==5.15.2",
+        "rpds-py==2026.9.1",
+        "shapely==2.2.0"
+      ],
+      "contents": "ddde202a523fbb5fdf84b0ae15ecdf0d7c3f127217b48380d951ccfaad063808",
+      "file": "windows-313.tar.xz",
+      "files": 2002,
+      "license_files": 75,
+      "omitted_optional_video": [
+        "cv2/opencv_videoio_ffmpeg510_64.dll"
+      ],
+      "sha256": "ef1668103c2257cf0c202b40bb7126e8cd15308c4674c8983bc745e199cfe246",
+      "unpacked": 224929949
+    }
+  },
+  "targets": {
+    "linux-314": {
+      "files": 3087,
+      "lock": "6ff500183f787564778c58df888f1f830f4c8b49425e9b63af56fec7eeae4212",
+      "models": 2,
+      "parts": [
+        "common",
+        "linux-314"
+      ],
+      "wheels": 32
+    },
+    "windows-313": {
+      "files": 3103,
+      "lock": "00fc5fe1616e2c6a49fc96800192f6e92a50b9620481776ff3402ee5b48e7b9b",
+      "models": 2,
+      "parts": [
+        "common",
+        "windows-313"
+      ],
+      "wheels": 33
+    }
+  }
+}
