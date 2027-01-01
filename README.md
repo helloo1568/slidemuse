@@ -15,10 +15,6 @@
 
 **简体中文** · [English](README.en.md)
 
-**5.0 全面开源**　[下载安装包](https://github.com/helloo1568/slidemuse/releases/latest) · [本地使用](docs/本地引擎.md) · [选版源码](scripts/engine/layout_selection.py) · [全部操作指引](https://github.com/helloo1568/slidemuse/tree/main/references/local) · [待更新清单](docs/待更新清单.md)
-
-原 4.23.0 的制作能力已并入本仓库。写稿指引、选版、识字和可编辑还原都在本机运行，无需激活或连接专用服务。
-
 [优秀作品](#showcase) · [可编辑展示](#editable) · [竞赛答辩](#competition) · [快速开始](#quick-start) · [使用指南](docs/guide.md)
 
 </div>

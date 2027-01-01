@@ -15,10 +15,6 @@ Already have slides? Rebuild text, tables, and visual cutouts as editable PowerP
 
 [简体中文](README.md) · **English**
 
-**5.0 is fully open source** · [Install ZIP](https://github.com/helloo1568/slidemuse/releases/latest) · [Local layout code](scripts/engine/layout_selection.py) · [Maintenance tracker](docs/待更新清单.md)
-
-This repository now includes the former 4.23.0 engine. Layout scoring, reading checks, all 17 guides, OCR and editable reconstruction run locally. No activation or proprietary layout service is required.
-
 [Showcase](#showcase) · [Editable slides](#editable) · [Competition](#competition) · [Quick start](#quick-start) · [Guide](docs/guide.en.md)
 
 </div>
