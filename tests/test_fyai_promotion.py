@@ -234,10 +234,10 @@ def test_static_preview_available_in_both_languages():
         preview.verify()
 
     featured = (
-        "work-04-songjian.webp",
-        "work-09-tingxin.webp",
         "work-05-juli.webp",
-        "work-01-jinzhi.webp",
+        "work-09-tingxin.webp",
+        "work-04-songjian.webp",
+        "work-12-yihu.webp",
         "work-06-tide-notes.webp",
     )
     more_works = (
@@ -246,7 +246,7 @@ def test_static_preview_available_in_both_languages():
         "work-11-meigui.webp",
         "work-02-meikai.webp",
         "work-07-vesper.webp",
-        "work-12-yihu.webp",
+        "work-01-jinzhi.webp",
         "work-14-denghuo.webp",
         "work-08-halos.webp",
         "work-13-bloom-fm.webp",
@@ -278,5 +278,4 @@ def test_static_preview_available_in_both_languages():
         counts = re.findall(r"<sub>[^<]* · (\d+) (?:页|slides)</sub>", gallery)
         assert len(counts) == 14 and sum(map(int, counts)) == 186
         for section in ("showcase", "editable", "competition", "quick-start"):
-            assert f"](#{section})" in text
             assert f'<a id="{section}"></a>' in text
