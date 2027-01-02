@@ -7,7 +7,7 @@
 给一份 PDF、论文或笔记，生成风格统一的图片版 PPT。<br>
 已有幻灯片截图？可将文字、表格与独立图件还原为能在 PowerPoint 里直接修改的对象。
 
-[![Version](https://img.shields.io/badge/version-5.0.1-79e9d1?labelColor=14243c)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-5.0.2-79e9d1?labelColor=14243c)](CHANGELOG.md)
 [![CI](https://github.com/helloo1568/slidemuse/actions/workflows/ci.yml/badge.svg)](https://github.com/helloo1568/slidemuse/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-f2c98a?labelColor=14243c)](LICENSE)
 

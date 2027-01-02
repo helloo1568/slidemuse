@@ -7,7 +7,7 @@
 Start with a PDF, paper, or notes to create a consistent image deck.<br>
 Already have slides? Rebuild text, tables, and visual cutouts as editable PowerPoint objects.
 
-[![Version](https://img.shields.io/badge/version-5.0.1-79e9d1?labelColor=14243c)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-5.0.2-79e9d1?labelColor=14243c)](CHANGELOG.md)
 [![CI](https://github.com/helloo1568/slidemuse/actions/workflows/ci.yml/badge.svg)](https://github.com/helloo1568/slidemuse/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-f2c98a?labelColor=14243c)](LICENSE)
 

@@ -11,7 +11,7 @@ from pathlib import Path
 
 from json_io import read_json, write_json
 
-VERSION = "5.0.1"
+VERSION = "5.0.2"
 BRAND = "Slidemuse PPT"
 ROOT = Path(__file__).resolve().parents[2]
 IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".webp", ".bmp", ".tiff", ".tif"}

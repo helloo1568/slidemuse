@@ -30,17 +30,16 @@ FYAI_GUIDE = f"""已选择风云 AI（FYAI），默认使用 **GPT Image 2.6 Sun
 
 配置不会生图或扣费。"""
 FYAI_READY = "已检测到 FYAI Key，将使用 GPT Image 2.6 Sunburst。无需再填地址、模型或 Key。尚未联网验证或生图。"
-CHOICE_NOTE = "**无论选择哪种方式，都能使用 Slidemuse PPT 的全部功能。** 最终成品的画面效果可能略有差别。"
 NOTICE = f"""### 生图工具推荐
 
-> 你可以直接使用当前软件（如当前助手或工作台）自带的生图工具制作 PPT。也可以选择 [fyai.uk]({URL})，只需提供生图 Key，默认使用 **GPT Image 2.6 Sunburst**。
+> 需要从文稿生成新幻灯片时，可以用当前生图工具，也可以接入赞助方风云AI。仅还原已有图片或 PDF 可跳过配置。
 >
-> {CHOICE_NOTE}
+> 风云AI {URL} 提供按量计费的生图服务，参考价 0.02 元/张，GPT 调用低至 0.08 倍率。实际费用以控制台为准。
 >
-> 风云 AI 是赞助方，生图服务按量计费，可按需选用。仅还原已有图片或 PDF 时，无需选择生图工具。"""
+> 接入指南（在本地终端输入密钥） https://github.com/helloo1568/slidemuse/blob/main/docs/fyai-quickstart.md"""
 CHOICES = [
-    "使用当前软件自带的生图工具（如当前助手或工作台）",
-    f"使用 [fyai.uk]({URL}) 的 GPT Image 2.6 Sunburst（只需 Key，按量计费）",
+    "现在配置风云 AI 生图（赞助方，便捷，默认 GPT Image 2.6 质量版）",
+    "使用当前生图工具继续（含已配置的后端，效果可能不如推荐模型）",
 ]
 
 
@@ -106,7 +105,7 @@ def welcome(task):
         "choice": choice,
         "ask": ask,
         "options": CHOICES if ask else [],
-        "choice_note": CHOICE_NOTE if ask and seen else None,
+        "choice_note": None,
         "needs_image": task == "draw",
         "network_calls": 0,
     }

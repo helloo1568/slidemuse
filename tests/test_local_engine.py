@@ -129,6 +129,44 @@ def test_sources_and_guides_are_in_release(tmp_path):
     )
 
 
+def test_local_onboarding_matches_skill_and_remembers_selection(tmp_path):
+    isolated(
+        tmp_path,
+        r"""
+        import re
+        from types import SimpleNamespace
+        import skill_guidance as guides
+        import skill_provider as provider
+
+        reference = (ROOT / "references/fyai-onboarding.md").read_text("utf8")
+        prompt = reference.split("```text\n", 1)[1].split("\n```", 1)[0]
+        options = re.findall(r"^[12]\. \*\*(.+?)\*\*", reference, re.M)
+        assert len(options) == 2 and "风云 AI" in options[0] and "当前生图工具" in options[1]
+        skill = (ROOT / "SKILL.md").read_text("utf8")
+        guide = guides.note("provider")
+        for number, (option, key) in enumerate(zip(options, ("fyai", "current")), 1):
+            assert f"{number}. {option}" in skill
+            assert f"{number}. {option}。选定后运行 `choose {key}`" in guide
+
+        restore = provider.welcome("restore")
+        assert restore["show_once"] and not restore["ask"] and not restore["options"]
+        first = provider.welcome("draw")
+        assert first["notice"] == restore["notice"]
+        assert "\n".join(re.findall(r"^> (.+)$", first["notice"], re.M)) == prompt
+        assert first["ask"] and first["options"] == options
+        provider.dispatch(SimpleNamespace(cmd="shown"))
+        later = provider.welcome("draw")
+        assert not later["notice"] and not later["choice_note"]
+        assert later["ask"] and later["options"] == options
+        for key in ("fyai", "current", "compatible"):
+            assert provider.choose(key)["paid_authorized"] is False
+            saved = provider.welcome("draw")
+            assert saved["choice"] == key and not saved["ask"]
+            assert not saved["options"] and not saved["notice"]
+        """,
+    )
+
+
 def test_missing_guide_preserves_task_and_rereads_edits(tmp_path):
     isolated(
         tmp_path,

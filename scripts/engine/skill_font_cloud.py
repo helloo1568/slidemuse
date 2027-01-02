@@ -16,7 +16,7 @@ from functools import lru_cache
 from pathlib import Path
 
 ORIGIN = (
-    "https://raw.githubusercontent.com/helloo1568/slidemuse/v5.0.1/resources/fonts/"
+    "https://raw.githubusercontent.com/helloo1568/slidemuse/v5.0.2/resources/fonts/"
 )
 HEAD = b"SMFONT1\n"
 WIDE = "Slidemuse Atlas"

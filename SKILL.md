@@ -3,9 +3,9 @@ name: slidemuse
 description: 将书籍、PDF、论文、报告或文字制作成视觉统一的图片版 PPT，适用于挑战杯、创新大赛、计算机设计、软件杯、服创、信息安全、集成电路、嵌入式、机械创新、化工设计、结构设计、智能车外赛项、研创赛等学科竞赛答辩，MPA/MPAcc 等案例陈述，教创赛与师范生说课，以及路演、答辩、课程展示和读书分享；按需还原可编辑 PPTX，也支持直接还原已有图片、PDF 或图片版 PPTX。支持已有 PPTX 的批量改版、单页修订、改字与替图检查。收到本技能并要求安装或更新时，登记技能并完成本机自检。
 ---
 
-# SlideMuse · 5.0.1
+# SlideMuse · 5.0.2
 
-**收到安装包并要求安装或更新时，先完成安装。** 保留完整的 slidemuse 目录。支持命令行注册的助手在解压根目录运行 `python install.py --with-local --client 当前客户端 --json`，客户端代号见[客户端适配](docs/clients.md)。若宿主负责登记，确认整个技能已登记，再从实际登记目录运行一次 `python slidemuse.py local install`。这两种方法选其一。程序优先复用已有组件，必要时从软件源取回依赖。仅在登记成功且 local_verified 或 installed 为 true 后，反馈“Slidemuse PPT 5.0.1 已安装，自检通过。主题或材料发给我即可。”仅安装时不要求选择生图服务或提供密钥。不重复自检。失败时保留原安装和进度，读[操作手册](references/操作手册.md)定位具体问题。
+**收到安装包并要求安装或更新时，先完成安装。** 保留完整的 slidemuse 目录。支持命令行注册的助手在解压根目录运行 `python install.py --with-local --client 当前客户端 --json`，客户端代号见[客户端适配](docs/clients.md)。若宿主负责登记，确认整个技能已登记，再从实际登记目录运行一次 `python slidemuse.py local install`。这两种方法选其一。程序优先复用已有组件，必要时从软件源取回依赖。仅在登记成功且 local_verified 或 installed 为 true 后，反馈“Slidemuse PPT 5.0.2 已安装，自检通过。主题或材料发给我即可。”仅安装时不要求选择生图服务或提供密钥。不重复自检。失败时保留原安装和进度，读[操作手册](references/操作手册.md)定位具体问题。
 
 在独立的工作目录保留材料和进度。下文命令省略 `python "<技能目录>/slidemuse.py"`，相对路径指向本次工作目录。Codex 可用 `$slidemuse`，Claude Code 和 Qoder 可用 `/slidemuse`。WorkBuddy 和 Trae 从技能面板选择或说“使用 slidemuse 技能”。
 
