@@ -246,8 +246,6 @@ def test_static_preview_available_in_both_languages():
         "work-11-meigui.webp",
         "work-02-meikai.webp",
         "work-07-vesper.webp",
-        "work-01-jinzhi.webp",
-        "work-14-denghuo.webp",
         "work-08-halos.webp",
         "work-13-bloom-fm.webp",
     )
@@ -276,6 +274,12 @@ def test_static_preview_available_in_both_languages():
                 assets = re.findall(fr'{attr}="{re.escape(prefix)}([^"]+)"', block)
                 assert assets == list(expected), name
         counts = re.findall(r"<sub>[^<]* · (\d+) (?:页|slides)</sub>", gallery)
-        assert len(counts) == 14 and sum(map(int, counts)) == 186
+        assert len(counts) == 12 and sum(map(int, counts)) == 162
+        if name == "README.md":
+            assert "12 套作品，共 162 页" in visible and "其余 7 套" in visible
+            assert "再看 7 套作品" in extra
+        else:
+            assert "12 decks, 162 slides" in visible and "for 7 more decks" in visible
+            assert "See 7 more decks" in extra
         for section in ("showcase", "editable", "competition", "quick-start"):
             assert f'<a id="{section}"></a>' in text

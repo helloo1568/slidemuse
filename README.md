@@ -32,7 +32,7 @@
 
 ## 优秀作品展示
 
-14 套作品，共 186 页。点击海报可放大查看，展开下方目录可浏览其余 9 套。
+12 套作品，共 162 页。点击海报可放大查看，展开下方目录可浏览其余 7 套。
 
 <table>
 <tr>
@@ -65,7 +65,7 @@
 </table>
 
 <details>
-<summary><strong>再看 9 套作品 · 空间设计、职业规划、插画与更多风格</strong></summary>
+<summary><strong>再看 7 套作品 · 空间设计、职业规划、插画与更多风格</strong></summary>
 
 <table>
 <tr>
@@ -86,32 +86,24 @@
 
 <table>
 <tr>
-<td width="33.3%" align="center" valign="top">
+<td width="50.0%" align="center" valign="top">
 <a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/work-02-meikai.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/work-02-meikai.webp" alt="梅开两盏 · 白瓷对杯设计提案 · 12 页" width="100%"></a><br>
 <strong>梅开两盏</strong><br><sub>白瓷对杯设计提案 · 12 页</sub>
 </td>
-<td width="33.3%" align="center" valign="top">
+<td width="50.0%" align="center" valign="top">
 <a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/work-07-vesper.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/work-07-vesper.webp" alt="Vesper · 复古版画作品集 · 英文 · 10 页" width="100%"></a><br>
 <strong>Vesper</strong><br><sub>复古版画作品集 · 英文 · 10 页</sub>
-</td>
-<td width="33.3%" align="center" valign="top">
-<a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/work-01-jinzhi.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/work-01-jinzhi.webp" alt="锦织金陵 · 南京云锦文化汇报 · 15 页" width="100%"></a><br>
-<strong>锦织金陵</strong><br><sub>南京云锦文化汇报 · 15 页</sub>
 </td>
 </tr>
 </table>
 
 <table>
 <tr>
-<td width="33.3%" align="center" valign="top">
-<a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/work-14-denghuo.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/work-14-denghuo.webp" alt="灯火迎春 · 红金国风新春贺词 · 9 页" width="100%"></a><br>
-<strong>灯火迎春</strong><br><sub>红金国风新春贺词 · 9 页</sub>
-</td>
-<td width="33.3%" align="center" valign="top">
+<td width="50.0%" align="center" valign="top">
 <a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/work-08-halos.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/work-08-halos.webp" alt="Halos · 落日光晕 · 英文 · 16 页" width="100%"></a><br>
 <strong>Halos</strong><br><sub>落日光晕 · 英文 · 16 页</sub>
 </td>
-<td width="33.3%" align="center" valign="top">
+<td width="50.0%" align="center" valign="top">
 <a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/work-13-bloom-fm.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/work-13-bloom-fm.webp" alt="繁花电台 · 潮流花卉视觉设计 · 10 页" width="100%"></a><br>
 <strong>繁花电台</strong><br><sub>潮流花卉视觉设计 · 10 页</sub>
 </td>

@@ -32,7 +32,7 @@ Sample pricing is **¥0.02 per image** with GPT rates from **0.08×**. Check the
 
 ## Featured Showcase
 
-14 decks, 186 slides. Click a poster to enlarge it, or expand the gallery below for 9 more decks.
+12 decks, 162 slides. Click a poster to enlarge it, or expand the gallery below for 7 more decks.
 
 <table>
 <tr>
@@ -65,7 +65,7 @@ Sample pricing is **¥0.02 per image** with GPT rates from **0.08×**. Check the
 </table>
 
 <details>
-<summary><strong>See 9 more decks · interiors, career planning, illustration and more</strong></summary>
+<summary><strong>See 7 more decks · interiors, career planning, illustration and more</strong></summary>
 
 <table>
 <tr>
@@ -86,32 +86,24 @@ Sample pricing is **¥0.02 per image** with GPT rates from **0.08×**. Check the
 
 <table>
 <tr>
-<td width="33.3%" align="center" valign="top">
+<td width="50.0%" align="center" valign="top">
 <a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/work-02-meikai.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/work-02-meikai.webp" alt="Plum Teaware · Product design · 12 slides" width="100%"></a><br>
 <strong>Plum Teaware</strong><br><sub>Product design · 12 slides</sub>
 </td>
-<td width="33.3%" align="center" valign="top">
+<td width="50.0%" align="center" valign="top">
 <a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/work-07-vesper.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/work-07-vesper.webp" alt="Vesper · Printmaking portfolio · EN · 10 slides" width="100%"></a><br>
 <strong>Vesper</strong><br><sub>Printmaking portfolio · EN · 10 slides</sub>
-</td>
-<td width="33.3%" align="center" valign="top">
-<a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/work-01-jinzhi.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/work-01-jinzhi.webp" alt="Nanjing Brocade · Cultural heritage · 15 slides" width="100%"></a><br>
-<strong>Nanjing Brocade</strong><br><sub>Cultural heritage · 15 slides</sub>
 </td>
 </tr>
 </table>
 
 <table>
 <tr>
-<td width="33.3%" align="center" valign="top">
-<a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/work-14-denghuo.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/work-14-denghuo.webp" alt="Spring Festival Lights · New Year greetings · 9 slides" width="100%"></a><br>
-<strong>Spring Festival Lights</strong><br><sub>New Year greetings · 9 slides</sub>
-</td>
-<td width="33.3%" align="center" valign="top">
+<td width="50.0%" align="center" valign="top">
 <a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/work-08-halos.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/work-08-halos.webp" alt="Halos · Light and color study · EN · 16 slides" width="100%"></a><br>
 <strong>Halos</strong><br><sub>Light and color study · EN · 16 slides</sub>
 </td>
-<td width="33.3%" align="center" valign="top">
+<td width="50.0%" align="center" valign="top">
 <a href="https://github.com/helloo1568/slidemuse/blob/main/docs/assets/portfolio/work-13-bloom-fm.webp"><img src="https://raw.githubusercontent.com/helloo1568/slidemuse/main/docs/assets/portfolio/work-13-bloom-fm.webp" alt="Bloom FM · Visual identity · 10 slides" width="100%"></a><br>
 <strong>Bloom FM</strong><br><sub>Visual identity · 10 slides</sub>
 </td>
